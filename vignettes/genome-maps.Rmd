@@ -1,0 +1,136 @@
+---
+title: "Drawing and interpreting genome maps"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Drawing and interpreting genome maps}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+options(width = 72, digits = 4)
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  fig.align = "center",
+  out.width = "100%",
+  dpi = 144,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(CUBiT)
+```
+
+Use `plotGenome()` to link annotations to a reference coordinate system. The five layouts below use synthetic data. The supplied GC3 and ENC values illustrate plotting and are not measurements from biological samples.
+
+## 1 · Circular reference
+
+```{r circle-data}
+features <- exampleGenome()
+head(features, 3)
+```
+
+```{r circle, fig.width=8,fig.height=8, fig.alt="Simulated circular genome with strand-specific annotations and a GC3 track."}
+plotGenome(features, genome_length = 16000,
+           topology = "circular", metric = "GC3",
+           title = "Simulated mtDNA")
+```
+
+**Figure 1.** Outer and inner arrows distinguish the two strands. The purple ring shows the supplied GC3 fraction for each scored feature. A missing score leaves a gap. For a circular interval crossing the origin, set the start coordinate greater than the end coordinate.
+
+## 2 · Linear reference and sequence tracks
+
+Use one-based inclusive coordinates. The reference length must include noncoding regions. A single-record FASTA file can replace the DNA string in this example. The feature table must refer to the same reference.
+
+```{r linear-input}
+set.seed(48)
+dna <- paste(sample(c("A","C","G","T"), 4000, TRUE),
+             collapse = "")
+f <- data.frame(
+  start = c(100, 1300, 2600), end = c(850, 2160, 3600),
+  strand = c("+", "-", "+"), type = "CDS",
+  label = c("g1", "g2", "g3"))
+scores <- data.frame(id = c("g3", "g1", "g2"),
+                     GC3 = c(.38, .65, .51))
+stopifnot(!anyDuplicated(scores$id), all(f$label %in% scores$id))
+f$GC3 <- scores$GC3[match(f$label, scores$id)]
+```
+
+Join measurements by stable feature identifiers. The score rows are deliberately out of order. When labels repeat, use a separate unique identifier for the join.
+
+```{r linear, fig.width=9,fig.height=4.9, fig.alt="Linear map of a simulated 4 kb region showing GC fraction, GC skew and GC3."}
+map <- plotGenome(f, sequence = dna, window = 100,
+                  tracks = c("genes", "GC", "GCskew", "GC3"),
+                  title = "Illustrative region")
+```
+
+**Figure 2.** GC fraction and GC skew use successive windows. GC3 comes from the joined table. A window with neither G nor C has undefined GC skew. Inspect the numerical output directly.
+
+```{r bins}
+head(map$bins, 2)
+stopifnot(nrow(map$bins) == 40)
+```
+
+## 3 · Compare gene order
+
+To compare references, give every feature a genome identifier and provide a matching named vector of lengths. The plot uses a common coordinate scale, with one reference per genome.
+
+```{r compare-input}
+a <- transform(f, genome = "Ref A")
+b <- transform(f, genome = "Ref B",
+               label = c("g2", "g1", "g3"))
+both <- rbind(a, b)
+lengths_bp <- c("Ref A" = 4000, "Ref B" = 4500)
+stopifnot(all(both$genome %in% names(lengths_bp)))
+```
+
+```{r compare, fig.width=9,fig.height=4.4, fig.alt="Gene positions on two simulated references drawn at a common scale."}
+plotGenome(both, lengths_bp, layout = "comparative",
+           title = "Two simulated references")
+```
+
+**Figure 3.** The first two labels exchange positions in the second row. The figure displays the annotations as supplied. It performs no sequence alignment and does not establish orthology.
+
+### Choosing a layout
+
+With automatic selection, multiple genome identifiers give a comparative plot. Multiple sequence identifiers or lengths give an ideogram. For one reference, explicitly declare circular topology when appropriate. Otherwise the default is linear.
+
+### Export a figure
+
+Supply a PDF, SVG or PNG path to draw directly to a file. For publication, review label density and overlapping intervals at the final display size.
+
+```{r export}
+dest <- tempfile(fileext = ".pdf")
+plotGenome(both, lengths_bp, layout = "comparative", file = dest)
+stopifnot(file.size(dest) > 0)
+unlink(dest)
+```
+
+## 4 and 5 · Chromosome-level views
+
+An ideogram emphasizes feature spans. A genome-wide scatterplot instead places each score at its feature midpoint. Both views use lengths named by `seqid`. This example creates three short synthetic chromosomes.
+
+```{r chromosomes}
+lens <- c(Chr1 = 80000, Chr2 = 65000, Chr3 = 50000)
+chrom <- do.call(rbind, lapply(names(lens), function(id) {
+    at <- seq(1500, lens[id] - 2000, by = 3000)
+    data.frame(seqid = id, start = at, end = at + 1100,
+               type = "CDS", GC3 = runif(length(at), .25, .75))
+}))
+```
+
+```{r ideo, fig.width=10,fig.height=4, fig.alt="Three synthetic chromosomes with annotated coding intervals."}
+plotGenome(chrom, lens, layout = "ideogram", metric = "GC3",
+           title = "Feature distribution")
+```
+
+```{r wide, fig.width=10,fig.height=4, fig.alt="GC3 scores by feature midpoint with the overall median shown as a dashed line."}
+plotGenome(chrom, lens, layout = "genomewide", metric = "GC3",
+           title = "GC3 by position")
+```
+
+**Figures 4 and 5.** The dashed line is the median across scored rows. A region with no points can reflect missing annotations or missing scores. Inspect coverage before interpreting a spatial pattern.

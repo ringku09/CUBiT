@@ -1,0 +1,135 @@
+---
+title: "Getting started with CUBiT"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Getting started with CUBiT}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+options(width = 72, digits = 4)
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  fig.align = "center",
+  out.width = "100%",
+  dpi = 144,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(CUBiT)
+```
+
+Use this guide to check coding sequences, interpret the output of `CUBiT()` and save a record of exclusions. All examples use short synthetic sequences, so you can follow the calculations by hand.
+
+## Choose the right input
+
+Supply one oriented, in-frame coding sequence per record. A whole chromosome may contain noncoding sequence and genes on both strands. Use a reference FASTA for genome display and a separate coding sequence FASTA for this analysis.
+
+```{r example}
+cds <- c(alpha = "GCTGCCGCATAA", beta = "GCCGCCGCT",
+         partial = "GCTA", uncertain = "GCNGCT")
+validateCDS(cds, code = 1)
+```
+
+The first record ends in a complete stop. The third has a trailing base and the fourth contains an ambiguous base. Validation checks the supplied strings. It cannot establish whether the annotation or reading frame is biologically correct.
+
+### Keep an audit trail
+
+The default call stops if any record fails. After reviewing the flags, use explicit exclusion to analyze the valid subset. Keep the quality table even when you only need the summary.
+
+```{r quality}
+fit <- CUBiT(cds, code = 1, invalid = "exclude")
+names(fit)
+fit$summary[, c("id", "bp", "GC", "GC3", "ENC", "SCUO")]
+stopifnot(nrow(fit$quality) == 4, nrow(fit$summary) == 2)
+```
+
+The quality table records the input length of 12 bases for alpha. Its summary reports 9 bases because CUBiT removes the complete terminal stop before calculating the indices. A missing ENC is expected when the sequence lacks enough observations in required synonymous family classes.
+
+## Read a codon table
+
+### Compare observed counts with equal usage
+
+Relative synonymous codon usage (RSCU) divides the observed count by the count expected if all codons in the same amino acid family occurred equally often. The four alanine codons make the calculation easy to check.
+
+```{r alanine}
+ala <- c("GCT", "GCC", "GCA", "GCG")
+fit$counts[, ala]
+round(fit$rscu[, ala], 3)
+stopifnot(all(abs(rowSums(fit$rscu[, ala]) - 4) < 1e-8))
+```
+
+Beta has three alanine codons. Equal usage would give each codon a count of 3/4. The observed count of two for GCC gives 2 ÷ (3/4) ≈ 2.67. GCG has a measured zero. An entirely absent amino acid family has no denominator, so its RSCU values are missing.
+
+### Read the other outputs
+
+**Composition.** GC is the fraction of bases that are G or C. GC3 restricts that calculation to third positions. GC3s uses third positions in synonymous families with multiple codons. The two measures can differ.
+
+**Bias and diversity.** Lower effective number of codons (ENC) and higher synonymous codon usage order (SCUO) both indicate stronger concentration of synonymous use. Their scales and estimators differ. Check coverage before comparing them.
+
+**Dinucleotides.** Each entry compares an observed adjacent-pair frequency to the product of its marginal base frequencies. An undefined ratio is recorded as missing.
+
+### Guard plots against missing data
+
+```{r guard}
+s <- fit$summary
+ok <- is.finite(s$ENC) & is.finite(s$GC3s)
+if (any(ok)) {
+    plotENC(s[ok, , drop = FALSE])
+} else {
+    message("No finite ENC and GC3s pairs to display.")
+}
+```
+
+This guard avoids an empty-axis error. The theoretical curve in `plotENC()` assumes the standard genetic code.
+
+## Read files and preserve provenance
+
+### Repeat the analysis from FASTA
+
+This example writes the same four records to a temporary file. A successful check means the two input routes produced identical count matrices.
+
+```{r fasta}
+path <- tempfile(fileext = ".fa")
+writeLines(paste0(">", names(cds), "\n", cds), path)
+from_file <- CUBiT(file = path, code = 1, invalid = "exclude")
+stopifnot(identical(fit$counts, from_file$counts))
+unlink(path)
+```
+
+Use unique FASTA headers. To check an existing file before analysis, pass the result of `readFASTA()` to `validateCDS()`.
+
+### Optional NCBI example
+
+The following block needs internet access and is skipped during the build. It retrieves the annotated coding sequences for a human mitochondrial reference. Check the original annotation before deciding which records to include.
+
+```{r online, eval=FALSE}
+id <- "NC_012920.1"
+records <- fetchNCBI(id, format = "fasta_cds_na")[[1]]
+qc <- validateCDS(records, code = 2)
+table(qc$status)
+qc[qc$status != "ok", c("id", "bp")]
+```
+
+Use one code per call. The supported tables are 1 (standard), 2 (vertebrate mitochondrial) and 11 (bacterial, archaeal and plant plastid). The package does not infer the table from the accession. Some mitochondrial records have incomplete terminal triplets. Excluding them changes the set of genes under study. Report those exclusions and avoid silently trimming bases.
+
+### Save results for review
+
+Choose a persistent output directory for your own project. The example uses the temporary session directory.
+
+```{r save}
+out <- file.path(tempdir(), "cubit-example")
+dir.create(out, showWarnings = FALSE)
+for (k in c("summary", "quality")) {
+    dest <- file.path(out, paste0(k, ".csv"))
+    write.csv(fit[[k]], dest, row.names = FALSE)
+}
+saveRDS(list(result = fit, session = sessionInfo()),
+        file.path(out, "analysis.rds"))
+```

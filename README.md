@@ -1,7 +1,7 @@
 # CUBiT
 
 An R toolkit for descriptive codon usage analysis, comparisons and genome plots.
-Development release 0.1.0. R 4.1 or newer. Uses only packages distributed with R.
+Development release 0.1.0. R 4.1 or newer. Core functions use only packages distributed with R.
 
 ## Installation
 
@@ -15,8 +15,8 @@ From a local R source archive, with no GitHub credentials:
 
 ## Package vignettes
 
-The R source archive built with vignettes includes three PDFs and their R scripts.
-From GitHub, enable vignette building with a working LaTeX installation:
+The R source archive built with vignettes includes three HTML guides and their R scripts.
+From GitHub, enable vignette building with knitr, rmarkdown and Pandoc installed:
 
     remotes::install_github("ringku09/CUBiT", build_vignettes = TRUE,
                             upgrade = "never")
@@ -28,11 +28,11 @@ After installation:
     vignette("comparative-analysis", package = "CUBiT")
     vignette("genome-maps", package = "CUBiT")
 
-1. [Getting started](vignettes/getting-started.Rnw) covers quality checks, FASTA, optional NCBI retrieval, codon tables and export.
-2. [Comparative analysis](vignettes/comparative-analysis.Rnw) covers log ratios, ordination, group contrasts and bootstrap uncertainty.
-3. [Genome maps](vignettes/genome-maps.Rnw) covers five layouts, feature matching, quantitative tracks and PDF export.
+1. [Getting started](vignettes/getting-started.Rmd) covers quality checks, FASTA, optional NCBI retrieval, codon tables and export.
+2. [Comparative analysis](vignettes/comparative-analysis.Rmd) covers log ratios, ordination, group contrasts and bootstrap uncertainty.
+3. [Genome maps](vignettes/genome-maps.Rmd) covers five layouts, feature matching, quantitative tracks and PDF export.
 
-The synthetic examples use the Sweave engine included with R. The optional
+The R Markdown guides use knitr and rmarkdown to render HTML. The optional
 network example is excluded from package builds and tests.
 
 ## Quick start
