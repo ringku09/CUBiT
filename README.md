@@ -99,3 +99,7 @@ the original project. They are not supported replacements for exported functions
 Review the installed file with:
 
     file.show(system.file("legacy-functions.R.txt", package = "CUBiT"))
+
+## Package website
+
+The [website build instructions](pkgdown/README.md) explain how to generate the guides, searchable function reference and genome map gallery from this checkout.

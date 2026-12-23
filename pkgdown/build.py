@@ -1,0 +1,140 @@
+"""Run from the package root after installing CUBiT. Requires R/pkgdown, Pandoc, Python/lxml."""
+from pathlib import Path
+from lxml import html as H
+from html import escape
+import re, json, shutil, subprocess, sys
+P=Path('pkgdown')
+D=Path('website')
+D.mkdir(exist_ok=True)
+if '--reuse' not in sys.argv:
+    subprocess.run(['Rscript','-e','pkgdown::build_site(new_process=FALSE,install=FALSE,preview=FALSE)'],check=True)
+repo='https://github.com/ringku09/CUBiT'
+version=re.search('Version: (.*)',Path('DESCRIPTION').read_text())[1]
+for asset in ['styles.css','app.js','mark.svg']:
+    shutil.copy(P/asset,D/asset)
+sections=['Getting started','Comparative analysis','Genome maps']
+keys=['getting-started','comparative-analysis','genome-maps']
+desc=['Check coding sequences, read FASTA files and interpret a codon table.',
+      'Compare samples with log ratios, ordination and bootstrap intervals.',
+      'Map coding features and quantitative tracks across five genome layouts.']
+nav=[('index','Overview'),('getting-started','Guides'),('reference','Reference'),('gallery','Gallery')]
+def page(key,title,body):
+    active=keys[0] if key in keys else key
+    links=''.join('<a '+('aria-current="page" ' if k==active else '')+f'href="{k}.html">{v}</a>' for k,v in nav)
+    (D/(key+'.html')).write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{title} · CUBiT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v{version}</span>
+<nav>{links}</nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="{repo}">GitHub ↗</a></div></header>
+<main id="main">{body}</main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="{repo}">Private repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>""")
+rd=Path('man/CUBiT.Rd').read_text()
+usage=re.split(r'\n(?=\w)',rd.split('\\usage{')[1].split('\n}')[0].strip())
+signatures={u.split('(')[0]:re.sub(' +',' ',u.replace('\n',' ').strip()) for u in usage}
+assert set(signatures)==set(re.findall(r'export\((.+)\)',Path('NAMESPACE').read_text()))
+search=[]
+def add(t,detail,url):search.append([t,detail,url])
+def render(n):return H.tostring(n,encoding='unicode',method='html')
+def norm(t):return ' '.join(t.split())
+def extract(path):
+    h=H.parse('docs/'+path+'.html',parser=H.HTMLParser(encoding='utf-8'))
+    art=h.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," contents ")]')[0]
+    for n in art.xpath('.//*[contains(@class,"page-header")] | .//script | .//a[@class="anchor"]'):n.drop_tree()
+    for a in art.xpath('.//a[@href]'):
+        name=a.text_content().split('(')[0]
+        if name in signatures:a.set('href','reference.html#'+name)
+        elif not a.get('href').startswith(('https://','#')):a.drop_tag()
+    for n in art.xpath('.//img'):
+        p=Path('docs',path).parent/n.get('src')
+        shutil.copy(p,D/p.name)
+        n.set('src',p.name)
+    return art
+for idx,key in enumerate(keys):
+    art=extract('articles/'+key)
+    add(sections[idx],desc[idx],key+'.html')
+    toc=''
+    for h in art.xpath('.//h2|.//h3'):
+        t=norm(h.text_content())
+        anchor=h.get('id') or h.getparent().get('id')
+        toc+=f'<a class="{h.tag}" href="#{anchor}">{t}</a>'
+        add(t,sections[idx],key+'.html#'+anchor)
+    side=''.join(f'<a href="{k}.html" class="{"current" if k==key else ""}">{i+1:02} &nbsp; {sections[i]}</a>' for i,k in enumerate(keys))
+    nxt=keys[idx+1] if idx<2 else 'gallery'
+    name=sections[idx+1] if idx<2 else 'Plot gallery'
+    page(key,sections[idx],f"""<div class="wrap reading"><aside><b>Guides</b>{side}<b>On this page</b>{toc}</aside>
+    <article><div class="eyebrow">Guide 0{idx+1} &nbsp;/&nbsp; 03</div><h1>{sections[idx]}</h1><a href="{repo}/blob/main/vignettes/{key}.Rmd">View R Markdown ↗</a>
+    {render(art)}<a class="primary" href="{nxt}.html">Next · {name} →</a></article></div>""")
+groups={'sequence-input':'Input and quality control','composition':'Nucleotide composition','codon-indices':'Codon usage indices','comparative-statistics':'Comparative statistics','analysis-plots':'Statistical plots','genome-display':'Genome visualization'}
+r=extract('reference/CUBiT')
+args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
+brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)
+assert set(brief)==set(signatures),set(brief)^set(signatures)
+ref=side=''
+for stem,g in groups.items():
+    src=Path('R',stem+'.R').read_text()
+    names=[k for k in re.findall(r'^([A-Za-z_0-9.]+)\s*<-\s*function',src,re.M) if k in signatures]
+    side+=f'<a href="#topic-{stem}">{g}</a>'
+    ref+=f'<section class="group" id="topic-{stem}"><h2>{g}</h2>'
+    for n in names:
+        add(n+'()',brief[n],'reference.html#'+n)
+        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in args.items() if re.search(r'[(,] *'+k+r' *(?:=|,|\))',signatures[n]))
+        ref+=f'<details id="{n}"><summary><code>{n}()</code> {brief[n]}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl><a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
+    ref+='</section>'
+assert ref.count('<details')==len(signatures)
+page('reference','Function reference',f"""<div class="wrap reading"><aside><b>By topic</b>{side}</aside><article>
+<div class="eyebrow">R package · {len(signatures)} functions</div><h1>Function reference</h1>
+<p>Choose a function to see its call, arguments and source.</p>
+<input type="search" id="filter" aria-label="Filter functions" placeholder="Filter by function or keyword"><p id="count" role="status"></p>{ref}</article></div>""")
+maps=[('circle','Circular','circular-reference','Inspect the two strands and gene-level GC3 values on a simulated mitochondrial genome.'),
+('linear','Linear','linear-reference-and-sequence-tracks','Compare sequence windows with values matched to gene identifiers.'),
+('compare','Comparative','compare-gene-order','Examine the order of annotated genes on two references with a shared scale.'),
+('ideo','Ideogram','and-5-chromosome-level-views','Locate coding intervals along three synthetic chromosomes.'),
+('wide','Genome-wide','and-5-chromosome-level-views','Compare feature scores at their midpoints with the overall median.')]
+ids=[n.get('id') for n in H.parse(str(D/'genome-maps.html')).xpath('//h2')]
+assert len(ids)==4
+gallery=''
+for i,(img,label,anchor,explain) in enumerate(maps):
+    anchor=ids[min(i,3)]
+    add(label+' map',explain,'gallery.html#'+img)
+    gallery+=f'<section class="figure" id="{img}"><div><div class="eyebrow">Layout 0{i+1}</div><h2>{label}</h2><p>{explain}</p><a href="genome-maps.html#{anchor}">See the R code →</a></div><img src="{img}-1.png" alt="{label} genome plot"></section>'
+page('gallery','Genome map gallery','<div class="wrap gallery"><div class="eyebrow">plotGenome()</div><h1>Genome map gallery</h1><p>Explore five layouts using simulated data. Select a plot to enlarge it.</p><div class="tabs">'+''.join(f'<a href="#{m[0]}">{m[1]}</a>' for m in maps)+'</div>'+gallery+'</div>')
+cards=''.join(f'<a class="card" href="{key}.html"><span class="num">GUIDE &nbsp;0{i+1}</span><span class="arrow">↗</span><h3>{sections[i]}</h3><p>{desc[i]}</p></a>' for i,key in enumerate(keys))
+page('index','Codon usage bias analysis in R',f"""<div class="wrap hero"><div class="lead">
+<div class="eyebrow"><i></i> Integrative analysis and visualization</div>
+<h1>Codon usage bias<br>analysis <em>in R</em></h1>
+<p>Check coding sequences, compare codon usage across samples and visualize genomic patterns with CUBiT.</p>
+<div class="actions"><a class="primary" href="getting-started.html">Get started &nbsp; →</a><a class="outline" href="#install">Install package</a></div></div>
+<figure class="herofig"><img src="circle-1.png" alt="Circular genome map of simulated mitochondrial DNA with GC3 scores"><figcaption><a href="gallery.html#circle">Explore genome maps &nbsp; ↗</a></figcaption></figure></div>
+<div class="band"><div class="wrap"><h2>Package guides</h2><div class="cards">{cards}</div></div></div>
+<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run CUBiT locally</h2><p>Use R 4.1 or newer with access to the <a href="{repo}">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
+<div><pre><code>install.packages(c("remotes", "knitr", "rmarkdown"))
+remotes::install_github(
+  "ringku09/CUBiT", build_vignettes = TRUE,
+  upgrade = "never"
+)
+library(CUBiT)
+browseVignettes("CUBiT")</code></pre></div></section>
+<section class="wrap install example"><div><div class="eyebrow">First analysis</div><h2>Read a codon table</h2><p>Use two short synthetic coding sequences to inspect alanine counts. See the <a href="reference.html#CUBiT">function reference</a> for input options.</p></div><div><pre><code>cds &lt;- c(first = "GCTGCCGCA", second = "GCGGCTGCC")
+fit &lt;- CUBiT(cds)
+fit$counts[, c("GCT", "GCC", "GCA", "GCG")]</code></pre></div></section>""")
+add('Installation','Install CUBiT and open the guides','index.html#install')
+(D/'app.js').write_text('const catalog = '+json.dumps(search)+';\n'+(P/'app.js').read_text())
+
+# Validate site navigation, including links generated by the search dialog.
+pages={p.name:H.parse(str(p)) for p in D.glob('*.html')}
+for filename,doc in pages.items():
+    ids=doc.xpath('//@id')
+    assert len(ids)==len(set(ids)),filename
+    for url in doc.xpath('//@href|//@src')+[item[2] for item in search]:
+        if url.startswith('https://'):
+            continue
+        path,_,fragment=url.partition('#')
+        target=path or filename
+        assert (D/target).is_file(),url
+        if fragment:
+            assert fragment in pages[target].xpath('//@id'),url
+print(f'Checked {len(pages)} pages and {len(search)} search results.')
