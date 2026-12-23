@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Comparative analysis · CUBiT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v0.1.0</span>
+<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/CUBiT">GitHub ↗</a></div></header>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="current">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#start-with-an-explicit-comparison">Start with an explicit comparison</a><a class="h3" href="#handle-zeros-explicitly">Handle zeros explicitly</a><a class="h2" href="#distances-and-ordination">Distances and ordination</a><a class="h3" href="#which-samples-have-similar-profiles">Which samples have similar profiles?</a><a class="h2" href="#group-differences-and-index-agreement">Group differences and index agreement</a><a class="h3" href="#read-the-contrast-in-the-right-direction">Read the contrast in the right direction</a><a class="h3" href="#do-two-indices-rank-samples-similarly">Do two indices rank samples similarly?</a><a class="h3" href="#before-reporting-a-result">Before reporting a result</a></aside>
+    <article><div class="eyebrow">Guide 02 &nbsp;/&nbsp; 03</div><h1>Comparative analysis</h1><a href="https://github.com/ringku09/CUBiT/blob/main/vignettes/comparative-analysis.Rmd">View R Markdown ↗</a>
+    <div class="col-md-9 contents">
+    
+
+    
+    
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="reference.html#CUBiT" class="external-link">CUBiT</a></span><span class="op">)</span></span></code></pre></div>
+<p>A codon count depends on how many times its amino acid occurs. This
+guide compares four synonymous codons within one family, then examines
+agreement between gene-level summaries. The data are illustrative. Each
+row represents a separate simulated sample.</p>
+<div class="section level2">
+<h2 id="start-with-an-explicit-comparison">Start with an explicit comparison
+</h2>
+<p>Suppose two groups have similar total alanine counts but differ in
+how those counts are distributed. Use raw counts as the starting point
+for the log-ratio analysis.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  A1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">0</span><span class="op">)</span>, A2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  A3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">1</span><span class="op">)</span>, A4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  B1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">7</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, B2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  B3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, B4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCT"</span>, <span class="st">"GCC"</span>, <span class="st">"GCA"</span>, <span class="st">"GCG"</span><span class="op">)</span></span>
+<span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
+<span>                levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
+<span><span class="co">#&gt; A1 A2 A3 A4 B1 B2 B3 B4 </span></span>
+<span><span class="co">#&gt; 16 16 16 16 16 16 16 16</span></span></code></pre></div>
+<p>For real data, select these columns from the counts matrix returned
+by <code><a href="reference.html#CUBiT">CUBiT()</a></code>. Check for rows with no observations in the
+family. Those rows cannot support a comparison of relative
+preferences.</p>
+<div class="section level3">
+<h3 id="handle-zeros-explicitly">Handle zeros explicitly
+</h3>
+<p>The centered log ratio (CLR) expresses each part relative to the
+geometric mean of its row. CUBiT adds the pseudocount to every cell
+before taking logarithms. The default of 0.5 is consequential for sparse
+data.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#clrTransform">clrTransform</a></span><span class="op">(</span><span class="va">counts</span>, pseudocount <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">z</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      GCT    GCC   GCA    GCG</span></span>
+<span><span class="co">#&gt; A1 1.039  0.152 0.604 -1.794</span></span>
+<span><span class="co">#&gt; A2 0.423  0.055 0.055 -0.533</span></span>
+<span><span class="co">#&gt; A3 0.713 -0.386 0.570 -0.897</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span></span></code></pre></div>
+<p>A positive value means that the adjusted count exceeds the geometric
+mean within that sample. It does not imply a statistically significant
+difference between groups.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="distances-and-ordination">Distances and ordination
+</h2>
+<p>Aitchison distance measures separation in CLR space. The isometric
+log-ratio (ILR) transform gives three orthogonal coordinates for this
+four-part composition. With the same pseudocount, Euclidean distances in
+ILR space should agree with Aitchison distances.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#aitchison">aitchison</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#ilrTransform">ilrTransform</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.472 2.850</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="reference.html#aitchison">aitchison</a></span><span class="op">(</span><span class="va">counts</span>, pseudocount <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.4229 2.2931</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="which-samples-have-similar-profiles">Which samples have similar profiles?
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#codonPCA">codonPCA</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
+<span><span class="va">pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">pc</span><span class="op">$</span><span class="va">sdev</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pc</span><span class="op">$</span><span class="va">sdev</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">axis_name</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"PC%d (%.1f%%)"</span>, <span class="va">j</span>, <span class="va">pct</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="va">pc</span><span class="op">$</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="st">"#126A86"</span>, B <span class="op">=</span> <span class="st">"#AD5327"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">xy</span>, col <span class="op">=</span> <span class="va">pal</span><span class="op">[</span><span class="va">group</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">1.25</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="fu">axis_name</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="fu">axis_name</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/extendrange.html" class="external-link">extendrange</a></span><span class="op">(</span><span class="va">xy</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, f <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="va">xy</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span>, pos <span class="op">=</span> <span class="fl">3</span>, cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ordination-1.png" alt="Principal component scores for eight simulated samples, labeled by sample ID." width="100%" style="display: block; margin: auto;"></p>
+<p><strong>Figure 1.</strong> Blue points represent group A and orange
+points represent group B. Distances in this projection approximate
+differences in the full transformed profiles. The axes can reverse sign
+across systems without changing the interpretation.</p>
+<p>For correspondence analysis, run <code>codonCOA(counts)</code> on raw
+counts. This method uses a different geometry and requires nonnegative
+inputs.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="group-differences-and-index-agreement">Group differences and index agreement
+</h2>
+<div class="section level3">
+<h3 id="read-the-contrast-in-the-right-direction">Read the contrast in the right direction
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#compareGroups">compareGroups</a></span><span class="op">(</span><span class="va">z</span>, <span class="va">group</span><span class="op">)</span></span>
+<span><span class="va">tests</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"feature"</span>, <span class="st">"medianDifference"</span>, <span class="st">"p"</span>, <span class="st">"adjusted"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   feature medianDifference       p adjusted</span></span>
+<span><span class="co">#&gt; 1     GCT          -1.1596 0.03038  0.03038</span></span>
+<span><span class="co">#&gt; 2     GCC           0.6796 0.03038  0.03038</span></span>
+<span><span class="co">#&gt; 3     GCA          -0.6570 0.03038  0.03038</span></span>
+<span><span class="co">#&gt; 4     GCG           0.8552 0.03038  0.03038</span></span></code></pre></div>
+<p>The reported difference is the median in B minus the median in A. A
+negative GCT contrast indicates a lower relative GCT value in B. CUBiT
+uses a two-sample Wilcoxon test for each column and Benjamini–Hochberg
+adjustment across the columns in this call. Treat this small example as
+a demonstration of the output.</p>
+</div>
+<div class="section level3">
+<h3 id="do-two-indices-rank-samples-similarly">Do two indices rank samples similarly?
+</h3>
+<p>Here the synthetic scores are supplied separately from the count
+table. Replace them with comparable numeric columns from your own
+summary. Lower ENC and higher SCUO can both indicate greater bias, so
+record any reversal of direction.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  negENC <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">38</span>, <span class="fl">40</span>, <span class="fl">42</span>, <span class="fl">44</span>, <span class="fl">48</span>, <span class="fl">51</span>, <span class="fl">53</span>, <span class="fl">55</span><span class="op">)</span>,</span>
+<span>  SCUO <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.48</span>, <span class="fl">.51</span>, <span class="fl">.44</span>, <span class="fl">.37</span>, <span class="fl">.42</span>, <span class="fl">.27</span>, <span class="fl">.24</span>, <span class="fl">.29</span><span class="op">)</span>,</span>
+<span>  GC3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.42</span>, <span class="fl">.54</span>, <span class="fl">.47</span>, <span class="fl">.60</span>, <span class="fl">.51</span>, <span class="fl">.49</span>, <span class="fl">.58</span>, <span class="fl">.41</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="reference.html#concordance">concordance</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        negENC  SCUO   GC3</span></span>
+<span><span class="co">#&gt; negENC   1.00  0.88  0.02</span></span>
+<span><span class="co">#&gt; SCUO     0.88  1.00 -0.17</span></span>
+<span><span class="co">#&gt; GC3      0.02 -0.17  1.00</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">407</span><span class="op">)</span></span>
+<span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#indexStability">indexStability</a></span><span class="op">(</span><span class="va">scores</span>, B <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">ci</span></span>
+<span><span class="co">#&gt;    first second n      rho   lower upper valid</span></span>
+<span><span class="co">#&gt; 1 negENC   SCUO 8  0.88095  0.5347 1.000   500</span></span>
+<span><span class="co">#&gt; 2 negENC    GC3 8  0.02381 -0.8462 0.839   500</span></span>
+<span><span class="co">#&gt; 3   SCUO    GC3 8 -0.16667 -0.9259 0.663   500</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ci</span><span class="op">$</span><span class="va">valid</span> <span class="op">&lt;=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The intervals summarize uncertainty in pairwise Spearman
+correlations. The column <code>n</code> counts complete pairs and
+<code>valid</code> counts usable bootstrap replicates. Resampling can
+produce constant columns, particularly in small datasets. An appreciable
+loss of replicates warrants investigation.</p>
+</div>
+<div class="section level3">
+<h3 id="before-reporting-a-result">Before reporting a result
+</h3>
+<p>Check that rows are independent. Several genes from the same genome
+may be correlated. Choose an appropriate biological replicate or use a
+model that accounts for clustering. Agreement between two indices does
+not establish accuracy. Record the sample definition, pseudocount,
+tested feature set, score directions and random seed.</p>
+</div>
+</div>
+  </div>
+
+  <a class="primary" href="genome-maps.html">Next · Genome maps →</a></article></div></main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/CUBiT">Private repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>

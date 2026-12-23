@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Genome maps · CUBiT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v0.1.0</span>
+<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/CUBiT">GitHub ↗</a></div></header>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="current">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#circular-reference">1 · Circular reference</a><a class="h2" href="#linear-reference-and-sequence-tracks">2 · Linear reference and sequence tracks</a><a class="h2" href="#compare-gene-order">3 · Compare gene order</a><a class="h3" href="#choosing-a-layout">Choosing a layout</a><a class="h3" href="#export-a-figure">Export a figure</a><a class="h2" href="#and-5-chromosome-level-views">4 and 5 · Chromosome-level views</a></aside>
+    <article><div class="eyebrow">Guide 03 &nbsp;/&nbsp; 03</div><h1>Genome maps</h1><a href="https://github.com/ringku09/CUBiT/blob/main/vignettes/genome-maps.Rmd">View R Markdown ↗</a>
+    <div class="col-md-9 contents">
+    
+
+    
+    
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="reference.html#CUBiT" class="external-link">CUBiT</a></span><span class="op">)</span></span></code></pre></div>
+<p>Use <code><a href="reference.html#plotGenome">plotGenome()</a></code> to link annotations to a reference
+coordinate system. The five layouts below use synthetic data. The
+supplied GC3 and ENC values illustrate plotting and are not measurements
+from biological samples.</p>
+<div class="section level2">
+<h2 id="circular-reference">1 · Circular reference
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#exampleGenome">exampleGenome</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">features</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   start  end strand type label GC3</span></span>
+<span><span class="co">#&gt; 1     1   73      + tRNA     F  NA</span></span>
+<span><span class="co">#&gt; 2    74  987      + rRNA   12S  NA</span></span>
+<span><span class="co">#&gt; 3   988 1057      + tRNA     V  NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">features</span>, genome_length <span class="op">=</span> <span class="fl">16000</span>,</span>
+<span>           topology <span class="op">=</span> <span class="st">"circular"</span>, metric <span class="op">=</span> <span class="st">"GC3"</span>,</span>
+<span>           title <span class="op">=</span> <span class="st">"Simulated mtDNA"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="circle-1.png" alt="Simulated circular genome with strand-specific annotations and a GC3 track." width="100%" style="display: block; margin: auto;"></p>
+<p><strong>Figure 1.</strong> Outer and inner arrows distinguish the two
+strands. The purple ring shows the supplied GC3 fraction for each scored
+feature. A missing score leaves a gap. For a circular interval crossing
+the origin, set the start coordinate greater than the end
+coordinate.</p>
+</div>
+<div class="section level2">
+<h2 id="linear-reference-and-sequence-tracks">2 · Linear reference and sequence tracks
+</h2>
+<p>Use one-based inclusive coordinates. The reference length must
+include noncoding regions. A single-record FASTA file can replace the
+DNA string in this example. The feature table must refer to the same
+reference.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">48</span><span class="op">)</span></span>
+<span><span class="va">dna</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"C"</span>,<span class="st">"G"</span>,<span class="st">"T"</span><span class="op">)</span>, <span class="fl">4000</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>             collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">1300</span>, <span class="fl">2600</span><span class="op">)</span>, end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">850</span>, <span class="fl">2160</span>, <span class="fl">3600</span><span class="op">)</span>,</span>
+<span>  strand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"+"</span>, <span class="st">"-"</span>, <span class="st">"+"</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"CDS"</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"g1"</span>, <span class="st">"g2"</span>, <span class="st">"g3"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"g3"</span>, <span class="st">"g1"</span>, <span class="st">"g2"</span><span class="op">)</span>,</span>
+<span>                     GC3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.38</span>, <span class="fl">.65</span>, <span class="fl">.51</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">id</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">label</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">scores</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">GC3</span> <span class="op">&lt;-</span> <span class="va">scores</span><span class="op">$</span><span class="va">GC3</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">label</span>, <span class="va">scores</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Join measurements by stable feature identifiers. The score rows are
+deliberately out of order. When labels repeat, use a separate unique
+identifier for the join.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">map</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">f</span>, sequence <span class="op">=</span> <span class="va">dna</span>, window <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>                  tracks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"genes"</span>, <span class="st">"GC"</span>, <span class="st">"GCskew"</span>, <span class="st">"GC3"</span><span class="op">)</span>,</span>
+<span>                  title <span class="op">=</span> <span class="st">"Illustrative region"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="linear-1.png" alt="Linear map of a simulated 4 kb region showing GC fraction, GC skew and GC3." width="100%" style="display: block; margin: auto;"></p>
+<p><strong>Figure 2.</strong> GC fraction and GC skew use successive
+windows. GC3 comes from the joined table. A window with neither G nor C
+has undefined GC skew. Inspect the numerical output directly.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">map</span><span class="op">$</span><span class="va">bins</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   start end   GC    skew</span></span>
+<span><span class="co">#&gt; 1     1 100 0.45 0.20000</span></span>
+<span><span class="co">#&gt; 2   101 200 0.48 0.04167</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">map</span><span class="op">$</span><span class="va">bins</span><span class="op">)</span> <span class="op">==</span> <span class="fl">40</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="compare-gene-order">3 · Compare gene order
+</h2>
+<p>To compare references, give every feature a genome identifier and
+provide a matching named vector of lengths. The plot uses a common
+coordinate scale, with one reference per genome.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">f</span>, genome <span class="op">=</span> <span class="st">"Ref A"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">f</span>, genome <span class="op">=</span> <span class="st">"Ref B"</span>,</span>
+<span>               label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"g2"</span>, <span class="st">"g1"</span>, <span class="st">"g3"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span></span>
+<span><span class="va">lengths_bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ref A"</span> <span class="op">=</span> <span class="fl">4000</span>, <span class="st">"Ref B"</span> <span class="op">=</span> <span class="fl">4500</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">genome</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lengths_bp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">both</span>, <span class="va">lengths_bp</span>, layout <span class="op">=</span> <span class="st">"comparative"</span>,</span>
+<span>           title <span class="op">=</span> <span class="st">"Two simulated references"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="compare-1.png" alt="Gene positions on two simulated references drawn at a common scale." width="100%" style="display: block; margin: auto;"></p>
+<p><strong>Figure 3.</strong> The first two labels exchange positions in
+the second row. The figure displays the annotations as supplied. It
+performs no sequence alignment and does not establish orthology.</p>
+<div class="section level3">
+<h3 id="choosing-a-layout">Choosing a layout
+</h3>
+<p>With automatic selection, multiple genome identifiers give a
+comparative plot. Multiple sequence identifiers or lengths give an
+ideogram. For one reference, explicitly declare circular topology when
+appropriate. Otherwise the default is linear.</p>
+</div>
+<div class="section level3">
+<h3 id="export-a-figure">Export a figure
+</h3>
+<p>Supply a PDF, SVG or PNG path to draw directly to a file. For
+publication, review label density and overlapping intervals at the final
+display size.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".pdf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">both</span>, <span class="va">lengths_bp</span>, layout <span class="op">=</span> <span class="st">"comparative"</span>, file <span class="op">=</span> <span class="va">dest</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.info.html" class="external-link">file.size</a></span><span class="op">(</span><span class="va">dest</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">dest</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="and-5-chromosome-level-views">4 and 5 · Chromosome-level views
+</h2>
+<p>An ideogram emphasizes feature spans. A genome-wide scatterplot
+instead places each score at its feature midpoint. Both views use
+lengths named by <code>seqid</code>. This example creates three short
+synthetic chromosomes.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Chr1 <span class="op">=</span> <span class="fl">80000</span>, Chr2 <span class="op">=</span> <span class="fl">65000</span>, Chr3 <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
+<span><span class="va">chrom</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lens</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="va">lens</span><span class="op">[</span><span class="va">id</span><span class="op">]</span> <span class="op">-</span> <span class="fl">2000</span>, by <span class="op">=</span> <span class="fl">3000</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>seqid <span class="op">=</span> <span class="va">id</span>, start <span class="op">=</span> <span class="va">at</span>, end <span class="op">=</span> <span class="va">at</span> <span class="op">+</span> <span class="fl">1100</span>,</span>
+<span>               type <span class="op">=</span> <span class="st">"CDS"</span>, GC3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">at</span><span class="op">)</span>, <span class="fl">.25</span>, <span class="fl">.75</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">chrom</span>, <span class="va">lens</span>, layout <span class="op">=</span> <span class="st">"ideogram"</span>, metric <span class="op">=</span> <span class="st">"GC3"</span>,</span>
+<span>           title <span class="op">=</span> <span class="st">"Feature distribution"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ideo-1.png" alt="Three synthetic chromosomes with annotated coding intervals." width="100%" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#plotGenome">plotGenome</a></span><span class="op">(</span><span class="va">chrom</span>, <span class="va">lens</span>, layout <span class="op">=</span> <span class="st">"genomewide"</span>, metric <span class="op">=</span> <span class="st">"GC3"</span>,</span>
+<span>           title <span class="op">=</span> <span class="st">"GC3 by position"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="wide-1.png" alt="GC3 scores by feature midpoint with the overall median shown as a dashed line." width="100%" style="display: block; margin: auto;"></p>
+<p><strong>Figures 4 and 5.</strong> The dashed line is the median
+across scored rows. A region with no points can reflect missing
+annotations or missing scores. Inspect coverage before interpreting a
+spatial pattern.</p>
+</div>
+  </div>
+
+  <a class="primary" href="gallery.html">Next · Plot gallery →</a></article></div></main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/CUBiT">Private repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>

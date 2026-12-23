@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Codon usage bias analysis in R · CUBiT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v0.1.0</span>
+<nav><a aria-current="page" href="index.html">Overview</a><a href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/CUBiT">GitHub ↗</a></div></header>
+<main id="main"><div class="wrap hero"><div class="lead">
+<div class="eyebrow"><i></i> Integrative analysis and visualization</div>
+<h1>Codon usage bias<br>analysis <em>in R</em></h1>
+<p>Check coding sequences, compare codon usage across samples and visualize genomic patterns with CUBiT.</p>
+<div class="actions"><a class="primary" href="getting-started.html">Get started &nbsp; →</a><a class="outline" href="#install">Install package</a></div></div>
+<figure class="herofig"><img src="circle-1.png" alt="Circular genome map of simulated mitochondrial DNA with GC3 scores"><figcaption><a href="gallery.html#circle">Explore genome maps &nbsp; ↗</a></figcaption></figure></div>
+<div class="band"><div class="wrap"><h2>Package guides</h2><div class="cards"><a class="card" href="getting-started.html"><span class="num">GUIDE &nbsp;01</span><span class="arrow">↗</span><h3>Getting started</h3><p>Check coding sequences, read FASTA files and interpret a codon table.</p></a><a class="card" href="comparative-analysis.html"><span class="num">GUIDE &nbsp;02</span><span class="arrow">↗</span><h3>Comparative analysis</h3><p>Compare samples with log ratios, ordination and bootstrap intervals.</p></a><a class="card" href="genome-maps.html"><span class="num">GUIDE &nbsp;03</span><span class="arrow">↗</span><h3>Genome maps</h3><p>Map coding features and quantitative tracks across five genome layouts.</p></a></div></div></div>
+<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run CUBiT locally</h2><p>Use R 4.1 or newer with access to the <a href="https://github.com/ringku09/CUBiT">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
+<div><pre><code>install.packages(c("remotes", "knitr", "rmarkdown"))
+remotes::install_github(
+  "ringku09/CUBiT", build_vignettes = TRUE,
+  upgrade = "never"
+)
+library(CUBiT)
+browseVignettes("CUBiT")</code></pre></div></section>
+<section class="wrap install example"><div><div class="eyebrow">First analysis</div><h2>Read a codon table</h2><p>Use two short synthetic coding sequences to inspect alanine counts. See the <a href="reference.html#CUBiT">function reference</a> for input options.</p></div><div><pre><code>cds &lt;- c(first = "GCTGCCGCA", second = "GCGGCTGCC")
+fit &lt;- CUBiT(cds)
+fit$counts[, c("GCT", "GCC", "GCA", "GCG")]</code></pre></div></section></main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/CUBiT">Private repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>

@@ -4,7 +4,7 @@ from lxml import html as H
 from html import escape
 import re, json, shutil, subprocess, sys
 P=Path('pkgdown')
-D=Path('website')
+D=Path('docs')
 D.mkdir(exist_ok=True)
 if '--reuse' not in sys.argv:
     subprocess.run(['Rscript','-e','pkgdown::build_site(new_process=FALSE,install=FALSE,preview=FALSE)'],check=True)
@@ -41,7 +41,7 @@ def add(t,detail,url):search.append([t,detail,url])
 def render(n):return H.tostring(n,encoding='unicode',method='html')
 def norm(t):return ' '.join(t.split())
 def extract(path):
-    h=H.parse('docs/'+path+'.html',parser=H.HTMLParser(encoding='utf-8'))
+    h=H.parse('.pkgdown-output/'+path+'.html',parser=H.HTMLParser(encoding='utf-8'))
     art=h.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," contents ")]')[0]
     for n in art.xpath('.//*[contains(@class,"page-header")] | .//script | .//a[@class="anchor"]'):n.drop_tree()
     for a in art.xpath('.//a[@href]'):
@@ -49,7 +49,7 @@ def extract(path):
         if name in signatures:a.set('href','reference.html#'+name)
         elif not a.get('href').startswith(('https://','#')):a.drop_tag()
     for n in art.xpath('.//img'):
-        p=Path('docs',path).parent/n.get('src')
+        p=Path('.pkgdown-output',path).parent/n.get('src')
         shutil.copy(p,D/p.name)
         n.set('src',p.name)
     return art

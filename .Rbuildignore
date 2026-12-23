@@ -1,3 +1,5 @@
 ^pkgdown$
 ^docs$
 ^website$
+^_pkgdown\.yml$
+^\.pkgdown-output$

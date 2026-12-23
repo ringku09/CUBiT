@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Getting started · CUBiT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v0.1.0</span>
+<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/CUBiT">GitHub ↗</a></div></header>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="current">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#choose-the-right-input">Choose the right input</a><a class="h3" href="#keep-an-audit-trail">Keep an audit trail</a><a class="h2" href="#read-a-codon-table">Read a codon table</a><a class="h3" href="#compare-observed-counts-with-equal-usage">Compare observed counts with equal usage</a><a class="h3" href="#read-the-other-outputs">Read the other outputs</a><a class="h3" href="#guard-plots-against-missing-data">Guard plots against missing data</a><a class="h2" href="#read-files-and-preserve-provenance">Read files and preserve provenance</a><a class="h3" href="#repeat-the-analysis-from-fasta">Repeat the analysis from FASTA</a><a class="h3" href="#optional-ncbi-example">Optional NCBI example</a><a class="h3" href="#save-results-for-review">Save results for review</a></aside>
+    <article><div class="eyebrow">Guide 01 &nbsp;/&nbsp; 03</div><h1>Getting started</h1><a href="https://github.com/ringku09/CUBiT/blob/main/vignettes/getting-started.Rmd">View R Markdown ↗</a>
+    <div class="col-md-9 contents">
+    
+
+    
+    
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="reference.html#CUBiT" class="external-link">CUBiT</a></span><span class="op">)</span></span></code></pre></div>
+<p>Use this guide to check coding sequences, interpret the output of
+<code><a href="reference.html#CUBiT">CUBiT()</a></code> and save a record of exclusions. All examples use
+short synthetic sequences, so you can follow the calculations by
+hand.</p>
+<div class="section level2">
+<h2 id="choose-the-right-input">Choose the right input
+</h2>
+<p>Supply one oriented, in-frame coding sequence per record. A whole
+chromosome may contain noncoding sequence and genes on both strands. Use
+a reference FASTA for genome display and a separate coding sequence
+FASTA for this analysis.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="st">"GCTGCCGCATAA"</span>, beta <span class="op">=</span> <span class="st">"GCCGCCGCT"</span>,</span>
+<span>         partial <span class="op">=</span> <span class="st">"GCTA"</span>, uncertain <span class="op">=</span> <span class="st">"GCNGCT"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference.html#validateCDS">validateCDS</a></span><span class="op">(</span><span class="va">cds</span>, code <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          id bp                     status</span></span>
+<span><span class="co">#&gt; 1     alpha 12                         ok</span></span>
+<span><span class="co">#&gt; 2      beta  9                         ok</span></span>
+<span><span class="co">#&gt; 3   partial  4         incomplete triplet</span></span>
+<span><span class="co">#&gt; 4 uncertain  6 ambiguous or invalid bases</span></span></code></pre></div>
+<p>The first record ends in a complete stop. The third has a trailing
+base and the fourth contains an ambiguous base. Validation checks the
+supplied strings. It cannot establish whether the annotation or reading
+frame is biologically correct.</p>
+<div class="section level3">
+<h3 id="keep-an-audit-trail">Keep an audit trail
+</h3>
+<p>The default call stops if any record fails. After reviewing the
+flags, use explicit exclusion to analyze the valid subset. Keep the
+quality table even when you only need the summary.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#CUBiT">CUBiT</a></span><span class="op">(</span><span class="va">cds</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "summary"      "quality"      "counts"       "rscu"        </span></span>
+<span><span class="co">#&gt; [5] "dinucleotide" "code"</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"bp"</span>, <span class="st">"GC"</span>, <span class="st">"GC3"</span>, <span class="st">"ENC"</span>, <span class="st">"SCUO"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      id bp     GC    GC3 ENC   SCUO</span></span>
+<span><span class="co">#&gt; 1 alpha  9 0.7778 0.3333  NA 0.2075</span></span>
+<span><span class="co">#&gt; 2  beta  9 0.8889 0.6667  NA 0.5409</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">quality</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<p>The quality table records the input length of 12 bases for alpha. Its
+summary reports 9 bases because CUBiT removes the complete terminal stop
+before calculating the indices. A missing ENC is expected when the
+sequence lacks enough observations in required synonymous family
+classes.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="read-a-codon-table">Read a codon table
+</h2>
+<div class="section level3">
+<h3 id="compare-observed-counts-with-equal-usage">Compare observed counts with equal usage
+</h3>
+<p>Relative synonymous codon usage (RSCU) divides the observed count by
+the count expected if all codons in the same amino acid family occurred
+equally often. The four alanine codons make the calculation easy to
+check.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ala</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCT"</span>, <span class="st">"GCC"</span>, <span class="st">"GCA"</span>, <span class="st">"GCG"</span><span class="op">)</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">counts</span><span class="op">[</span>, <span class="va">ala</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       GCT GCC GCA GCG</span></span>
+<span><span class="co">#&gt; alpha   1   1   1   0</span></span>
+<span><span class="co">#&gt; beta    1   2   0   0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">rscu</span><span class="op">[</span>, <span class="va">ala</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         GCT   GCC   GCA GCG</span></span>
+<span><span class="co">#&gt; alpha 1.333 1.333 1.333   0</span></span>
+<span><span class="co">#&gt; beta  1.333 2.667 0.000   0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">rscu</span><span class="op">[</span>, <span class="va">ala</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Beta has three alanine codons. Equal usage would give each codon a
+count of 3/4. The observed count of two for GCC gives 2 ÷ (3/4) ≈ 2.67.
+GCG has a measured zero. An entirely absent amino acid family has no
+denominator, so its RSCU values are missing.</p>
+</div>
+<div class="section level3">
+<h3 id="read-the-other-outputs">Read the other outputs
+</h3>
+<p><strong>Composition.</strong> GC is the fraction of bases that are G
+or C. GC3 restricts that calculation to third positions. GC3s uses third
+positions in synonymous families with multiple codons. The two measures
+can differ.</p>
+<p><strong>Bias and diversity.</strong> Lower effective number of codons
+(ENC) and higher synonymous codon usage order (SCUO) both indicate
+stronger concentration of synonymous use. Their scales and estimators
+differ. Check coverage before comparing them.</p>
+<p><strong>Dinucleotides.</strong> Each entry compares an observed
+adjacent-pair frequency to the product of its marginal base frequencies.
+An undefined ratio is recorded as missing.</p>
+</div>
+<div class="section level3">
+<h3 id="guard-plots-against-missing-data">Guard plots against missing data
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ENC</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">GC3s</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">ok</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="reference.html#plotENC">plotENC</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="va">ok</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"No finite ENC and GC3s pairs to display."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; No finite ENC and GC3s pairs to display.</span></span></code></pre></div>
+<p>This guard avoids an empty-axis error. The theoretical curve in
+<code><a href="reference.html#plotENC">plotENC()</a></code> assumes the standard genetic code.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="read-files-and-preserve-provenance">Read files and preserve provenance
+</h2>
+<div class="section level3">
+<h3 id="repeat-the-analysis-from-fasta">Repeat the analysis from FASTA
+</h3>
+<p>This example writes the same four records to a temporary file. A
+successful check means the two input routes produced identical count
+matrices.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fa"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"&gt;"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cds</span><span class="op">)</span>, <span class="st">"\n"</span>, <span class="va">cds</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="va">from_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#CUBiT">CUBiT</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">path</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">counts</span>, <span class="va">from_file</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
+<p>Use unique FASTA headers. To check an existing file before analysis,
+pass the result of <code><a href="reference.html#readFASTA">readFASTA()</a></code> to
+<code><a href="reference.html#validateCDS">validateCDS()</a></code>.</p>
+</div>
+<div class="section level3">
+<h3 id="optional-ncbi-example">Optional NCBI example
+</h3>
+<p>The following block needs internet access and is skipped during the
+build. It retrieves the annotated coding sequences for a human
+mitochondrial reference. Check the original annotation before deciding
+which records to include.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">id</span> <span class="op">&lt;-</span> <span class="st">"NC_012920.1"</span></span>
+<span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#fetchNCBI">fetchNCBI</a></span><span class="op">(</span><span class="va">id</span>, format <span class="op">=</span> <span class="st">"fasta_cds_na"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#validateCDS">validateCDS</a></span><span class="op">(</span><span class="va">records</span>, code <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">qc</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
+<span><span class="va">qc</span><span class="op">[</span><span class="va">qc</span><span class="op">$</span><span class="va">status</span> <span class="op">!=</span> <span class="st">"ok"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"bp"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Use one code per call. The supported tables are 1 (standard), 2
+(vertebrate mitochondrial) and 11 (bacterial, archaeal and plant
+plastid). The package does not infer the table from the accession. Some
+mitochondrial records have incomplete terminal triplets. Excluding them
+changes the set of genes under study. Report those exclusions and avoid
+silently trimming bases.</p>
+</div>
+<div class="section level3">
+<h3 id="save-results-for-review">Save results for review
+</h3>
+<p>Choose a persistent output directory for your own project. The
+example uses the temporary session directory.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cubit-example"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">out</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summary"</span>, <span class="st">"quality"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">dest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">k</span>, <span class="st">".csv"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">fit</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="va">dest</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>result <span class="op">=</span> <span class="va">fit</span>, session <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"analysis.rds"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+  </div>
+
+  <a class="primary" href="comparative-analysis.html">Next · Comparative analysis →</a></article></div></main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/CUBiT">Private repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>

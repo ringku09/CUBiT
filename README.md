@@ -3,6 +3,10 @@
 An R toolkit for descriptive codon usage analysis, comparisons and genome plots.
 Development release 0.1.0. R 4.1 or newer. Core functions use only packages distributed with R.
 
+[Open the private CUBiT website](https://cubit-r.dr-md-masud-8590.chatgpt.site) · [Website files](docs/) · [R Markdown guides](vignettes/)
+
+The hosted website requires the owner’s sign-in. Repository collaborators can download the repository ZIP, extract it and open `docs/index.html` in a browser.
+
 ## Installation
 
 With repository access and an authenticated GitHub client in R:
