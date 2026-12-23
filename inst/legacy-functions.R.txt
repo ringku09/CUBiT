@@ -1,0 +1,578 @@
+# mtDNAagamid / 3929957b90dcbd158ceb69b6c7be312e3e52747d
+# Historical function definitions for migration, NOT part of the exported CUBiT API.
+# Original dependency assumptions and study-specific methods are unvalidated.
+# Do not use for inference without reviewing the original analysis and dependencies.
+# Definitions only. No package installations, automatic downloads or demo calls at top level.
+
+# Source: codon_similarity.R
+codon_similarity.R.extract_codon_region <- function(dna_sequence) {
+    start_codon <- "ATG"
+    stop_codons <- c("TAA", "TAG", "TGA")
+    start_pos <- matchPattern(start_codon, dna_sequence)
+    if (length(start_pos) == 0) {
+        return(NULL)
+    }
+    seq_after_start <- subseq(dna_sequence, start = start(start_pos) + 3)
+    stop_pos <- unlist(sapply(stop_codons, function(stop) {
+        stop_match <- matchPattern(stop, seq_after_start)
+        if (length(stop_match) > 0) {
+            return(start(stop_match) + start(start_pos) + 2)
+        }
+        else {
+            return(NA)
+        }
+    }))
+    stop_pos <- stop_pos[!is.na(stop_pos)]
+    if (length(stop_pos) == 0) {
+        return(NULL)
+    }
+    stop_pos <- min(stop_pos)
+    return(subseq(dna_sequence, start(start_pos)[1], stop_pos))
+}
+
+# Source: ENC-GC3.R
+ENC.GC3.R.com_legend <- function(gg_plot) {
+    tmp <- ggplot_gtable(ggplot_build(gg_plot))
+    leg <- which(sapply(tmp$grobs, function(x) x$name) == "guide-box")
+    legend <- tmp$grobs[[leg]]
+    return(legend)
+}
+
+# Source: gbif.R
+gbif.R.geo_data <- function(df) {
+    new_df <- df %>% dplyr::select(c("taxonKey", "scientificName", "kingdom", "phylum", "family", "genus", 
+        "species", "genericName", "country", "countryCode", "decimalLatitude", "decimalLongitude"))
+    return(new_df)
+}
+
+# Source: gene-position-change.R
+gene.position.change.R.getResult <- function(benchmark, species) {
+    sname <- list()
+    sval <- list()
+    for (k in seq(1, length(species), by = 2)) {
+        if (k < length(species)) {
+            sname[[length(sname) + 1]] <- species[[k]]
+        }
+        if ((k + 1) <= length(species)) {
+            sval[[length(sval) + 1]] <- species[[k + 1]]
+        }
+    }
+    cnt <- 0
+    result <- list()
+    count <- c()
+    rs <- list()
+    for (sk in seq_along(sval)) {
+        specie <- unlist(sval[[sk]])
+        cnt <- cnt + as.numeric(specie[1])
+        res <- list()
+        for (k in seq_along(benchmark)) {
+            kk <- arr_counts(trimws(benchmark[k]), specie)
+            vcnt <- length(kk)
+            if (vcnt == 0) {
+                res[[benchmark[k]]] <- 2
+            }
+            else {
+                sum <- 0
+                for (z in seq_along(kk)) {
+                  kv <- kk[z]
+                  if (kv == 1) {
+                    s_n <- 2
+                    s_p <- length(specie) - 1
+                  }
+                  else if (kv == length(specie) - 1) {
+                    s_n <- 1
+                    s_p <- kv - 1
+                  }
+                  else {
+                    s_n <- kv + 1
+                    s_p <- kv - 1
+                  }
+                  if (k == 1) {
+                    k_n <- 1
+                    k_p <- length(benchmark) - 1
+                  }
+                  else if (k == length(benchmark)) {
+                    k_n <- length(benchmark) - 1
+                    k_p <- k - 1
+                  }
+                  else {
+                    k_n <- k + 1
+                    k_p <- k - 1
+                  }
+                  if (k_n >= 1 && k_n <= length(benchmark) && s_n >= 1 && s_n <= length(specie)) {
+                    if (trimws(benchmark[k_n]) != trimws(specie[s_n])) {
+                      sum <- sum + 1
+                    }
+                  }
+                  if (k_p >= 1 && k_p <= length(benchmark) && s_p >= 1 && s_p <= length(specie)) {
+                    if (trimws(benchmark[k_p]) != trimws(specie[s_p])) {
+                      sum <- sum + 1
+                    }
+                  }
+                  res[[benchmark[k]]] <- sum
+                }
+            }
+        }
+        count[sk] <- as.numeric(specie[1])
+        result[[sk]] <- res
+        species_name <- trimws(gsub(">", "", sname[[sk]]))
+        if (is.null(rs[[species_name]])) {
+            rs[[species_name]] <- 0
+        }
+        rs[[species_name]] <- rs[[species_name]] + sum(unlist(res))
+    }
+    data <- list(result = result, count = count, rs = rs, cnt = cnt)
+    return(data)
+}
+
+# Source: geo-data.R
+geo.data.R.geo_data <- function(df) {
+    new_df <- df %>% dplyr::select(c("taxonKey", "scientificName", "kingdom", "phylum", "family", "genus", 
+        "species", "countryCode", "decimalLatitude", "decimalLongitude")) %>% dplyr::rename(taxon_key = taxonKey, 
+        scientific_name = scientificName, country = countryCode, latitude = decimalLatitude, longitude = decimalLongitude)
+    return(new_df)
+}
+
+# Source: geo-data.R
+geo.data.R.get_geodata <- function(species_names = names(seqs[[2]]), gbif_id = TRUE, authn = NULL, limit = 200) {
+    tax_key <- sapply(species_names, function(x) rgbif::name_backbone(x)$usageKey)
+    if (gbif_id) {
+        spec_query <- occ_download(pred_in("taxonKey", tax_key), format = "DWCA", user = authn[[1]], 
+            pwd = authn[[2]], email = authn[[3]])
+        occ_download_wait(spec_query)
+        spec_data <- occ_download_get(spec_query, overwrite = TRUE) %>% occ_download_import()
+        spec_df <- geo_data(spec_data)
+        miss_data <- !species_names %in% unique(spec_df$species)
+    }
+    else {
+        spec_list <- occ_data(taxonKey = tax_key, hasCoordinate = TRUE, limit = 200)
+        taxon_id <- names(spec_list)
+        df_list <- lapply(taxon_id, function(x) spec_list[[x]]$data)
+        miss_data <- sapply(df_list, function(x) is.null(x))
+        names(df_list)[sapply(df_list, function(x) is.null(x))]
+        df_list2 <- lapply(df_list[!miss_data], function(x) geo_data(x))
+        combined_df <- do.call(rbind, df_list2)
+        dim(combined_df)
+    }
+    if (any(miss_data)) {
+        miss_spec <- paste(species_names[miss_data], collapse = ", ")
+        cli::cli_alert_info("No geographical data available for {.val {species_names[miss_data]}}.", 
+            wrap = TRUE)
+    }
+    return(spec_df)
+}
+
+# Source: get-gene-codon.R
+get.gene.codon.R.fill_emtdf <- function(df, reference_df) {
+    if (nrow(df) == 0) {
+        df <- as.data.frame(matrix(NA, nrow = nrow(reference_df), ncol = ncol(reference_df)))
+        colnames(df) <- colnames(reference_df)
+    }
+    if (any(is.na(df$Gene))) {
+        df$Gene <- reference_df$Gene
+    }
+    return(df)
+}
+
+# Source: get-gene-codon.R
+get.gene.codon.R.reshape_codon <- function(df, name) {
+    df %>% dplyr::mutate(Species = name) %>% tidyr::pivot_longer(cols = c(Start, End), names_to = "Type", 
+        values_to = "Codon") %>% tidyr::unite("Gene_Codon_Type", Gene, Type, sep = "_") %>% tidyr::pivot_wider(names_from = Gene_Codon_Type, 
+        values_from = Codon)
+}
+
+# Source: ggtheme.R
+ggtheme.R.common_legend <- function(gplot) {
+    tmp <- ggplot_gtable(ggplot_build(gplot))
+    leg <- which(sapply(tmp$grobs, function(x) x$name) == "guide-box")
+    legend <- tmp$grobs[[leg]]
+    return(legend)
+}
+
+# Source: ggtheme.R
+ggtheme.R.theme_Publication <- function(base_size = 14, base_family = "Helvetica", title_size = rel(1), 
+    axis_size = rel(1), lab_size = rel(0.8), leg_size = rel(0.8), strip_size = rel(0.8), y_lab = element_text(angle = 90, 
+        vjust = 2), x_lab = element_text(vjust = -0.2), tag_size = rel(0.7), top_mar = 5, bot_mar = 5, 
+    ...) {
+    (theme_foundation(base_size = base_size, base_family = base_family) + theme(plot.title = element_text(face = "bold", 
+        size = rel(title_size), hjust = 0.5), text = element_text(), panel.background = element_rect(colour = NA), 
+        plot.background = element_rect(colour = NA), plot.tag = element_text(face = "bold", size = tag_size), 
+        panel.border = element_rect(colour = NA), axis.title = element_text(size = axis_size), axis.title.y = y_lab, 
+        axis.title.x = x_lab, axis.text = element_text(size = lab_size), axis.line = element_line(colour = "black"), 
+        axis.ticks = element_line(), panel.grid.major = element_line(colour = "#f0f0f0"), panel.grid.minor = element_blank(), 
+        legend.key = element_rect(colour = NA), legend.position = "bottom", legend.direction = "horizontal", 
+        legend.text = element_text(size = leg_size), legend.key.size = unit(0.4, "cm"), legend.margin = margin(0, 
+            unit = "cm"), legend.title = element_text(face = "italic", size = leg_size), plot.margin = unit(c(top_mar, 
+            3, bot_mar, 3), "mm"), strip.background = element_rect(colour = "#f0f0f0", fill = "#f0f0f0"), 
+        strip.text = element_text(face = "bold", size = strip_size)))
+}
+
+# Source: ggtheme.R
+ggtheme.R.scale_fill_Publication <- function(...) {
+    library(scales)
+    discrete_scale("fill", "Publication", manual_pal(values = c("#1F78B4", "#33A02C", "#E31A1C", "#6A3D9A", 
+        "#FF00FF", "#8B4513", "#556B2F", "yellow3", "#FF9F00", "paleturquoise4")), ...)
+}
+
+# Source: ggtheme.R
+ggtheme.R.scale_fill_Publication2 <- function(...) {
+    library(scales)
+    discrete_scale("fill", "Publication", manual_pal(values = c("red", "blue", "green", "purple", "orange", 
+        "skyblue", "yellow", "pink", "brown", "cyan", "darkolivegreen", "darkviolet", "chartreuse", "violet", 
+        "maroon")), ...)
+}
+
+# Source: ggtheme.R
+ggtheme.R.scale_colour_Publication <- function(...) {
+    library(scales)
+    discrete_scale("colour", "Publication", manual_pal(values = c("#fdb462", "#386cb0", "#ef3b2c", "#7fc97f", 
+        "#662506", "#a6cee3", "#fb9a99", "#984ea3", "#ffff33")), ...)
+}
+
+# Source: ggtheme.R
+ggtheme.R.scale_colour_Publication2 <- function(...) {
+    library(scales)
+    discrete_scale("colour", "Publication", manual_pal(values = c("#7fc97f", "#662506", "#a6cee3", "#fb9a99", 
+        "#ffff33", "#984ea3", "#ef3b2c", "#386cb0", "#fdb462")), ...)
+}
+
+# Source: ggtheme.R
+ggtheme.R.scale_colour_Publication3 <- function(...) {
+    library(scales)
+    discrete_scale("colour", "Publication", manual_pal(values = c("#1F78B4", "#33A02C", "#E31A1C", "#6A3D9A", 
+        "#FF00FF", "#8B4513", "#556B2F", "yellow3", "#FF9F00", "paleturquoise4")), ...)
+}
+
+# Source: heatmap-cds.R
+heatmap.cds.R.gene_heatmap <- function(..., expr_data, attr_data, probe_id, organism = "rat", com_annotate = TRUE, 
+    multicore = FALSE, store = FALSE, x_angle = 45, legend_pos = c("right", "bottom"), tag = NULL, tag_size = rel(1), 
+    output_dir = missing_arg(), error_call = caller_env()) {
+    gene <- probes2genes(probe_id, organism = organism)
+    gene_name <- block_fst(gene$GENENAME)
+    avg_data <- get_avgFC(..., ge_matrix = expr_data, metadata = attr_data, probe_id = probe_id, multicore = multicore, 
+        store = store, output_dir = output_dir, error_call = error_call)
+    if (com_annotate) {
+        avg_mat <- tidyr::pivot_wider(avg_data$time_df %>% dplyr::select(-group), names_from = compound, 
+            values_from = avg_x)
+        avg_mat <- as.matrix(avg_mat %>% dplyr::select(-c(dose, time)))
+        clust <- hclust(dist(t(avg_mat)))
+        avg_data$time_df$compound <- split_merge(avg_data$time_df$compound)
+    }
+    p1 <- ggplot(avg_data$time_df, aes(x = time, y = compound, fill = avg_x)) + geom_tile() + facet_grid(group ~ 
+        dose, scales = "free_y", space = "free_y") + scale_fill_gradient2(midpoint = 0, low = "blue", 
+        mid = "white", high = "red", space = "Lab", name = expression(bar("log"[2] * " (FC)"))) + theme_Publication(title_size = rel(0.7), 
+        axix_size = rel(0.7), lab_size = rel(0.7), x_lab = element_blank(), y_lab = element_blank(), 
+        tag_size = tag_size, top_mar = 2) + scale_x_discrete(guide = guide_axis(angle = x_angle)) + theme(legend.position = "right", 
+        legend.direction = "vertical")
+    p2 <- ggplot(avg_data$time_df, aes(x = dose, y = compound, fill = avg_x)) + geom_tile() + facet_grid(group ~ 
+        time, scales = "free_y", space = "free_y") + scale_fill_gradient2(midpoint = 0, low = "blue", 
+        mid = "white", high = "red", space = "Lab", name = expression(bar("log"[2] * " (FC)"))) + theme_Publication(title_size = rel(0.7), 
+        axix_size = rel(0.7), lab_size = rel(0.7), x_lab = element_blank(), y_lab = element_blank(), 
+        top_mar = 2) + scale_x_discrete(guide = guide_axis(angle = x_angle)) + theme(legend.position = "bottom", 
+        legend.direction = "horizontal")
+    ggg <- cowplot::plot_grid(p1 + theme(legend.position = "none"), p2 + theme(legend.position = "none"), 
+        nrow = 2)
+    if (identical(legend_pos, "right")) {
+        gene_leg <- com_legend(p1)
+        gene_heat <- cowplot::plot_grid(ggg, gene_leg, ncol = 2, rel_widths = c(9.5, 1))
+    }
+    else if (identical(legend_pos, "bottom")) {
+        gene_leg <- com_legend(p2)
+        gene_heat <- cowplot::plot_grid(ggg, gene_leg, nrow = 2, rel_heights = c(9.5, 0.5))
+    }
+    gene_heat
+}
+
+# Source: heatmap-cds.R
+heatmap.cds.R.tgx_heatmap <- function(group_list, ge_matrix, metadata, probes, dose = "High", time = "24 hr", 
+    names_format = "compound-dose-time", annotation_compound = FALSE, annotation_legend = TRUE, ...) {
+    probes <- unique(probes)
+    comps_gr <- group_list
+    space_data <- mean_subset(comps_gr, ge_matrix = ge_matrix, metadata = metadata, probes = probes, 
+        names_format = names_format, dose = dose, time = time)
+    sample_expr <- space_data$expression
+    genes <- probes2genes(probes) %>% mutate(SYMBOL = coalesce(SYMBOL, PROBEID))
+    rownames(sample_expr) <- genes$SYMBOL
+    sample_expr <- sample_expr[!duplicated(rownames(sample_expr)), ]
+    anno_sample <- space_data$metadata
+    tgx_class <- vector(length = nrow(anno_sample))
+    for (i in 1:length(comps_gr)) {
+        tgx_class[anno_sample$compound_name %in% comps_gr[[i]]] <- names(comps_gr)[i]
+    }
+    tgx_class <- factor(tgx_class, levels = names(comps_gr))
+    anno_sample <- anno_sample %>% dplyr::mutate(Group = tgx_class, .before = compound_name) %>% dplyr::rename(Compound = compound_name) %>% 
+        select(Group, Compound)
+    if (annotation_compound) {
+        anno_attr <- anno_sample %>% select(Group, Compound)
+    }
+    else {
+        anno_attr <- anno_sample %>% select(Group)
+    }
+    anno_attr <- as.data.frame(anno_attr)
+    rownames(anno_attr) <- colnames(sample_expr)
+    col_group <- gr_cols <- c("firebrick3", "springgreen", "dodgerblue3", "orange3")
+    anno_gene <- up_down(comps_gr, ge_matrix = ge_matrix, metadata = metadata, probes = probes)
+    anno_gene <- anno_gene %>% dplyr::mutate(gene_id = genes$SYMBOL) %>% dplyr::rename(Genes = Expression) %>% 
+        dplyr::select(gene_id, Genes) %>% dplyr::distinct(gene_id, .keep_all = TRUE)
+    anno_gene <- as.data.frame(anno_gene %>% dplyr::select(Genes))
+    rownames(anno_gene) <- rownames(sample_expr)
+    anno_colour = list(Group = col_group[1:length(levels(anno_attr$Group))], Genes = c("yellowgreen", 
+        "pink"))
+    names(anno_colour$Group) = levels(anno_attr$Group)
+    names(anno_colour$Genes) = levels(anno_gene$Genes)
+    p <- pheatmap::pheatmap(sample_expr, scale = "row", color = hcl.colors(1000, "PiYG"), annotation_colors = anno_colour, 
+        annotation_row = anno_gene, annotation_col = anno_attr, annotation_legend = annotation_legend, 
+        border_color = NA, ...)
+    return(p)
+}
+
+# Source: legard_phylo.R
+legard_phylo.R.generate_random_dna <- function(min_len = 40, max_len = 50) {
+    len <- sample(min_len:max_len, 1)
+    paste0(sample(c("A", "T", "G", "C"), len, replace = TRUE), collapse = "")
+}
+
+# Source: pairwise-landmark-distance.R
+pairwise.landmark.distance.R.compute_pairwise_distances <- function(df) {
+    num_points <- ncol(df)/3
+    if (num_points != floor(num_points)) 
+        stop("Number of columns must be divisible by 3")
+    coords_array <- array(NA, dim = c(nrow(df), 3, num_points))
+    for (i in 1:num_points) {
+        cols <- paste0(c("X", "Y", "Z"), i)
+        coords_array[, , i] <- as.matrix(df[, cols])
+    }
+    pairs <- combn(num_points, 2)
+    dist_matrix <- matrix(NA, nrow = nrow(df), ncol = ncol(pairs))
+    colnames_dist <- character(ncol(pairs))
+    for (j in 1:ncol(pairs)) {
+        p1 <- pairs[1, j]
+        p2 <- pairs[2, j]
+        diff <- coords_array[, , p1] - coords_array[, , p2]
+        dist_matrix[, j] <- sqrt(rowSums(diff^2))
+        colnames_dist[j] <- paste0("D", p1, p2)
+    }
+    colnames(dist_matrix) <- colnames_dist
+    return(as.data.frame(dist_matrix))
+}
+
+# Source: pairwise-landmark-distance.R
+pairwise.landmark.distance.R.compute_geom_features <- function(df) {
+    num_points <- ncol(df)/3
+    if (num_points != floor(num_points)) 
+        stop("Number of columns must be divisible by 3")
+    if (num_points < 3) 
+        stop("Need at least 3 points for angles and triangle areas")
+    coords_array <- array(NA, dim = c(nrow(df), 3, num_points))
+    for (i in 1:num_points) {
+        cols <- paste0(c("X", "Y", "Z"), i)
+        coords_array[, , i] <- as.matrix(df[, cols])
+    }
+    pairs <- combn(num_points, 2)
+    dist_mat <- matrix(NA, nrow = nrow(df), ncol = ncol(pairs))
+    dist_names <- character(ncol(pairs))
+    for (j in 1:ncol(pairs)) {
+        p1 <- pairs[1, j]
+        p2 <- pairs[2, j]
+        diff <- coords_array[, , p1] - coords_array[, , p2]
+        dist_mat[, j] <- sqrt(rowSums(diff^2))
+        dist_names[j] <- paste0("D", p1, p2)
+    }
+    colnames(dist_mat) <- dist_names
+    triplets <- combn(num_points, 3)
+    n_triplets <- ncol(triplets)
+    angle_at_point <- function(a, b, c) {
+        ba <- a - b
+        bc <- c - b
+        cos_theta <- sum(ba * bc)/(sqrt(sum(ba^2)) * sqrt(sum(bc^2)))
+        cos_theta <- pmin(pmax(cos_theta, -1), 1)
+        acos(cos_theta) * 180/pi
+    }
+    angles_mat <- matrix(NA, nrow = nrow(df), ncol = n_triplets * 3)
+    angle_names <- character(n_triplets * 3)
+    col_idx <- 1
+    for (j in 1:n_triplets) {
+        pts <- triplets[, j]
+        p1 <- pts[1]
+        p2 <- pts[2]
+        p3 <- pts[3]
+        a_coords <- coords_array[, , p1]
+        b_coords <- coords_array[, , p2]
+        c_coords <- coords_array[, , p3]
+        for (sample_i in 1:nrow(df)) {
+            angles_mat[sample_i, col_idx] <- angle_at_point(a_coords[sample_i, ], b_coords[sample_i, 
+                ], c_coords[sample_i, ])
+            angles_mat[sample_i, col_idx + 1] <- angle_at_point(b_coords[sample_i, ], a_coords[sample_i, 
+                ], c_coords[sample_i, ])
+            angles_mat[sample_i, col_idx + 2] <- angle_at_point(a_coords[sample_i, ], c_coords[sample_i, 
+                ], b_coords[sample_i, ])
+        }
+        angle_names[c(col_idx, col_idx + 1, col_idx + 2)] <- c(paste0("A_", p1, p2, p3), paste0("A_", 
+            p2, p1, p3), paste0("A_", p1, p3, p2))
+        col_idx <- col_idx + 3
+    }
+    colnames(angles_mat) <- angle_names
+    cross_product_norm <- function(a, b) {
+        cp <- c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])
+        sqrt(sum(cp^2))
+    }
+    area_mat <- matrix(NA, nrow = nrow(df), ncol = n_triplets)
+    area_names <- character(n_triplets)
+    for (j in 1:n_triplets) {
+        pts <- triplets[, j]
+        p1 <- pts[1]
+        p2 <- pts[2]
+        p3 <- pts[3]
+        a_coords <- coords_array[, , p1]
+        b_coords <- coords_array[, , p2]
+        c_coords <- coords_array[, , p3]
+        for (sample_i in 1:nrow(df)) {
+            AB <- b_coords[sample_i, ] - a_coords[sample_i, ]
+            AC <- c_coords[sample_i, ] - a_coords[sample_i, ]
+            area_mat[sample_i, j] <- 0.5 * cross_product_norm(AB, AC)
+        }
+        area_names[j] <- paste0("Area_", p1, p2, p3)
+    }
+    colnames(area_mat) <- area_names
+    result <- cbind(as.data.frame(dist_mat), as.data.frame(angles_mat), as.data.frame(area_mat))
+    return(result)
+}
+
+# Source: pairwise-landmark-distance.R
+pairwise.landmark.distance.R.compute_angles_only <- function(df) {
+    num_points <- ncol(df)/3
+    if (num_points != floor(num_points)) 
+        stop("Number of columns must be divisible by 3")
+    if (num_points < 3) 
+        stop("Need at least 3 points for angles")
+    coords_array <- array(NA, dim = c(nrow(df), 3, num_points))
+    for (i in 1:num_points) {
+        cols <- paste0(c("X", "Y", "Z"), i)
+        coords_array[, , i] <- as.matrix(df[, cols])
+    }
+    triplets <- combn(num_points, 3)
+    n_triplets <- ncol(triplets)
+    angle_at_point_vec <- function(a, b, c) {
+        ba <- a - b
+        bc <- c - b
+        cos_theta <- rowSums(ba * bc)/(sqrt(rowSums(ba^2)) * sqrt(rowSums(bc^2)))
+        cos_theta <- pmin(pmax(cos_theta, -1), 1)
+        acos(cos_theta) * 180/pi
+    }
+    angles_list <- vector("list", n_triplets * 3)
+    angle_names <- character(n_triplets * 3)
+    idx <- 1
+    for (j in 1:n_triplets) {
+        pts <- triplets[, j]
+        p1 <- pts[1]
+        p2 <- pts[2]
+        p3 <- pts[3]
+        a_coords <- coords_array[, , p1]
+        b_coords <- coords_array[, , p2]
+        c_coords <- coords_array[, , p3]
+        angles_list[[idx]] <- angle_at_point_vec(a_coords, b_coords, c_coords)
+        angles_list[[idx + 1]] <- angle_at_point_vec(b_coords, a_coords, c_coords)
+        angles_list[[idx + 2]] <- angle_at_point_vec(a_coords, c_coords, b_coords)
+        angle_names[c(idx, idx + 1, idx + 2)] <- c(paste0("A_", p1, p2, p3), paste0("A_", p2, p1, p3), 
+            paste0("A_", p1, p3, p2))
+        idx <- idx + 3
+    }
+    angles_mat <- do.call(cbind, angles_list)
+    colnames(angles_mat) <- angle_names
+    return(as.data.frame(angles_mat))
+}
+
+# Source: pairwise-landmark-distance.R
+pairwise.landmark.distance.R.compute_triangle_areas_only <- function(df) {
+    num_points <- ncol(df)/3
+    if (num_points != floor(num_points)) 
+        stop("Number of columns must be divisible by 3")
+    if (num_points < 3) 
+        stop("Need at least 3 points to compute triangle areas")
+    coords_array <- array(NA, dim = c(nrow(df), 3, num_points))
+    for (i in 1:num_points) {
+        cols <- paste0(c("X", "Y", "Z"), i)
+        coords_array[, , i] <- as.matrix(df[, cols])
+    }
+    triplets <- combn(num_points, 3)
+    n_triplets <- ncol(triplets)
+    cross_product_norm_vec <- function(a, b) {
+        cp1 <- a[, 2] * b[, 3] - a[, 3] * b[, 2]
+        cp2 <- a[, 3] * b[, 1] - a[, 1] * b[, 3]
+        cp3 <- a[, 1] * b[, 2] - a[, 2] * b[, 1]
+        sqrt(cp1^2 + cp2^2 + cp3^2)
+    }
+    area_list <- vector("list", n_triplets)
+    area_names <- character(n_triplets)
+    for (j in 1:n_triplets) {
+        pts <- triplets[, j]
+        p1 <- pts[1]
+        p2 <- pts[2]
+        p3 <- pts[3]
+        a_coords <- coords_array[, , p1]
+        b_coords <- coords_array[, , p2]
+        c_coords <- coords_array[, , p3]
+        AB <- b_coords - a_coords
+        AC <- c_coords - a_coords
+        area_list[[j]] <- 0.5 * cross_product_norm_vec(AB, AC)
+        area_names[j] <- paste0("Area_", p1, p2, p3)
+    }
+    area_mat <- do.call(cbind, area_list)
+    colnames(area_mat) <- area_names
+    return(as.data.frame(area_mat))
+}
+
+# Source: phylo_data.R
+phylo_data.R.get_tree <- function(phylo_seqs, align_method = "ClustalW", dist_model = "K80", circular = TRUE) {
+    seqs <- DNAStringSet(phylo_seqs)
+    alignment <- msa(seqs, method = align_method)
+    aligned_seqs <- as.DNAbin(alignment)
+    dist_matrix <- dist.dna(aligned_seqs, model = dist_model)
+    phylo_tree <- nj(dist_matrix)
+    if (circular) {
+        tree <- ggtree(phylo_tree, layout = "circular") + geom_tiplab(aes(angle = angle), lineheight = 0.7, 
+            size = 2.5, color = "gray30")
+    }
+    else {
+        tree <- ggtree(phylo_tree) + geom_tiplab(lineheight = 0.7, size = 2.5, color = "gray30", align = FALSE)
+    }
+    return(tree)
+}
+
+# Source: rscu-barplot.R
+rscu.barplot.R.rscu_plot2 <- function(rscu_pdata) {
+    p0 <- ggplot2::ggplot(data = rscu_pdata, aes(x = species_aa, y = rscu, fill = anno_col)) + ggplot2::geom_bar(stat = "identity") + 
+        ggplot2::theme_minimal() + scale_fill_Publication() + ggplot2::theme(plot.title = element_text(hjust = 0.5)) + 
+        ggplot2::theme(axis.text.x = element_blank(), axis.line.y = element_line(colour = "black"), axis.ticks.y = element_line(colour = "black"), 
+            axis.ticks.x = element_blank(), axis.title.x = element_blank(), panel.grid.major = element_blank(), 
+            panel.border = element_blank(), panel.background = element_blank(), legend.position = "none")
+    p1 <- ggplot2::ggplot(data = rscu_pdata) + geom_tile(aes(x = amino_acid, y = fct_rev(anno_col), fill = anno_col), 
+        col = "white") + ggplot2::geom_text(aes(x = amino_acid, y = anno_col, label = codon), col = "white") + 
+        scale_fill_Publication() + ggplot2::theme_void() + ggplot2::theme(legend.position = "none")
+    p2 <- ggplot2::ggplot(data = rscu_pdata) + ggplot2::geom_tile(aes(x = amino_acid, y = fct_rev(aa_col)), 
+        col = "black", fill = "gray90") + ggplot2::geom_text(aes(x = amino_acid, y = aa_col, label = amino_acid), 
+        col = "black", fontface = "bold", angle = 0) + ggplot2::theme_void() + ggplot2::theme(legend.position = "none") + 
+        ggplot2::ggtitle("")
+    pp <- p0 + p1 + p2 + patchwork::plot_layout(ncol = 1, heights = c(0.6, 0.3, 0.1)) & theme(plot.margin = margin(l = 5, 
+        r = 5, t = 0, b = 0))
+    return(pp)
+}
+
+# Source: rscu-barplot.R
+rscu.barplot.R.rscu_plot3 <- function(rscu_pdata) {
+    p0 <- ggplot2::ggplot(data = rscu_pdata, aes(x = species_aa, y = rscu, fill = anno_col)) + ggplot2::geom_bar(stat = "identity") + 
+        ggplot2::theme_minimal() + scale_fill_Publication() + ggplot2::theme(plot.title = element_text(hjust = 0.5)) + 
+        ggplot2::theme(axis.text.x = element_blank(), axis.line.y = element_line(colour = "black"), axis.ticks.y = element_line(colour = "black"), 
+            axis.ticks.x = element_blank(), axis.title.x = element_blank(), panel.grid.major = element_blank(), 
+            panel.border = element_blank(), panel.background = element_blank(), legend.position = "none")
+    pp <- p0 + theme(plot.margin = margin(l = 10, r = 10, t = 0, b = 0))
+    return(pp)
+}
+
+# Source: sim-dna.R
+sim.dna.R.sim_dna <- function(length) {
+    nucleotides <- c("A", "T", "G", "C")
+    sequence <- sample(nucleotides, length, replace = TRUE)
+    dna_sequence <- paste(sequence, collapse = "")
+    return(dna_sequence)
+}
