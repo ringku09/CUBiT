@@ -1,0 +1,112 @@
+%\VignetteIndexEntry{CUBiT 02 - Comparing codon usage across samples}
+%\VignetteEngine{utils::Sweave}
+%\VignetteEncoding{UTF-8}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage{lmodern,xcolor,fancyhdr}
+\usepackage{Sweave}
+\definecolor{ink}{HTML}{193855}
+\definecolor{sea}{HTML}{006B69}
+\definecolor{slate}{HTML}{3A5262}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{sea}CUBiT \quad / \quad R PACKAGE VIGNETTES}
+\fancyhead[R]{\sffamily\color{slate}GUIDE 02 \quad STATISTICS}
+\fancyfoot[L]{\sffamily\small\color{slate}Md. Masud Rana \quad / \quad CUBiT}
+\fancyfoot[R]{\sffamily\small\color{sea}02 \quad / \quad \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\topic}[1]{\par{\color{ink}\LARGE\bfseries #1\par}\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\large\bfseries\color{sea}#1\par}}
+\newcommand{\fn}[1]{\texttt{#1}}
+\RecustomVerbatimEnvironment{Sinput}{Verbatim}{fontsize=\small,formatcom=\color{ink}}
+\RecustomVerbatimEnvironment{Soutput}{Verbatim}{fontsize=\small,formatcom=\color{sea}}
+\begin{document}
+\SweaveOpts{keep.source=TRUE,eps=FALSE,pdf=TRUE}
+\color{slate}
+<<setup,echo=FALSE>>=
+options(width=68, digits=4)
+@
+\topic{Comparing codon usage across samples}
+A codon count depends on how many times its amino acid occurs. This guide compares four synonymous codons within one family, then examines agreement between gene-level summaries. The data are illustrative. Each row represents a separate simulated sample.
+
+\sub{Start with an explicit comparison}
+Suppose two groups have similar total alanine counts but differ in how those counts are distributed. Use raw counts as the starting point for the log-ratio analysis.
+<<counts>>=
+library(CUBiT)
+counts <- rbind(
+  A1 = c(8, 3, 5, 0), A2 = c(6, 4, 4, 2),
+  A3 = c(7, 2, 6, 1), A4 = c(9, 2, 3, 2),
+  B1 = c(2, 7, 2, 5), B2 = c(3, 6, 3, 4),
+  B3 = c(4, 5, 2, 5), B4 = c(2, 8, 3, 3))
+colnames(counts) <- c("GCT", "GCC", "GCA", "GCG")
+group <- factor(rep(c("A", "B"), each = 4),
+                levels = c("A", "B"))
+rowSums(counts)
+@
+For real data, select these columns from the counts matrix returned by \fn{CUBiT()}. Check for rows with no observations in the family. Those rows cannot support a comparison of relative preferences.
+
+\sub{Handle zeros explicitly}
+The centered log ratio (CLR) expresses each part relative to the geometric mean of its row. CUBiT adds the pseudocount to every cell before taking logarithms. The default of 0.5 is consequential for sparse data.
+<<clr>>=
+z <- clrTransform(counts, pseudocount = 0.5)
+round(z[1:3, ], 3)
+stopifnot(max(abs(rowSums(z))) < 1e-10)
+@
+A positive value means that the adjusted count exceeds the geometric mean within that sample. It does not imply a statistically significant difference between groups.
+
+\newpage
+\topic{Distances and ordination}
+Aitchison distance measures separation in CLR space. The isometric log-ratio (ILR) transform gives three orthogonal coordinates for this four-part composition. With the same pseudocount, Euclidean distances in ILR space should agree with Aitchison distances.
+<<distance>>=
+d <- aitchison(counts)
+u <- ilrTransform(counts)
+stopifnot(max(abs(as.numeric(d) - as.numeric(dist(u)))) < 1e-8)
+range(as.numeric(d))
+range(as.numeric(aitchison(counts, pseudocount = 1)))
+@
+\sub{Which samples have similar profiles?}
+<<ordination,fig=TRUE,width=7,height=3.3>>=
+pc <- codonPCA(counts)
+pct <- 100 * pc$sdev^2 / sum(pc$sdev^2)
+axis_name <- function(j) sprintf("PC%d (%.1f%%)", j, pct[j])
+xy <- pc$x[, 1:2]
+pal <- c(A = "#126A86", B = "#AD5327")
+par(mar = c(4, 4, 1, 1))
+plot(xy, col = pal[group], pch = 19, cex = 1.25,
+     xlab = axis_name(1), ylab = axis_name(2),
+     ylim = extendrange(xy[, 2], f = 0.2))
+text(xy, labels = rownames(counts), pos = 3, cex = 0.8)
+@
+
+\textbf{Figure 1.} Blue points represent group A and orange points represent group B. Distances in this projection approximate differences in the full transformed profiles. The axes can reverse sign across systems without changing the interpretation.
+
+For correspondence analysis, run \fn{codonCOA(counts)} on raw counts. This method uses a different geometry and requires nonnegative inputs.
+
+\newpage
+\topic{Group differences and index agreement}
+\sub{Read the contrast in the right direction}
+<<groups>>=
+tests <- compareGroups(z, group)
+tests[, c("feature", "medianDifference", "p", "adjusted")]
+@
+The reported difference is the median in B minus the median in A. A negative GCT contrast indicates a lower relative GCT value in B. CUBiT uses a two-sample Wilcoxon test for each column and Benjamini--Hochberg adjustment across the columns in this call. Treat this small example as a demonstration of the output.
+
+\sub{Do two indices rank samples similarly?}
+Here the synthetic scores are supplied separately from the count table. Replace them with comparable numeric columns from your own summary. Lower ENC and higher SCUO can both indicate greater bias, so record any reversal of direction.
+<<agreement>>=
+scores <- data.frame(
+  negENC = -c(38, 40, 42, 44, 48, 51, 53, 55),
+  SCUO = c(.48, .51, .44, .37, .42, .27, .24, .29),
+  GC3 = c(.42, .54, .47, .60, .51, .49, .58, .41))
+round(concordance(scores), 2)
+set.seed(407)
+ci <- indexStability(scores, B = 500)
+ci
+stopifnot(all(ci$valid <= 500))
+@
+The intervals summarize uncertainty in pairwise Spearman correlations. The column \fn{n} counts complete pairs and \fn{valid} counts usable bootstrap replicates. Resampling can produce constant columns, particularly in small datasets. An appreciable loss of replicates warrants investigation.
+
+\sub{Before reporting a result}
+Check that rows are independent. Several genes from the same genome may be correlated. Choose an appropriate biological replicate or use a model that accounts for clustering. Agreement between two indices does not establish accuracy. Record the sample definition, pseudocount, tested feature set, score directions and random seed.
+
+\end{document}

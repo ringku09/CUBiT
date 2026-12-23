@@ -13,6 +13,28 @@ From a local R source archive, with no GitHub credentials:
 
     install.packages("CUBiT_0.1.0.tar.gz", repos = NULL, type = "source")
 
+## Package vignettes
+
+The R source archive built with vignettes includes three PDFs and their R scripts.
+From GitHub, enable vignette building with a working LaTeX installation:
+
+    remotes::install_github("ringku09/CUBiT", build_vignettes = TRUE,
+                            upgrade = "never")
+
+After installation:
+
+    browseVignettes("CUBiT")
+    vignette("getting-started", package = "CUBiT")
+    vignette("comparative-analysis", package = "CUBiT")
+    vignette("genome-maps", package = "CUBiT")
+
+1. [Getting started](vignettes/getting-started.Rnw) covers quality checks, FASTA, optional NCBI retrieval, codon tables and export.
+2. [Comparative analysis](vignettes/comparative-analysis.Rnw) covers log ratios, ordination, group contrasts and bootstrap uncertainty.
+3. [Genome maps](vignettes/genome-maps.Rnw) covers five layouts, feature matching, quantitative tracks and PDF export.
+
+The synthetic examples use the Sweave engine included with R. The optional
+network example is excluded from package builds and tests.
+
 ## Quick start
 
     library(CUBiT)

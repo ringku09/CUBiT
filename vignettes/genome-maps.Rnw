@@ -1,0 +1,132 @@
+%\VignetteIndexEntry{CUBiT 03 - Drawing and interpreting genome maps}
+%\VignetteEngine{utils::Sweave}
+%\VignetteEncoding{UTF-8}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage{lmodern,xcolor,fancyhdr}
+\usepackage{Sweave}
+\definecolor{ink}{HTML}{193855}
+\definecolor{sea}{HTML}{006B69}
+\definecolor{slate}{HTML}{3A5262}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{sea}CUBiT \quad / \quad R PACKAGE VIGNETTES}
+\fancyhead[R]{\sffamily\color{slate}GUIDE 03 \quad VISUALIZATION}
+\fancyfoot[L]{\sffamily\small\color{slate}Md. Masud Rana \quad / \quad CUBiT}
+\fancyfoot[R]{\sffamily\small\color{sea}03 \quad / \quad \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\topic}[1]{\par{\color{ink}\LARGE\bfseries #1\par}\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\large\bfseries\color{sea}#1\par}}
+\newcommand{\fn}[1]{\texttt{#1}}
+\RecustomVerbatimEnvironment{Sinput}{Verbatim}{fontsize=\small,formatcom=\color{ink}}
+\RecustomVerbatimEnvironment{Soutput}{Verbatim}{fontsize=\small,formatcom=\color{sea}}
+\begin{document}
+\SweaveOpts{keep.source=TRUE,eps=FALSE,pdf=TRUE}
+\color{slate}
+<<setup,echo=FALSE>>=
+options(width=68, digits=4)
+@
+\topic{Drawing and interpreting genome maps}
+Use \fn{plotGenome()} to link annotations to a reference coordinate system. The five layouts below use synthetic data. The supplied GC3 and ENC values illustrate plotting and are not measurements from biological samples.
+
+\sub{1 \quad Circular reference}
+<<circle-data>>=
+library(CUBiT)
+features <- exampleGenome()
+head(features, 3)
+@
+\setkeys{Gin}{width=0.67\textwidth}
+\begin{center}
+<<circle,fig=TRUE,width=8,height=8>>=
+plotGenome(features, genome_length = 16000,
+           topology = "circular", metric = "GC3",
+           title = "Simulated mtDNA")
+@
+\end{center}
+
+\textbf{Figure 1.} Outer and inner arrows distinguish the two strands. The purple ring shows the supplied GC3 fraction for each scored feature. A missing score leaves a gap. For a circular interval crossing the origin, set the start coordinate greater than the end coordinate.
+
+\newpage
+\topic{2 \quad Linear reference and sequence tracks}
+Use one-based inclusive coordinates. The reference length must include noncoding regions. A single-record FASTA file can replace the DNA string in this example. The feature table must refer to the same reference.
+<<linear-input>>=
+set.seed(48)
+dna <- paste(sample(c("A","C","G","T"), 4000, TRUE),
+             collapse = "")
+f <- data.frame(
+  start = c(100, 1300, 2600), end = c(850, 2160, 3600),
+  strand = c("+", "-", "+"), type = "CDS",
+  label = c("g1", "g2", "g3"))
+scores <- data.frame(id = c("g3", "g1", "g2"),
+                     GC3 = c(.38, .65, .51))
+stopifnot(!anyDuplicated(scores$id), all(f$label %in% scores$id))
+f$GC3 <- scores$GC3[match(f$label, scores$id)]
+@
+Join measurements by stable feature identifiers. The score rows are deliberately out of order. When labels repeat, use a separate unique identifier for the join.
+\setkeys{Gin}{width=0.98\textwidth}
+<<linear,fig=TRUE,width=9,height=4.9>>=
+map <- plotGenome(f, sequence = dna, window = 100,
+                  tracks = c("genes", "GC", "GCskew", "GC3"),
+                  title = "Illustrative region")
+@
+
+\textbf{Figure 2.} GC fraction and GC skew use successive windows. GC3 comes from the joined table. A window with neither G nor C has undefined GC skew. Inspect the numerical output directly.
+<<bins>>=
+head(map$bins, 2)
+stopifnot(nrow(map$bins) == 40)
+@
+
+\newpage
+\topic{3 \quad Compare gene order}
+To compare references, give every feature a genome identifier and provide a matching named vector of lengths. The plot uses a common coordinate scale, with one reference per genome.
+<<compare-input>>=
+a <- transform(f, genome = "Ref A")
+b <- transform(f, genome = "Ref B",
+               label = c("g2", "g1", "g3"))
+both <- rbind(a, b)
+lengths_bp <- c("Ref A" = 4000, "Ref B" = 4500)
+stopifnot(all(both$genome %in% names(lengths_bp)))
+@
+<<compare,fig=TRUE,width=9,height=4.4>>=
+plotGenome(both, lengths_bp, layout = "comparative",
+           title = "Two simulated references")
+@
+
+\textbf{Figure 3.} The first two labels exchange positions in the second row. The figure displays the annotations as supplied. It performs no sequence alignment and does not establish orthology.
+
+\sub{Choosing a layout}
+With automatic selection, multiple genome identifiers give a comparative plot. Multiple sequence identifiers or lengths give an ideogram. For one reference, explicitly declare circular topology when appropriate. Otherwise the default is linear.
+
+\sub{Export a figure}
+Supply a PDF, SVG or PNG path to draw directly to a file. For publication, review label density and overlapping intervals at the final display size.
+<<export>>=
+dest <- tempfile(fileext = ".pdf")
+plotGenome(both, lengths_bp, layout = "comparative", file = dest)
+stopifnot(file.size(dest) > 0)
+unlink(dest)
+@
+
+\newpage
+\topic{4 and 5 \quad Chromosome-level views}
+An ideogram emphasizes feature spans. A genome-wide scatterplot instead places each score at its feature midpoint. Both views use lengths named by \fn{seqid}. This example creates three short synthetic chromosomes.
+<<chromosomes>>=
+lens <- c(Chr1 = 80000, Chr2 = 65000, Chr3 = 50000)
+chrom <- do.call(rbind, lapply(names(lens), function(id) {
+    at <- seq(1500, lens[id] - 2000, by = 3000)
+    data.frame(seqid = id, start = at, end = at + 1100,
+               type = "CDS", GC3 = runif(length(at), .25, .75))
+}))
+@
+\setkeys{Gin}{width=0.89\textwidth}
+<<ideo,fig=TRUE,width=10,height=4>>=
+plotGenome(chrom, lens, layout = "ideogram", metric = "GC3",
+           title = "Feature distribution")
+@
+<<wide,fig=TRUE,width=10,height=4>>=
+plotGenome(chrom, lens, layout = "genomewide", metric = "GC3",
+           title = "GC3 by position")
+@
+
+\textbf{Figures 4 and 5.} The dashed line is the median across scored rows. A region with no points can reflect missing annotations or missing scores. Inspect coverage before interpreting a spatial pattern.
+
+\end{document}
