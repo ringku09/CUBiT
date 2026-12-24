@@ -48,6 +48,28 @@ Use `library(cubit)` and `cubit::cubit()` in scripts. The former function name
 `CUBiT()` remains available after loading `cubit`. Change old namespace qualifiers
 and package arguments to lowercase.
 
+## Comparative graphics
+
+Use `rscu_plot3()` for stacked bars. The annotated version includes the codon key.
+For long panels, average within a scientifically relevant group or subset the
+matrix to a few families. Matrix rows represent samples.
+
+```r
+library(cubit)
+dna <- c(a="GCTGCCGCA", b="GCCGCCGCG", c="GCAGCAGCT")
+fit <- cubit(dna)
+print(rscu_plot3(fit, average=TRUE, annotate=TRUE))
+plot_heatmap(fit$counts[,c("GCT","GCC","GCA","GCG")])
+plotRSCUHeatmap(fit$rscu[,c("GCT","GCC","GCA","GCG")])
+```
+
+For vertebrate mitochondria, give the whole result from `cubit(..., code=2)`
+to `plotENC()` and `rscu_plot3()`, or pass `code=2` with a plain table.
+Use `plotENCRatio(encTest(fit))` with sufficiently long sequences.
+See [worked examples](inst/examples/plots.R) for grouped plots and trees.
+The general `plot_heatmap(x, group=NULL, cluster=FALSE)` accepts a numeric
+matrix without any experimental metadata.
+
 ## Statistical inference
 
 [Choose a statistical test](https://ringku09.github.io/cubit/statistical-tests.html)
@@ -146,14 +168,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.4.0.tar.gz
+    R CMD check --no-manual cubit_0.5.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.4.0 exports 124 names (123 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.5.0 exports 134 names (133 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

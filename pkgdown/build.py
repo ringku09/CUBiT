@@ -77,6 +77,7 @@ groups={'sequence-input':'Input and quality control','composition':'Nucleotide c
 groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'Landmark geometry','phylogeny':'Phylogenetic analysis','publication':'Publication graphics','expression-heatmaps':'Expression heatmaps'})
 groups.update({'gene-matching':'Gene names and validation','selected-genes':'Selected gene panels','gene-recovery':'Reference-guided recovery'})
 tests={'codon-tests':'Synonymous codon tests','group-tests':'Group comparisons and correlations','profile-tests':'Regression and multivariate tests'}
+groups['study-plots']='Comparative graphics and phylogeny'
 groups.update(tests)
 r=extract('reference/cubit')
 extra=extract('reference/cubTests')

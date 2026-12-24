@@ -51,6 +51,16 @@
 \alias{ilrTransform}
 \alias{indexStability}
 \alias{nucl_freq}
+\alias{plotCAI}
+\alias{plotP2}
+\alias{plotENCDensity}
+\alias{plotENCRatio}
+\alias{plotRSCUHeatmap}
+\alias{plotRDAHeatmap}
+\alias{plotRDA}
+\alias{plotScree}
+\alias{plotPhylogeny}
+\alias{plotTreeAlignment}
 \alias{plot_heatmap}
 \alias{plotCOA}
 \alias{plotComposition}
@@ -135,8 +145,8 @@ compute_geom_features(df)
 compute_angles_only(df) 
 compute_triangle_areas_only(df) 
 get_tree(phylo_seqs, align_method = "ClustalW", dist_model = "K80", circular = TRUE, plot = TRUE) 
-rscu_plot2(rscu_pdata) 
-rscu_plot3(rscu_pdata) 
+rscu_plot2(rscu_pdata, average = FALSE, code = NULL) 
+rscu_plot3(rscu_pdata, average = FALSE, code = NULL, annotate = FALSE) 
 sim_dna(length) 
 add_seqs(seqs) 
 aitchison(x, pseudocount = 0.5) 
@@ -206,11 +216,21 @@ hamming_distance(x, y)
 ilrTransform(x, pseudocount = 0.5) 
 indexStability(x, B = 500L) 
 nucl_freq(x) 
-plot_heatmap(x) 
+plot_heatmap(x, group = NULL, cluster = FALSE)
+plotCAI(x, group = NULL)
+plotP2(x, group = NULL)
+plotENCDensity(x, group = NULL)
+plotENCRatio(x, group = NULL, breaks = c(-Inf, -0.1, 0.1, 0.3, Inf))
+plotRSCUHeatmap(x, group = NULL, code = NULL, cluster = FALSE, ...)
+plotRDAHeatmap(x, group = NULL, cluster = FALSE, ...)
+plotRDA(x, predictors, group = NULL)
+plotScree(x)
+plotPhylogeny(tree, group = NULL, layout = "fan", ...)
+plotTreeAlignment(tree, alignment, sites = NULL) 
 plotCOA(x) 
 plotComposition(x) 
 plotConcordance(x) 
-plotENC(x) 
+plotENC(x, group = NULL, code = NULL) 
 plotGenome(x = NULL, genome_length = NULL, title = "Genome", sequence = NULL, 
     window = 200, metric = NULL, colors = c(CDS = "#11698A", tRNA = "#DE9327", 
         rRNA = "#209A85", control = "#9861AB", gene = "#11698A"), layout = "auto", 
@@ -218,15 +238,15 @@ plotGenome(x = NULL, genome_length = NULL, title = "Genome", sequence = NULL,
     file = NULL) 
 plotHeatmap(x) 
 plotNetwork(x, threshold = 0.7) 
-plotNeutrality(x) 
+plotNeutrality(x, group = NULL) 
 plotPCA(x) 
-plotPR2(x) 
+plotPR2(x, group = NULL, centroid = !is.null(group)) 
 plotRSCU(x) 
 plotStability(x) 
 pr2_seqs(seqs) 
 readFASTA(file) 
 reversecomplement(codon) 
-rscu_plot(x) 
+rscu_plot(x = NULL, average = NULL, code = NULL, rscu_pdata = NULL) 
 rscu2p2(df) 
 rusc_seq(seq, code = 1L) 
 seq_pos3(sequence, pos = 3, frame = 0) 
@@ -281,8 +301,8 @@ validateCDS(x, code = 1L)
 \item{tag_size}{Relative plot tag size.}
 \item{top_mar}{Top margin in millimetres.}
 \item{bot_mar}{Bottom margin in millimetres.}
-\item{...}{For CUBiT, arguments forwarded to cubit. Extra theme, scale or pheatmap options. For gene_heatmap pass a named list of compound groups.}
-\item{rscu_pdata}{Long table with codon, rscu and AA or amino_acid. Optional species, species_aa and anno_col. Matrix input uses the standard code.}
+\item{...}{For CUBiT, arguments forwarded to cubit. Extra theme, scale, ape tree or pheatmap options. For gene_heatmap pass a named list of compound groups.}
+\item{rscu_pdata}{Long table with codon, rscu and AA or amino_acid. Optional species, species_aa and anno_col. Also accepts cubit results or samples by codons matrices. Specify code for mitochondrial matrices.}
 \item{expr_data}{Numeric probe-by-sample matrix with row identifiers.}
 \item{attr_data}{Data frame with compound (or compound_name), dose, time and optional group. Use sample_id or row names to match sample columns, otherwise supply rows in sample order.}
 \item{probe_id}{Probe identifiers to average across rows.}
@@ -314,14 +334,22 @@ validateCDS(x, code = 1L)
 \item{code}{NCBI table 1, 2 or 11. Initiation exceptions are not reassigned.}
 \item{genbank_ids}{NCBI nucleotide accessions.}
 \item{threshold}{Minimum absolute Spearman correlation for descriptive edges.}
-\item{group}{Two-level group labels in row order.}
+\item{tree}{An ape phylo object with unique tip labels.}
+\item{alignment}{Named aligned DNA strings, one per tip.}
+\item{sites}{Optional one-based alignment column indices.}
+\item{average}{Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.}
+\item{annotate}{Add a codon key below the stacked bars using patchwork.}
+\item{centroid}{Mark the mean of complete PR2 coordinates per group.}
+\item{cluster}{Cluster both dimensions of a complete matrix.}
+\item{breaks}{Increasing ratio bin boundaries covering every finite value.}
+\item{group}{Labels in row order, two levels for compareGroups. For trees use tip order or names matching the tips.}
 \item{genodata}{Diploid dosage vector or matrix with variants in columns.}
 \item{cds}{In-frame coding sequences.}
 \item{method}{Correlation method.}
 \item{file}{Input FASTA path for reading, or PDF, PNG or SVG path for plotting.}
 \item{accession}{NCBI nucleotide accession(s). The main analysis requests annotated CDS FASTA.}
 \item{invalid}{Stop on invalid sequences or exclude them and retain the QC record.}
-\item{layout}{auto, circular, linear, comparative, ideogram or genomewide.}
+\item{layout}{For genomes use auto, circular, linear, comparative, ideogram or genomewide. For trees use fan, phylogram, cladogram, unrooted or radial.}
 \item{format}{NCBI return format for annotated CDS, record metadata or reference FASTA.}
 \item{genbank_id}{One NCBI nucleotide accession.}
 \item{species_seq}{Coding sequence vector with reference sequences included.}
@@ -381,7 +409,31 @@ Use nonnegative raw counts with codonPCA, codonCOA and the log-ratio functions. 
 
 plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *), label and optional genome, seqid and metric columns. Circular start greater than end wraps across the origin. Provide one row per segment. Overlaps may overplot. Metrics are supplied by the user. GC and skew use non-overlapping windows with ambiguous bases excluded. A reference FASTA alone does not provide gene annotation.
 
-plotRSCU expects an RSCU matrix. plotENC, plotNeutrality, plotPR2 and plotComposition use the summary table. plotStability uses the bootstrap table. plotNetwork and plotConcordance take numeric index columns. Grouped helpers apply corresponding analyses separately to each list element. See MIGRATION.txt for the upstream inventory.
+plotRSCU displays mean codon values. rscu_plot3 returns a ggplot of stacked
+synonymous values, or a patchwork with a codon key. rscu_plot2 requests this
+key. For comparisons use average = FALSE. In long data use species or sample
+labels to distinguish replicates. Missing families are omitted, zeros retained.
+
+plot_heatmap takes a numeric matrix with optional row groups. It uses pheatmap
+for annotations, clustering or constant and single-dimension inputs.
+plotRSCUHeatmap labels codons by amino acid. plotRDAHeatmap accepts supplied
+numeric scores or loadings. plotRDA uses get_rda on the supplied response,
+with predictors in matching order. Arrow coordinates are correlations with
+constrained axes, scaled together for display. Percentages refer to fitted
+variation. For comparison with cubRdaTest first transform counts with clrTransform.
+plotScree accepts a prcomp fit or counts for codonPCA.
+
+plotCAI takes ENC and CAI columns. plotP2 accepts a numeric vector or P2
+column. plotENCRatio and plotENCDensity accept a numeric vector or ratio
+column, or encTest output for (expected - ENC) / expected. Density shading spans the interquartile range. The default bins
+include the lower endpoint. Nonfinite ratios are omitted. For mitochondrial
+data supply the cubit result or specify code = 2 to plotENC to suppress
+the standard-code reference curve. plotNeutrality returns a fitted model
+or a list for groups with varying GC3. plotPR2 returns group centers.
+plotTreeAlignment uses topology only, maps strings by tip label and returns
+the displayed matrix in bottom-to-top order. Gray tiles mark ambiguity and gaps.
+
+plotENC, plotNeutrality, plotPR2 and plotComposition use the summary table. plotStability uses the bootstrap table. plotNetwork and plotConcordance take numeric index columns. Grouped helpers apply corresponding analyses separately to each list element. See MIGRATION.txt for the upstream inventory.
 }
 \value{geneDictionary and matchGene return tables. normalizeGene returns symbols.
 selectReference returns eligible donor bodies. inferGene returns a candidate

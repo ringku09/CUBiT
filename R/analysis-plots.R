@@ -1,23 +1,65 @@
 plotRSCU <- function(x) {
+    if(is.list(x) && is.matrix(x$rscu)) x <- x$rscu
     m <- .num(x)
     graphics::barplot(colMeans(m,na.rm=TRUE),las=2,cex.names=.6,col="#166E87",ylab="Mean RSCU")
     graphics::abline(h=1,lty=2)
 }
-plotENC <- function(x) {
-    graphics::plot(x$GC3s,x$ENC,xlim=c(0,1),xlab="GC3s",ylab="ENC",col="#156487",pch=19)
-    t <- seq(0,1,length.out=201)
-    graphics::lines(t,2+t+29/(t^2+(1-t)^2),lty=2)
+.plot_data <- function(x) if(is.list(x) && !is.null(x$summary)) x$summary else x
+.plot_group <- function(group,n) {
+    if(is.null(group)) return(factor(rep("All",n)))
+    if(length(group)!=n || anyNA(group)) stop("Supply one group per observation.")
+    droplevels(as.factor(group))
 }
-plotNeutrality <- function(x) {
-    model <- stats::lm(GC12~GC3,data=x)
-    graphics::plot(x$GC3,x$GC12,xlab="GC3",ylab="GC12",pch=19,col="#197B78")
-    graphics::abline(model,col="#B5442C")
-    invisible(model)
+.scatter_cub <- function(x,y,group,xlab,ylab,xlim=NULL,ylim=NULL,fit=FALSE,centroid=FALSE,curve=FALSE,parity=FALSE) {
+    if(!is.numeric(x) || !is.numeric(y) || length(x)!=length(y)) stop("Missing numeric plot columns.")
+    g <- .plot_group(group,length(x))
+    keep <- is.finite(x) & is.finite(y)
+    if(!any(keep) && !parity) stop("No finite pairs.")
+    x <- x[keep]
+    y <- y[keep]
+    g <- droplevels(g[keep])
+    pal <- grDevices::hcl.colors(max(1,nlevels(g)),"Dark 3")
+    sym <- rep(c(16,17,15,18,3,8),length.out=nlevels(g))
+    graphics::plot(x,y,xlab=xlab,ylab=ylab,xlim=xlim,ylim=ylim,type="n")
+    if(curve) {
+        t <- seq(0,1,length.out=201)
+        graphics::lines(t,2+t+29/(t^2+(1-t)^2),lty=2)
+    }
+    if(parity) graphics::abline(h=.5,v=.5,lty=2,col="grey50")
+    models <- list()
+    centers <- matrix(NA_real_,nlevels(g),2,dimnames=list(levels(g),c("x","y")))
+    for(i in seq_len(nlevels(g))) {
+        k <- as.integer(g)==i
+        graphics::points(x[k],y[k],col=pal[i],pch=sym[i])
+        centers[i,] <- c(mean(x[k]),mean(y[k]))
+        if(centroid) graphics::points(centers[i,1],centers[i,2],pch=21,bg=pal[i],cex=1.8)
+        if(fit && length(unique(x[k]))>=2) {
+            model <- stats::lm(GC12~GC3,data=data.frame(GC12=y[k],GC3=x[k]))
+            models[[levels(g)[i]]] <- model
+            xx <- range(x[k])
+            graphics::lines(xx,stats::predict(model,data.frame(GC3=xx)),col=pal[i],lwd=2)
+        }
+    }
+    if(nlevels(g)>1) graphics::legend("top",inset=c(0,-.13),xpd=NA,levels(g),col=pal,pch=sym,
+        ncol=min(nlevels(g),5),bty="n",cex=.8)
+    if(fit && !length(models)) stop("Need variable GC3 within a group.")
+    invisible(if(fit) {if(is.null(group)) models[[1]] else models} else centers)
 }
-plotPR2 <- function(x) {
-    graphics::plot(x$G3_GC3,x$A3_AT3,xlim=0:1,ylim=0:1,xlab="G3 / (G3 + C3)",
-                   ylab="A3 / (A3 + T3)",col="#156487",pch=19)
-    graphics::abline(h=.5,v=.5,lty=2)
+plotENC <- function(x,group=NULL,code=NULL) {
+    if(is.null(code)) code <- if(is.null(x$code)) 1L else x$code
+    geneticCode(code)
+    d <- .plot_data(x)
+    .scatter_cub(d$GC3s,d$ENC,group,"GC3s","ENC",c(0,1),
+                 range(c(20,61,d$ENC),finite=TRUE),curve=code!=2)
+}
+plotNeutrality <- function(x,group=NULL) {
+    d <- .plot_data(x)
+    .scatter_cub(d$GC3,d$GC12,group,"GC3","GC12",fit=TRUE)
+}
+plotPR2 <- function(x,group=NULL,centroid=!is.null(group)) {
+    d <- .plot_data(x)
+    .scatter_cub(d$G3_GC3,d$A3_AT3,group,"G3 / (G3 + C3)","A3 / (A3 + T3)",
+                 c(0,1),c(0,1),centroid=centroid,parity=TRUE)
 }
 plotHeatmap <- function(x) {
     stats::heatmap(.num(x),scale="none",Rowv=NA,Colv=NA,
@@ -55,8 +97,18 @@ plotNetwork <- function(x,threshold=0.7) {
     graphics::text(u*1.16,v*1.16,colnames(a),cex=.75)
     invisible(e)
 }
-rscu_plot <- function(x) {
-    if(is.data.frame(x) && "rscu" %in% names(x)) return(rscu_plot3(x))
-    plotRSCU(x)
+rscu_plot <- function(x=NULL,average=NULL,code=NULL,rscu_pdata=NULL) {
+    if(!is.null(rscu_pdata)) {
+        if(!is.null(x)) stop("Supply x or rscu_pdata, not both.")
+        x <- rscu_pdata
+    }
+    if(is.null(average) && (is.matrix(x) || (is.data.frame(x) && is.null(x$rscu))))
+        return(plotRSCU(x))
+    rscu_plot3(x,if(is.null(average)) FALSE else average,code)
 }
-plot_heatmap <- function(x) plotHeatmap(x)
+plot_heatmap <- function(x,group=NULL,cluster=FALSE) {
+    m <- .num(x)
+    if(is.null(group) && !cluster && min(dim(m))>1 && all(is.finite(m)) &&
+       diff(range(m))>0) return(plotHeatmap(m))
+    .annotated_map(x,group,cluster)
+}

@@ -49,11 +49,11 @@ hamming_distance Return the proportion of mismatched vector elements.
 ilrTransform Map compositions to orthonormal log-ratio coordinates.
 indexStability Bootstrap pairwise Spearman correlations across independent rows.
 nucl_freq Return A, C, G and T fractions.
-plot_heatmap Display a numeric matrix as a heatmap.
+plot_heatmap Display a numeric matrix with optional row groups and clustering.
 plotCOA Plot sample coordinates on the first two correspondence axes.
 plotComposition Display stacked base fractions by sequence.
 plotConcordance Display a heatmap of index correlations.
-plotENC Compare finite ENC and GC3s values with the standard-code curve.
+plotENC Compare finite ENC and GC3s values with a reference curve for tables 1 and 11.
 plotGenome Draw circular, linear, comparative, ideogram or genome-wide maps.
 plotHeatmap Plot an unscaled numeric matrix.
 plotNetwork Display thresholded correlations in a circular network.
@@ -93,7 +93,7 @@ scale_colour_Publication Apply the nine-colour line and point palette.
 scale_colour_Publication2 Apply the alternate nine-colour palette.
 scale_colour_Publication3 Match line and point colours to the first fill palette.
 rscu_plot2 Combine stacked RSCU bars and a codon key.
-rscu_plot3 Draw a stacked RSCU bar chart.
+rscu_plot3 Plot individual or mean RSCU with an optional codon key.
 gene_heatmap Compare mean expression by dose, time and compound.
 tgx_heatmap Plot probe means by treatment with sample group annotations.
 CUBiT Compatibility wrapper forwarding all arguments to cubit().
@@ -122,3 +122,13 @@ neutralityTest Test a GC12 versus GC3 slope with optional phylogenetic covarianc
 cubProfileTest Compare whole CLR profiles or screen for differences in dispersion.
 cubRdaTest Test global redundancy analysis of CLR profiles against predictors.
 cubMantelTest Test association of two labelled distance matrices by permutations.
+plotCAI Compare ENC and codon adaptation across groups.
+plotP2 Compare P2 distributions by gene or group.
+plotENCDensity Show ENC ratio densities with shaded interquartile ranges.
+plotENCRatio Show percentages of sequences per ENC ratio bin.
+plotRSCUHeatmap Annotate an RSCU matrix by amino acid and sample group.
+plotRDAHeatmap Display a numeric matrix of RDA scores or loadings.
+plotRDA Plot constrained ordination scores and predictor correlations.
+plotScree Show the percentage of variance explained by each principal component.
+plotPhylogeny Draw a labelled tree with optional tip groups in five layouts.
+plotTreeAlignment Align nucleotide tiles with the corresponding phylogeny tips.

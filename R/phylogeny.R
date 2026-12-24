@@ -40,6 +40,6 @@ get_tree <- function(phylo_seqs, align_method="ClustalW", dist_model="K80",
     d <- ape::dist.dna(ape::as.DNAbin(mat),model=dist_model,as.matrix=FALSE)
     if(!inherits(d,"dist") || any(!is.finite(d))) stop("Invalid distances. Check alignment and distance model.")
     tree <- ape::nj(d)
-    if(plot) graphics::plot(tree,type=if(circular) "fan" else "phylogram")
+    if(plot) plotPhylogeny(tree,layout=if(circular) "fan" else "phylogram")
     invisible(tree)
 }
