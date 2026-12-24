@@ -44,11 +44,9 @@ get_pr2 <- function(seq_list) {
     data.frame(Gene=names(x),A3_AT3=.ratio(f[,"A"],f[,"A"]+f[,"T"]),
                G3_GC3=.ratio(f[,"G"],f[,"G"]+f[,"C"]),row.names=NULL)
 }
-get_p2 <- function(sequence) {
-    vapply(.dna(sequence),function(s){
-        a <- extract_codons(s)
-        .ratio(sum(grepl("^([AT]{2}C|[GC]{2}T)$",a)),sum(grepl("^([AT]{2}|[GC]{2})[CT]$",a)))
-    },0.0)
+get_p2 <- function(sequence,details=FALSE) {
+    d <- p2Components(sequence)
+    if(details) d else stats::setNames(d$P2,d$id)
 }
 get_neutral <- function(seqs) stats::lm(GC12~GC3,data=composition(seqs))
 

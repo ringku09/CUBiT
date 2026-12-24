@@ -9,7 +9,7 @@ geneDictionary <- function(genome_type="mitochondrial") {
                   "cytochrome b","ATP synthase F0 subunit 6","ATP synthase F0 subunit 8")
     aliases <- c(lapply(nd,function(i) paste0("NAD",i)),
                  list(c("COI","CO1"),c("COII","CO2"),c("COIII","CO3"),
-                      c("CYB","COB"),"ATPase6","ATPase8"))
+                      c("CYB","COB"),c("ATPase6","AT6"),c("ATPase8","AT8")))
     do.call(rbind,lapply(seq_along(genes),function(i) {
         a <- c(genes[i],aliases[[i]])
         data.frame(gene=genes[i],alias=c(a,paste0("MT-",a)),product=products[i])
@@ -44,6 +44,12 @@ matchGene <- function(symbol, product=NA_character_, synonym=NA_character_,
     out <- lapply(seq_len(nrow(raw)),function(i) {
         s <- trimws(raw$symbol[i])
         mapped <- resolve(s)
+        if(genome_type=="mitochondrial" && !mapped %in% d$gene) {
+            full <- sub("CYTOCHROME OXIDASE","CYTOCHROME C OXIDASE",toupper(s))
+            full <- sub("ATPASE SUBUNIT","ATP SYNTHASE SUBUNIT",full)
+            candidate <- ids[match(.symbol_key(full),.symbol_key(products))]
+            if(!is.na(candidate)) mapped <- candidate
+        }
         syn <- resolve(strsplit(raw$synonym[i],"[,;|]")[[1]])
         prod <- ids[match(.symbol_key(raw$product[i]),.symbol_key(products))]
         choices <- unique(intersect(c(mapped,syn,prod),d$gene))
@@ -100,8 +106,8 @@ validateGene <- function(sequence, header="", code=2L, allow_partial=FALSE, omit
     rem <- bp %% 3
     if(rem) {
         tail <- substring(s,bp-rem+1)
-        marker <- paste0("[transl_except=(pos:",bp-rem+1,"..",bp,",aa:TERM)]")
-        if(code!=2 || !tail %in% c("T","TA") || !grepl(marker,header,fixed=TRUE))
+        marker <- .terminal_exception(header,bp,rem)
+        if(code!=2 || !tail %in% c("T","TA","AG") || !marker)
             return(result("unresolved incomplete triplet"))
         terminal <- tail
         s <- substr(s,1,bp-rem)
@@ -112,4 +118,21 @@ validateGene <- function(sequence, header="", code=2L, allow_partial=FALSE, omit
     if(!nzchar(s) || any(aa[extract_codons(s)]=="*")) return(result("empty or internal stop"))
     if(omit_first) s <- substring(s,4)
     result(if(nzchar(s)) "ok" else "no codons left")
+}
+
+
+.terminal_exception <- function(header,bp,rem) {
+    loc <- .tag(header,"location")
+    span <- function(a,b) c(paste0(a,"..",b),if(a==b) as.character(a))
+    positions <- span(bp-rem+1,bp)
+    if(!is.na(loc)) {
+        v <- as.numeric(regmatches(loc,gregexpr("[0-9]+",loc))[[1]])
+        if(length(v)==2 && v[2]-v[1]+1==bp) {
+            genomic <- if(startsWith(loc,"complement"))
+                paste0("complement(",span(v[1],v[1]+rem-1),")") else span(v[2]-rem+1,v[2])
+            positions <- c(positions,genomic)
+        }
+    }
+    any(vapply(positions,function(p) grepl(paste0("(pos:",p,",aa:TERM)"),
+        gsub("[[:space:]]","",header),fixed=TRUE),TRUE))
 }

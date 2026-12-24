@@ -1,5 +1,6 @@
 # All tests condition on the selected translation table. Raw counts, never RSCU.
 .test_counts <- function(x,code) {
+    if(is.list(x) && !is.null(x$concatenated)) x <- x$concatenated
     if(is.list(x) && !is.data.frame(x) && !is.null(x$counts)) {
         if(is.null(code)) code <- x$code
         if(!is.null(x$code) && code!=x$code) stop("Genetic code differs from the analysis.")

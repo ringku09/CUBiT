@@ -29,6 +29,19 @@ extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
                          min_identity=0.75, approved=NULL) {
     genome_type <- match.arg(genome_type,c("mitochondrial","other"))
     gene_matching <- match.arg(gene_matching,c("auto","exact"))
+    if(identical(genes,"all")) {
+        if(genome_type!="mitochondrial") stop("Specify gene names outside the mitochondrial panel.")
+        genes <- c("ND1","ND2","COX1","COX2","ATP8","ATP6","COX3","ND3","ND4L","ND4","ND5","ND6","CYTB")
+        if(!is.null(accession) && is.null(x)) {
+            x <- fetchNCBI(accession,"gb",metadata=TRUE)
+            accession <- NULL
+        }
+    }
+    if(inherits(x,"cubit_records")) {
+        .check_table(x,code)
+        if(infer_missing && is.null(genomes)) genomes <- x$genomes
+        x <- x$cds
+    }
     requested <- unname(trimws(genes))
     genes <- if(gene_matching=="auto") normalizeGene(requested,genome_type) else requested
     check <- function(v) !length(v) || anyNA(v) || any(!nzchar(v)) || anyDuplicated(v)>0
@@ -130,7 +143,9 @@ extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
         stats::setNames(map$sequence[j],map$accession[j])
     }),genes)
     qc <- map[,names(map)!="sequence"]
-    list(genes=seqs,retained=keep,quality=qc,qc=qc,gene_mapping=qc,
+    good <- map[map$status %in% c("ok","approved"),]
+    valid <- stats::setNames(good$sequence,make.unique(paste(good$accession,good$gene,sep=":")))
+    list(genes=seqs,valid_genes=valid,retained=keep,quality=qc,qc=qc,gene_mapping=qc,
          gene_coordinates=qc[,c("accession","gene","start","end","strand","location","method","status")],
          inferred_genes=map[map$method=="inferred",,drop=FALSE],
          gene_coverage=geneCoverage(qc))

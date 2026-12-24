@@ -78,6 +78,7 @@ groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'La
 groups.update({'gene-matching':'Gene names and validation','selected-genes':'Selected gene panels','gene-recovery':'Reference-guided recovery'})
 tests={'codon-tests':'Synonymous codon tests','group-tests':'Group comparisons and correlations','profile-tests':'Regression and multivariate tests'}
 groups['study-plots']='Comparative graphics and phylogeny'
+groups.update({'record-audit':'GenBank and quality control','comparisons':'Codon comparisons','workflow':'Reports and export'})
 groups.update(tests)
 r=extract('reference/cubit')
 extra=extract('reference/cubTests')

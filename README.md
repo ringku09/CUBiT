@@ -17,6 +17,57 @@ packageVersion("cubit")
 
 To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
+## Audit and compare vertebrate mitogenomes
+
+```r
+library(cubit)
+set.seed(42)
+ids <- c("AB266452", "MZ359215", "NC_053755", "PP003926", "NC_009421")
+fit <- cubit(accession = ids, genome_type = "mitochondrial", code = 2,
+             genes = "all", analysis = "both", quality_control = TRUE,
+             statistical_tests = TRUE, sensitivity = TRUE, B = 1999)
+fit$metadata
+table(fit$quality$status)
+fit$concatenated$summary
+fit$tests$enc
+fit$sensitivity
+strandAnalysis(fit)
+codonPreference(fit)
+exportCUB(fit, "results")
+cubitReport(fit, "analysis.html")
+```
+
+Here `genes = "all"` requests the 13 vertebrate mitochondrial protein-coding genes.
+Use `code = "auto"` to require a consistent annotated translation table.
+For offline work, replace `accession = ids` with
+`x = readGenBank(paste0(ids, ".gb"))`. Use one record per file.
+The GenBank reader supports contiguous CDS intervals on either strand.
+It rejects compound locations. For spliced genes supply oriented CDS FASTA.
+Use `compareAnnotations()` on two single-record imports with identical DNA.
+
+Inspect `fit$quality` before interpreting results. The gene summary includes every
+passing gene. Separate and concatenated analyses use the same complete panels.
+In both mode tests and estimator comparisons apply to concatenated sequences.
+Use separate mode to run them per gene. Strand summaries are descriptive because
+gene identity and strand can be confounded. For group tests, supply labels to
+`compareCUB()` in retained sample order. P2 component counts are available in
+`fit$concatenated$p2`. For CAI, specify reference CDS with `calculateCAI()`.
+Pooled references measure similarity to the sample pool.
+
+Under code 2, `expectedENC()` simulates synonymous choices conditional on
+amino acid totals. Uniform weights test equal synonymous usage. Supply
+independently justified background weights to model a different null.
+A departure alone cannot establish selection or quantify mutation pressure.
+Sensitivity compares Wright-style and Sun-style ENC estimates. Preserve
+the seed, B, input records and version information for reproducibility.
+
+The [offline validation script](inst/examples/validate-agamids.R) uses 34
+archived accessions and four linked records. Pass the record directory and
+optionally the reference window CSV as command-line arguments. The archived
+data gave 431 passing genes out of 442 and 29 complete panels. The script also
+checks seven annotation differences and 16,560 circular windows on AB262447.2.
+New NCBI annotation revisions may change these results.
+
 ## Select genes across accessions
 
 ```r
@@ -147,11 +198,11 @@ from NCBI for a nucleotide record with vertebrate mitochondrial coding.
 The optional online path depends on NCBI availability. Confirm genetic codes and
 annotation completeness independently. No gene prediction or assembly download.
 Choose one table per analysis (1, 2 or 11). Do not mix different translation tables.
-No special treatment of initiation, recoding or partial terminal triplets.
+Initiation exceptions and recoding are unsupported. Gene selection accepts annotated terminal T, TA or AG fragments with a matching TERM qualifier under table 2.
 Terminal stops are removed from summaries. Exclusions remain in the quality table.
 Absent families give undefined RSCU. ENC is a bounded, class-stratified estimate
 and is missing when a required degeneracy class has insufficient observations.
-The ENC expectation curve applies to table 1. PR2 uses all third positions.
+The analytical ENC expectation uses standard sense families (tables 1 and 11). PR2 uses all third positions.
 
 Use sample-by-feature numeric matrices for comparisons. Bootstrap intervals require
 independent rows. Network edges are descriptive. Compare indices only after
@@ -168,14 +219,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.5.0.tar.gz
+    R CMD check --no-manual cubit_0.6.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.5.0 exports 134 names (133 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.6.0 exports 148 names (147 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

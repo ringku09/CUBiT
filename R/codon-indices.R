@@ -23,7 +23,10 @@ get_GC3s <- function(gene_seqs,code=1L) {
     .ratio(rowSums(a[,grepl("[CG]$",colnames(a)),drop=FALSE]),rowSums(a))
 }
 
-get_ENC <- function(gene_seqs,code=1L) .enc_matrix(codonCounts(gene_seqs,code),code)
+get_ENC <- function(gene_seqs,code=1L,method="wright") {
+    m <- codonCounts(gene_seqs,code)
+    if(match.arg(method,c("wright","sun"))=="sun") .sun_enc(m,code) else .enc_matrix(m,code)
+}
 .enc_matrix <- function(m,code) {
     fam <- .families(m,code)
     k <- lengths(fam)
@@ -70,20 +73,47 @@ cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error",
                   genes=NULL, analysis="both", genome_type=if(code==2) "mitochondrial" else "other",
                   gene_matching="auto", allow_partial=FALSE, omit_first=FALSE,
                   infer_missing=FALSE, reference="auto", genomes=NULL,
-                  min_identity=0.75, approved=NULL) {
+                  min_identity=0.75, approved=NULL, quality_control=TRUE,
+                  statistical_tests=FALSE, sensitivity=FALSE, B=1999L) {
+    meta <- NULL
+    auto <- identical(code,"auto")
+    default_code <- missing(code)
+    if(!is.null(accession) && (auto || identical(genes,"all"))) {
+        if(!is.null(x)||!is.null(file)) stop("Supply one input.")
+        x <- fetchNCBI(accession,"gb",metadata=TRUE)
+        accession <- NULL
+    }
+    if(inherits(x,"cubit_records")) {
+        meta <- x$metadata
+        if(default_code || auto) code <- detectGeneticCode(x)
+        .check_table(x,code)
+        if(infer_missing && is.null(genomes)) genomes <- x$genomes
+        x <- if(is.null(genes)) unlist(x$cds) else x$cds
+    } else if(auto) code <- detectGeneticCode(if(is.null(file)) x else readFASTA(file))
     if(!is.null(genes)) {
         mode <- match.arg(analysis,c("both","separate","concatenated"))
         res <- extractGenes(genes,accession,x,file,code,genome_type,gene_matching,
                             allow_partial,omit_first,infer_missing,reference,genomes,min_identity,approved)
         res$code <- code
         res$analysis <- mode
+        res$metadata <- meta
+        z <- res$valid_genes
+        if(length(z)) {
+            a <- res$quality[res$quality$status %in% c("ok","approved"),c("accession","gene","strand")]
+            res$gene_summary <- data.frame(a,cubit(z,code=code)$summary,row.names=NULL)
+        }
         if(any(!res$quality$included))
             warning("Incomplete panel. See $gene_coverage and $quality for exclusions.",call.=FALSE)
         if(!length(res$retained)) return(res)
-        if(mode!="concatenated") res$separate <- lapply(res$genes,cubit,code=code)
+        if(mode!="concatenated") res$separate <- lapply(res$genes,cubit,code=code,
+            statistical_tests=statistical_tests && mode=="separate",
+            sensitivity=sensitivity && mode=="separate",B=B)
         if(mode!="separate") {
             res$combined_sequence <- concatenateGenes(res$genes,code)
-            res$concatenated <- cubit(res$combined_sequence,code=code)
+            res$concatenated <- cubit(res$combined_sequence,code=code,
+                statistical_tests=statistical_tests,sensitivity=sensitivity,B=B)
+            res$tests <- res$concatenated$tests
+            res$sensitivity <- res$concatenated$sensitivity
         }
         return(res)
     }
@@ -94,7 +124,7 @@ cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error",
     if(!is.null(file)) x <- readFASTA(file)
     if(!is.null(accession)) x <- unlist(get_seq(accession))
     x <- .dna(x)
-    q <- validateCDS(x,code)
+    q <- if(quality_control) sequenceQC(x,code) else validateCDS(x,code)
     if(any(q$status!="ok") && invalid=="error") stop("Failed quality checks. See validateCDS or set invalid='exclude'.")
     x <- x[q$status=="ok"]
     if(!length(x)) stop("No valid sequences.")
@@ -105,34 +135,27 @@ cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error",
     },"")
     stats <- data.frame(composition(z),get_encGC3(z,code)[,-1],codonEntropy(z,code),
                         get_pr2(z)[,-1],P2=get_p2(z),row.names=NULL)
-    list(summary=stats,quality=q,counts=codonCounts(z,code),rscu=get_rscu(z,code),
-         dinucleotide=dinucl_oddratio(z),code=code)
+    out <- list(summary=stats,quality=q,counts=codonCounts(z,code),rscu=get_rscu(z,code),
+         dinucleotide=dinucl_oddratio(z),code=code,metadata=meta,p2=p2Components(z))
+    if(statistical_tests) out$tests <- list(global=globalBiasTest(out,B=B),
+        pr2=pr2Test(out),enc=encTest(out,B=B))
+    if(sensitivity) out$sensitivity <- sensitivityAnalysis(out)
+    out
 }
 
-enc_ratio <- function(seqs) {
-    tab <- get_encGC3(seqs)
-    g <- tab$GC3s
-    expected <- 2+g+29/(g^2+(1-g)^2)
-    (expected-tab$ENC)/expected
+enc_ratio <- function(seqs,code=NULL,method="auto",B=1999L,background=NULL) {
+    a <- expectedENC(seqs,code,method,B,background)
+    stats::setNames(a$ratio,a$id)
 }
-encratio_tab <- function(seqs) data.frame(id=names(.dna(seqs)),ratio=enc_ratio(seqs))
+encratio_tab <- function(seqs,code=NULL,method="auto",B=1999L,background=NULL)
+    expectedENC(seqs,code,method,B,background)[c("id","ratio")]
 
 # Descriptive CAI requires a declared reference subset.
-get_cai.enc <- function(species_seq,exp_genes,code=1L) {
+get_cai.enc <- function(species_seq,exp_genes,code=1L,pseudocount=0) {
     a <- codonCounts(species_seq,code)
     ref <- a[exp_genes,,drop=FALSE]
     if(!nrow(ref)||anyNA(ref)) stop("Specify a nonempty reference subset.")
-    n <- colSums(ref)
-    w <- rep(NA_real_,length(n))
-    for(j in .families(a,code)) {
-        if(length(j)>1 && max(n[j])>0) w[j] <- n[j]/max(n[j])
-    }
-    multi <- unlist(Filter(function(j)length(j)>1,.families(a,code)),use.names=FALSE)
-    cai <- apply(a,1,function(v){
-        j <- multi[v[multi]>0]
-        if(!length(j)||anyNA(w[j])) return(NA_real_)
-        exp(sum(v[j]*log(w[j]))/sum(v[j]))
-    })
+    cai <- .cai(a,ref,code,pseudocount)
     data.frame(Gene=rownames(a),CAI=cai,ENC=get_ENC(species_seq,code),row.names=NULL)
 }
 cai_seqs <- function(seqs,exp_genes,code=1L) lapply(seqs,get_cai.enc,exp_genes=exp_genes,code=code)

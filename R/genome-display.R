@@ -38,7 +38,7 @@
 plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL,
   window=200, metric=NULL, colors=c(CDS="#11698A",tRNA="#DE9327",rRNA="#209A85",
   control="#9861AB",gene="#11698A"),layout="auto",topology=NULL,tracks=NULL,
-  labels=TRUE,legend=TRUE,features=NULL,file=NULL){
+  labels=TRUE,legend=TRUE,features=NULL,file=NULL,step=NULL){
   if(!is.null(features)){
     if(!is.null(x)) stop("Choose x or features.")
     x <- features
@@ -118,15 +118,32 @@ plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL
   if(gc||skew){
     if(is.null(sequence)) stop("GC and GCskew require sequence.")
     n <- unname(genome_length)
-    lo <- seq(1,n,by=window)
-    hi <- pmin(n,lo+window-1)
-    blocks <- substring(dna,lo,hi)
-    G <- nchar(gsub("[^G]","",blocks))
-    C <- nchar(gsub("[^C]","",blocks))
-    den <- nchar(gsub("[^ACGT]","",blocks))
+    if(is.null(step)) {
+      lo <- seq(1,n,by=window)
+      hi <- pmin(n,lo+window-1)
+      width <- window
+    } else {
+      if(!whole(step)||length(step)!=1||step>window||window>n)
+        stop("Require 1 <= step <= window <= sequence length.")
+      circ <- layout=="circular"
+      lo <- seq(1,if(circ) n else n-window+1,by=step)
+      hi <- lo+window-1
+      width <- step
+      if(circ) dna <- paste0(dna,substr(dna,1,window-1))
+    }
+    nt <- strsplit(dna,"",fixed=TRUE)[[1]]
+    count <- function(b) {
+      cs <- c(0,cumsum(nt %in% b))
+      cs[hi+1]-cs[lo]
+    }
+    G <- count("G")
+    C <- count("C")
+    den <- count(c("A","C","G","T"))
+    hi <- (hi-1)%%n+1
     bins <- data.frame(start=lo,end=hi,GC=ifelse(den>0,(G+C)/den,NA_real_),
                        skew=ifelse(G+C>0,(G-C)/(G+C),NA_real_))
   }
+  if(!is.null(bins) && !is.null(step)) attr(bins,"step") <- step
   if(!is.null(file)){
     w <- if(layout=="circular") 9 else 11
     h <- switch(layout,circular=9,linear=max(4,2+length(tracks)*1.13),
@@ -174,7 +191,7 @@ plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL
     if(skew) band(0,n,.412,.002,"#95A3B0")
     for(i in seq_len(nrow(bins))){
       l <- bins$start[i]-1
-      u <- bins$end[i]
+      u <- min(n,l+width)
       if(gc && is.finite(bins$GC[i])) band(l,u,.48,.13*bins$GC[i],"#435F76")
       v <- bins$skew[i]
       if(skew && is.finite(v)) band(l,u,.413,.06*v,if(v>=0)"#148978" else "#DC644A")
@@ -292,7 +309,7 @@ plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL
     txt(-.02,y,name,1,.94,ink,2)
     if(lin && name %in% c("GC","GC skew")){
       left <- (bins$start-1)/mx
-      right <- bins$end/mx
+      right <- if(is.null(attr(bins,"step"))) bins$end/mx else (bins$start-1+attr(bins,"step"))/mx
       if(name=="GC"){
         box(0,y-.33,1,y+.33,"#EFF4F7")
         box(left,y-.33,right,y-.33+.66*bins$GC,"#435F76")

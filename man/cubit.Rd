@@ -118,6 +118,20 @@
 \alias{concatenateGenes}
 \alias{geneCoverage}
 \alias{plotGeneCoverage}
+\alias{calculateCAI}
+\alias{codonPreference}
+\alias{compareAnnotations}
+\alias{compareCUB}
+\alias{cubitReport}
+\alias{detectGeneticCode}
+\alias{expectedENC}
+\alias{exportCUB}
+\alias{p2Components}
+\alias{prepareCDS}
+\alias{readGenBank}
+\alias{sensitivityAnalysis}
+\alias{sequenceQC}
+\alias{strandAnalysis}
 \title{Codon usage analysis and comparative genome maps}
 \description{Analyze already oriented coding sequences, compare sample summaries and draw static annotated maps.}
 \usage{
@@ -169,10 +183,11 @@ compute_MAF(genodata)
 ComputeNEC(cds, code = 1L) 
 concordance(x, method = c("spearman", "kendall", "pearson")) 
 CUBiT(...)
-cubit(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", "exclude"), 
-    genes = NULL, analysis = "both", genome_type = if (code == 2) "mitochondrial" else "other", 
-    gene_matching = "auto", allow_partial = FALSE, omit_first = FALSE, infer_missing = FALSE, 
-    reference = "auto", genomes = NULL, min_identity = 0.75, approved = NULL) 
+cubit(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", "exclude"),
+    genes = NULL, analysis = "both", genome_type = if (code == 2) "mitochondrial" else "other",
+    gene_matching = "auto", allow_partial = FALSE, omit_first = FALSE, infer_missing = FALSE,
+    reference = "auto", genomes = NULL, min_identity = 0.75, approved = NULL, quality_control = TRUE,
+    statistical_tests = FALSE, sensitivity = FALSE, B = 1999L)
 geneDictionary(genome_type = "mitochondrial") 
 normalizeGene(genes, genome_type = "mitochondrial") 
 matchGene(symbol, product = NA_character_, synonym = NA_character_, genome_type = "mitochondrial", 
@@ -189,23 +204,23 @@ plotGeneCoverage(x)
 demoGenome(layout = "circular", file = NULL) 
 df2matrix(x) 
 dinucl_oddratio(x) 
-enc_ratio(seqs) 
-encratio_tab(seqs) 
+enc_ratio(seqs, code = NULL, method = "auto", B = 1999L, background = NULL)
+encratio_tab(seqs, code = NULL, method = "auto", B = 1999L, background = NULL)
 exampleGenome() 
 extract_codons(sequence) 
-fetchNCBI(accession, format = c("fasta_cds_na", "gb", "fasta")) 
+fetchNCBI(accession, format = c("fasta_cds_na", "gb", "fasta"), metadata = FALSE)
 filter_codon(sequence) 
 gene_codon(genbank_id) 
 gene_seq(genbank_id) 
 geneticCode(code = 1L) 
-get_cai.enc(species_seq, exp_genes, code = 1L) 
+get_cai.enc(species_seq, exp_genes, code = 1L, pseudocount = 0)
 get_com3(seq_list) 
 get_component(seqs) 
-get_ENC(gene_seqs, code = 1L) 
+get_ENC(gene_seqs, code = 1L, method = "wright")
 get_encGC3(seqs, code = 1L) 
 get_GC3s(gene_seqs, code = 1L) 
 get_neutral(seqs) 
-get_p2(sequence) 
+get_p2(sequence, details = FALSE)
 get_pr2(seq_list) 
 get_rda(x, predictors) 
 get_rscu(seqs, code = 1L) 
@@ -231,11 +246,10 @@ plotCOA(x)
 plotComposition(x) 
 plotConcordance(x) 
 plotENC(x, group = NULL, code = NULL) 
-plotGenome(x = NULL, genome_length = NULL, title = "Genome", sequence = NULL, 
-    window = 200, metric = NULL, colors = c(CDS = "#11698A", tRNA = "#DE9327", 
-        rRNA = "#209A85", control = "#9861AB", gene = "#11698A"), layout = "auto", 
-    topology = NULL, tracks = NULL, labels = TRUE, legend = TRUE, features = NULL, 
-    file = NULL) 
+plotGenome(x = NULL, genome_length = NULL, title = "Genome", sequence = NULL, window = 200,
+    metric = NULL, colors = c(CDS = "#11698A", tRNA = "#DE9327", rRNA = "#209A85", control = "#9861AB",
+        gene = "#11698A"), layout = "auto", topology = NULL, tracks = NULL, labels = TRUE,
+    legend = TRUE, features = NULL, file = NULL, step = NULL)
 plotHeatmap(x) 
 plotNetwork(x, threshold = 0.7) 
 plotNeutrality(x, group = NULL) 
@@ -254,8 +268,38 @@ species_seq(genbank_ids)
 unique_seq(seqs) 
 unique_species(species_vector) 
 validateCDS(x, code = 1L) 
+calculateCAI(x, reference = "pooled", code = 1L, pseudocount = 0)
+codonPreference(x, group = NULL, code = NULL, threshold = 1.6)
+compareAnnotations(x, y)
+compareCUB(x, group, metrics = c("GC3", "GC3s", "ENC", "P2"), method = "auto", block = NULL,
+    B = 1999L, adjust = "BH")
+cubitReport(x, file = "cubit.html", overwrite = FALSE)
+detectGeneticCode(x)
+expectedENC(x, code = NULL, method = "auto", B = 1999L, background = NULL)
+exportCUB(x, directory = "cubit-results", overwrite = FALSE)
+p2Components(sequence)
+prepareCDS(x, code = 1L, allow_partial = FALSE, incomplete = "strict", ambiguous = "exclude")
+readGenBank(file = NULL, records = NULL)
+sensitivityAnalysis(x, code = NULL)
+sequenceQC(x, code = 1L)
+strandAnalysis(x, strand = NULL, metrics = c("GC3", "GC3s", "ENC", "P2"))
 }
 \arguments{
+\item{quality_control}{Include additional quality fields for ordinary CDS input. Mandatory validation and panel checks always run.}
+\item{statistical_tests}{Run global, fourfold PR2 and conditional ENC tests.}
+\item{sensitivity}{Compare two ENC estimators.}
+\item{records}{List of GenBank records, each a vector of lines.}
+\item{incomplete}{Use strict validation or trim trailing bases explicitly.}
+\item{ambiguous}{Exclude ambiguous sequences or use omit_codon to remove affected triplets.}
+\item{strand}{A plus or minus sign per row, inferred from gene metadata if available.}
+\item{metrics}{Summary columns for comparison.}
+\item{step}{Optional positive start increment up to window size for complete sliding windows.}
+\item{details}{Return codon counts with the P2 statistic.}
+\item{directory}{Destination directory for CSV tables.}
+\item{overwrite}{Permit replacement of existing output.}
+\item{background}{Optional named weights for sense codons.}
+\item{block}{Optional blocking labels for paired comparisons.}
+\item{adjust}{Multiple testing correction for comparisons.}
 \item{genes}{Character vector of requested gene names in concatenation order. For concatenateGenes, a named list of gene vectors indexed by sample.}
 \item{analysis}{One of both, separate or concatenated. Only used when genes are selected.}
 \item{genome_type}{Use mitochondrial for the curated 13-gene dictionary or other for case normalization only. The default follows the genetic code.}
@@ -263,7 +307,7 @@ validateCDS(x, code = 1L)
 \item{allow_partial}{Allow records explicitly marked partial if they pass frame and sequence checks.}
 \item{omit_first}{Drop the initial triplet of each selected coding sequence.}
 \item{infer_missing}{Search missing genes in the vertebrate mitochondrial target genome. Off by default.}
-\item{reference}{Use auto for the other samples, a vector of donor IDs or a separate named list of annotated reference CDS vectors. For lower-level helpers, auto or a subset of donor IDs.}
+\item{reference}{Use auto for the other samples, a vector of donor IDs or a separate named list of annotated reference CDS vectors. For lower-level helpers, auto or a subset of donor IDs. For CAI use pooled or explicit reference sequences.}
 \item{genomes}{Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.}
 \item{min_identity}{Minimum nucleotide identity fraction over the ungapped comparison.}
 \item{approved}{Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.}
@@ -317,7 +361,7 @@ validateCDS(x, code = 1L)
 \item{error_call}{Reserved for compatibility.}
 \item{group_list}{Named list of nonoverlapping compound vectors.}
 \item{ge_matrix}{Probe-by-sample expression matrix.}
-\item{metadata}{Sample information as for attr_data.}
+\item{metadata}{Sample information as for attr_data. For fetchNCBI request retrieval information and parsed GenBank features.}
 \item{probes}{Probe row identifiers.}
 \item{dose}{Selected dose labels.}
 \item{time}{Selected time labels.}
@@ -326,14 +370,14 @@ validateCDS(x, code = 1L)
 \item{annotation_legend}{Display the annotation legend.}
 \item{seqs}{Coding sequences or a named list for grouped helpers.}
 \item{x}{Sequences, feature table, matrix or result. For selected genes, use a named list of samples containing named CDS vectors. Coverage functions accept the selection result or its gene mapping table.}
-\item{pseudocount}{Amount added to all counts before log ratios.}
+\item{pseudocount}{Amount added to all counts before log ratios. For CAI add this to pooled reference counts.}
 \item{val}{Value to match.}
 \item{arr}{Vector to search.}
 \item{sequence}{A DNA sequence. For genome plots also accepts a single-record FASTA path.}
 \item{exp_genes}{Explicit names or row indices of the reference subset.}
-\item{code}{NCBI table 1, 2 or 11. Initiation exceptions are not reassigned.}
+\item{code}{NCBI table 1, 2 or 11. Initiation exceptions are not reassigned. Use auto with annotated input to cubit.}
 \item{genbank_ids}{NCBI nucleotide accessions.}
-\item{threshold}{Minimum absolute Spearman correlation for descriptive edges.}
+\item{threshold}{Minimum absolute Spearman correlation for descriptive edges. For codonPreference use an RSCU cutoff.}
 \item{tree}{An ape phylo object with unique tip labels.}
 \item{alignment}{Named aligned DNA strings, one per tip.}
 \item{sites}{Optional one-based alignment column indices.}
@@ -345,8 +389,8 @@ validateCDS(x, code = 1L)
 \item{group}{Labels in row order, two levels for compareGroups. For trees use tip order or names matching the tips.}
 \item{genodata}{Diploid dosage vector or matrix with variants in columns.}
 \item{cds}{In-frame coding sequences.}
-\item{method}{Correlation method.}
-\item{file}{Input FASTA path for reading, or PDF, PNG or SVG path for plotting.}
+\item{method}{Correlation method. For ENC select wright or sun. For expected ENC select auto, wright or simulate. For comparisons see cubGroupTest.}
+\item{file}{Input FASTA path for reading, or PDF, PNG or SVG path for plotting. Also GenBank input paths or an HTML report destination.}
 \item{accession}{NCBI nucleotide accession(s). The main analysis requests annotated CDS FASTA.}
 \item{invalid}{Stop on invalid sequences or exclude them and retain the QC record.}
 \item{layout}{For genomes use auto, circular, linear, comparative, ideogram or genomewide. For trees use fan, phylogram, cladogram, unrooted or radial.}
@@ -358,7 +402,7 @@ validateCDS(x, code = 1L)
 \item{predictors}{Numeric predictor matrix in matching row order.}
 \item{gene_seq}{Named list of genes with matched sample identifiers.}
 \item{y}{Second equal-length vector.}
-\item{B}{Number of independent-row bootstrap replicates.}
+\item{B}{Number of independent-row bootstrap replicates. Also the number of simulation replicates.}
 \item{genome_length}{Full length or lengths named by genome or seqid.}
 \item{title}{Short display title.}
 \item{window}{Window width in bases.}
@@ -377,6 +421,30 @@ validateCDS(x, code = 1L)
 \item{species_vector}{Vector of taxon names.}
 }
 \details{
+For a vertebrate mitochondrial panel use genes = "all" and code = 2.
+With this panel or code = "auto", accession input uses GenBank. readGenBank accepts
+one nucleotide record per file with simple contiguous or complemented CDS locations.
+Automatic detection requires one consistent annotated translation table.
+compareAnnotations checks CDS coordinates on identical DNA.
+The gene_summary includes individual passing genes. Separate and concatenated
+results require complete panels. Optional tests and estimator comparisons use
+the concatenated panel in both mode and each complete-panel gene in separate mode.
+prepareCDS returns retained sequences and a quality log. Removing codons can
+change adjacency, so use explicit omission for codon counts only.
+
+get_ENC defaults to wright. The sun option uses subfamilies sharing the first
+two bases, unit pseudocounts, frequency weighting and full diversity for absent
+classes. sensitivityAnalysis returns both estimates and their difference.
+expectedENC returns observed and expected ENC, GC3s and the relative shortfall.
+Auto uses the Wright curve for codes 1 and 11 and conditional simulation for
+code 2 or custom weights. Simulation preserves amino acid counts, drawing
+synonyms uniformly unless weights are supplied. Set the random seed for replication.
+calculateCAI accepts pooled or external coding sequences as reference.
+P2 is (WWC + SST) divided by (WWY + SSY). codonPreference counts strict
+threshold exceedances across samples. strandAnalysis is descriptive.
+compareCUB forwards selected columns to cubGroupTest. exportCUB and cubitReport
+return output paths invisibly. Reports summarize tests without inferring causes.
+
 With genes supplied, cubit first runs extractGenes and analyzes the same complete
 sample panel in all requested modes. Ambiguous, absent and invalid annotations
 are recorded in the quality table. Samples failing any requested gene are
@@ -403,11 +471,11 @@ Expression heatmaps use supplied values without computing fold changes or inferr
 
 Use cubit with a named character vector, a CDS FASTA file, or nucleotide accessions. Use one code per call. Terminal stops are excluded from summary measurements. Internal stops, ambiguity and incomplete triplets fail validation. Basic checks do not establish reading frame or completeness.
 
-Counts and RSCU are sample-by-codon matrices. Unobserved families have undefined RSCU. ENC uses average unbiased homozygosity by degeneracy class with a lower bound of one over class size. Missing classes yield NA. The expected ENC curve and enc_ratio assume the standard genetic code. CAI uses unsmoothed within-family relative weights and omits singletons. Missing reference families yield NA, while an unobserved codon in a represented family gives zero. SCUO is one minus count-weighted normalized family entropy. PR2 here covers all third positions.
+Counts and RSCU are sample-by-codon matrices. Unobserved families have undefined RSCU. ENC uses average unbiased homozygosity by degeneracy class with a lower bound of one over class size. Missing classes yield NA. The analytical expected ENC curve assumes the standard sense families. By default CAI uses unsmoothed within-family relative weights and omits singletons. Missing reference families yield NA, while an unobserved codon in a represented family gives zero. SCUO is one minus count-weighted normalized family entropy. PR2 here covers all third positions.
 
 Use nonnegative raw counts with codonPCA, codonCOA and the log-ratio functions. Use numeric summary columns for concordance, stability and compareGroups. The two-group rank test uses BH correction. Bootstrap intervals are percentile intervals for independent rows. Network edges are exploratory. get_rda performs centered multivariate regression followed by PCA on fitted values.
 
-plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *), label and optional genome, seqid and metric columns. Circular start greater than end wraps across the origin. Provide one row per segment. Overlaps may overplot. Metrics are supplied by the user. GC and skew use non-overlapping windows with ambiguous bases excluded. A reference FASTA alone does not provide gene annotation.
+plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *), label and optional genome, seqid and metric columns. Circular start greater than end wraps across the origin. Provide one row per segment. Overlaps may overplot. Metrics are supplied by the user. By default GC and skew use non-overlapping windows with ambiguous bases excluded. A reference FASTA alone does not provide gene annotation.
 
 plotRSCU displays mean codon values. rscu_plot3 returns a ggplot of stacked
 synonymous values, or a patchwork with a codon key. rscu_plot2 requests this

@@ -22,7 +22,7 @@ cubit Validate coding sequences and return counts, indices and QC results.
 demoGenome Draw a simulated example of a genome layout.
 df2matrix Convert a table to a matrix using its first column as row names.
 dinucl_oddratio Compare adjacent pair frequencies with marginal expectations.
-enc_ratio Calculate the fractional deviation from expected standard-code ENC.
+enc_ratio Calculate the fractional deviation from expected ENC under the chosen genetic code.
 encratio_tab Attach sequence identifiers to ENC deviations.
 exampleGenome Return annotations for the simulated 16,000 bp circle.
 extract_codons Split an in-frame sequence into triplets.
@@ -132,3 +132,17 @@ plotRDA Plot constrained ordination scores and predictor correlations.
 plotScree Show the percentage of variance explained by each principal component.
 plotPhylogeny Draw a labelled tree with optional tip groups in five layouts.
 plotTreeAlignment Align nucleotide tiles with the corresponding phylogeny tips.
+readGenBank Import simple GenBank CDS features and their source metadata.
+detectGeneticCode Check translation tables across annotated coding sequences.
+compareAnnotations Compare CDS boundaries for two identical genomes.
+sequenceQC Inspect reading frames, ambiguous bases and exclusions.
+prepareCDS Audit terminal stops, remainder trimming and ambiguous codons.
+strandAnalysis Summarize codon metrics by annotated strand.
+expectedENC Estimate expected ENC under a curve or conditional simulation.
+p2Components Tabulate codon classes used in P2.
+codonPreference Count samples exceeding an RSCU threshold by codon.
+compareCUB Compare selected summary metrics between groups.
+sensitivityAnalysis Compare Wright-style and Sun-style ENC estimates.
+calculateCAI Calculate CAI against a pooled or explicit CDS reference.
+exportCUB Write analysis and quality tables to CSV files.
+cubitReport Create a self-contained HTML analysis report.

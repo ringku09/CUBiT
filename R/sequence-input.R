@@ -20,7 +20,7 @@ readFASTA <- function(file) {
     .dna(stats::setNames(values,id))
 }
 
-fetchNCBI <- function(accession, format=c("fasta_cds_na","gb","fasta")) {
+fetchNCBI <- function(accession, format=c("fasta_cds_na","gb","fasta"),metadata=FALSE) {
     format <- match.arg(format)
     if (!length(accession) || anyNA(accession) ||
         !all(grepl("^[a-zA-Z0-9_]+(\\.[0-9]+)?$",accession)))
@@ -37,7 +37,12 @@ fetchNCBI <- function(accession, format=c("fasta_cds_na","gb","fasta")) {
         on.exit(close(con))
         readFASTA(con)
     })
-    stats::setNames(out,accession)
+    names(out) <- accession
+    if(!metadata) return(out)
+    attr(out,"retrieved_utc") <- format(Sys.time(),tz="UTC",usetz=TRUE)
+    if(format=="gb") return(readGenBank(records=out))
+    list(records=out,metadata=data.frame(accession=accession,format=format,
+        retrieved_utc=attr(out,"retrieved_utc")),headers=lapply(out,names))
 }
 
 get_taxinfo <- function(genbank_ids) {
