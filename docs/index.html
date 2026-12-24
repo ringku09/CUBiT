@@ -12,7 +12,7 @@
 <div class="actions"><a class="primary" href="getting-started.html">Get started &nbsp; →</a><a class="outline" href="#install">Install package</a></div></div>
 <figure class="herofig"><img src="circle-1.png" alt="Circular genome map of simulated mitochondrial DNA with GC3 scores"><figcaption><a href="gallery.html#circle">Explore genome maps &nbsp; ↗</a></figcaption></figure></div>
 <div class="band"><div class="wrap"><h2>Package guides</h2><div class="cards"><a class="card" href="getting-started.html"><span class="num">GUIDE &nbsp;01</span><span class="arrow">↗</span><h3>Getting started</h3><p>Check coding sequences, read FASTA files and interpret a codon table.</p></a><a class="card" href="comparative-analysis.html"><span class="num">GUIDE &nbsp;02</span><span class="arrow">↗</span><h3>Comparative analysis</h3><p>Compare samples with log ratios, ordination and bootstrap intervals.</p></a><a class="card" href="genome-maps.html"><span class="num">GUIDE &nbsp;03</span><span class="arrow">↗</span><h3>Genome maps</h3><p>Map coding features and quantitative tracks across five genome layouts.</p></a></div></div></div>
-<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run cubit locally</h2><p>Use R 4.1 or newer with access to the <a href="https://github.com/ringku09/cubit">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
+<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run cubit locally</h2><p>Install from <a href="https://github.com/ringku09/cubit">GitHub</a> using R 4.1 or newer. For local HTML guides, install Pandoc and use the command shown here.</p></div>
 <div><pre><code>install.packages(c("remotes", "knitr", "rmarkdown"))
 remotes::install_github(
   "ringku09/cubit", build_vignettes = TRUE,
@@ -22,7 +22,7 @@ library(cubit)
 browseVignettes("cubit")</code></pre></div></section>
 <section class="wrap install example"><div><div class="eyebrow">First analysis</div><h2>Read a codon table</h2><p>Use two short synthetic coding sequences to inspect alanine counts. See the <a href="reference.html#cubit">function reference</a> for input options.</p></div><div><pre><code>cds &lt;- c(first = "GCTGCCGCA", second = "GCGGCTGCC")
 fit &lt;- cubit(cds)
-fit$counts[, c("GCT", "GCC", "GCA", "GCG")]</code></pre></div></section></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">Private repository ↗</a></div></footer>
+fit$counts[, c("GCT", "GCC", "GCA", "GCG")]</code></pre></div></section></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">GitHub repository ↗</a></div></footer>
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>

@@ -28,7 +28,7 @@ def page(key,title,body):
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v{version}</span>
 <nav>{links}</nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="{repo}">GitHub ↗</a></div></header>
-<main id="main">{body}</main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="{repo}">Private repository ↗</a></div></footer>
+<main id="main">{body}</main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="{repo}">GitHub repository ↗</a></div></footer>
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>""")
@@ -111,7 +111,7 @@ page('index','Codon usage bias analysis in R',f"""<div class="wrap hero"><div cl
 <div class="actions"><a class="primary" href="getting-started.html">Get started &nbsp; →</a><a class="outline" href="#install">Install package</a></div></div>
 <figure class="herofig"><img src="circle-1.png" alt="Circular genome map of simulated mitochondrial DNA with GC3 scores"><figcaption><a href="gallery.html#circle">Explore genome maps &nbsp; ↗</a></figcaption></figure></div>
 <div class="band"><div class="wrap"><h2>Package guides</h2><div class="cards">{cards}</div></div></div>
-<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run cubit locally</h2><p>Use R 4.1 or newer with access to the <a href="{repo}">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
+<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run cubit locally</h2><p>Install from <a href="{repo}">GitHub</a> using R 4.1 or newer. For local HTML guides, install Pandoc and use the command shown here.</p></div>
 <div><pre><code>install.packages(c("remotes", "knitr", "rmarkdown"))
 remotes::install_github(
   "ringku09/cubit", build_vignettes = TRUE,

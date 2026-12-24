@@ -1,11 +1,21 @@
 # cubit
 
-An R toolkit for descriptive codon usage analysis, comparisons and genome plots.
-Development release 0.2.1. R 4.1 or newer. Core functions use only packages distributed with R.
+Analyze codon usage bias in R, compare samples and visualize genome features. Start with coding sequences in FASTA format, named DNA sequences or NCBI nucleotide accessions.
 
-[Open the private cubit website](https://cubit-r.dr-md-masud-8590.chatgpt.site) · [Website files](docs/) · [R Markdown guides](vignettes/)
+[Package website](https://ringku09.github.io/cubit/) · [Getting started](https://ringku09.github.io/cubit/getting-started.html) · [Function reference](https://ringku09.github.io/cubit/reference.html) · [Genome gallery](https://ringku09.github.io/cubit/gallery.html)
 
-The hosted website requires the owner’s sign-in. Repository collaborators can download the repository ZIP, extract it and open `docs/index.html` in a browser.
+## Installation
+
+Use R 4.1 or newer. The core analyses use packages included with R.
+
+```r
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("ringku09/cubit", upgrade = "never")
+library(cubit)
+packageVersion("cubit")
+```
+
+To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
 ## Migrating from the former package name
 
@@ -15,25 +25,17 @@ Use `library(cubit)` and `cubit::cubit()` in scripts. The former function name
 `CUBiT()` remains available after loading `cubit`. Change old namespace qualifiers
 and package arguments to lowercase.
 
-## Installation
-
-With repository access and an authenticated GitHub client in R:
-
-    remotes::install_github("ringku09/cubit", upgrade = "never")
-
-From a local R source archive, with no GitHub credentials:
-
-    install.packages("cubit_0.2.1.tar.gz", repos = NULL, type = "source")
-
 ## Package vignettes
 
 The R source archive built with vignettes includes three HTML guides and their R scripts.
-From GitHub, enable vignette building with knitr, rmarkdown and Pandoc installed:
+To build the guides from GitHub, install Pandoc and run the following commands.
+
+    install.packages(c("knitr", "rmarkdown"))
 
     remotes::install_github("ringku09/cubit", build_vignettes = TRUE,
                             upgrade = "never")
 
-After installation:
+Open the guides in R after installation.
 
     browseVignettes("cubit")
     vignette("getting-started", package = "cubit")
@@ -100,7 +102,7 @@ No data, external packages or scripts are downloaded at package startup.
     R CMD check --no-manual cubit_0.2.1.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
-Private working copy. Confirm authorship, terms and maintainer details before release.
+See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 

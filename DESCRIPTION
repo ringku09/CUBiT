@@ -11,7 +11,8 @@ License: file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: graphics, grDevices, stats, tools, utils
-URL: https://github.com/ringku09/cubit
+URL: https://ringku09.github.io/cubit/, https://github.com/ringku09/cubit
+BugReports: https://github.com/ringku09/cubit/issues
 Suggests:
     ape,
     ggplot2,
