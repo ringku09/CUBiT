@@ -107,3 +107,18 @@ extractGenes Select a matched panel of annotated coding sequences.
 concatenateGenes Join checked coding bodies in requested order using sample IDs.
 geneCoverage Tabulate the matching method or exclusion status for each gene.
 plotGeneCoverage Plot gene identification and quality status by sample.
+codonBiasTest Test synonymous usage in each represented amino acid family.
+globalBiasTest Test the sum of family Pearson statistics under conditional multinomial sampling.
+codonEnrichmentTest Estimate and test individual synonymous codon proportions.
+codonHomogeneityTest Compare synonymous count tables across samples within each family.
+pr2Test Test A versus T and G versus C parity at third positions.
+encTest Compare observed ENC with simulated synonymous assignments.
+cubGroupTest Compare numeric indices between independent or matched groups.
+cubPostHoc Test all pairwise contrasts with joint multiplicity correction.
+differentialCodonTest Compare sample-level synonymous proportions across groups.
+cubDiagnostics Check normality and homogeneity of variances.
+cubCorrelationTest Test pairwise linear or rank correlations between indices.
+neutralityTest Test a GC12 versus GC3 slope with optional phylogenetic covariance.
+cubProfileTest Compare whole CLR profiles or screen for differences in dispersion.
+cubRdaTest Test global redundancy analysis of CLR profiles against predictors.
+cubMantelTest Test association of two labelled distance matrices by permutations.

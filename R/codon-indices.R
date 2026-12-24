@@ -23,8 +23,8 @@ get_GC3s <- function(gene_seqs,code=1L) {
     .ratio(rowSums(a[,grepl("[CG]$",colnames(a)),drop=FALSE]),rowSums(a))
 }
 
-get_ENC <- function(gene_seqs,code=1L) {
-    m <- codonCounts(gene_seqs,code)
+get_ENC <- function(gene_seqs,code=1L) .enc_matrix(codonCounts(gene_seqs,code),code)
+.enc_matrix <- function(m,code) {
     fam <- .families(m,code)
     k <- lengths(fam)
     # Stratified homozygosity estimate. Require observations in each size class.

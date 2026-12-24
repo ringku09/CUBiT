@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Statistical tests · cubit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.4.0</span>
+<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><a href="statistical-tests.html" class="current">04 &nbsp; Statistical tests</a><b>On this page</b><a class="h2" href="#choose-the-unit-of-analysis">Choose the unit of analysis</a><a class="h2" href="#test-a-fixed-background">Test a fixed background</a><a class="h2" href="#distinguish-parity-from-bias">Distinguish parity from bias</a><a class="h2" href="#compare-independent-or-matched-samples">Compare independent or matched samples</a><a class="h2" href="#assess-association-and-ancestry">Assess association and ancestry</a><a class="h2" href="#compare-complete-profiles">Compare complete profiles</a><a class="h2" href="#report-uncertainty">Report uncertainty</a></aside>
+    <article><div class="eyebrow">Guide 04 &nbsp;/&nbsp; 04</div><h1>Statistical tests</h1><a href="https://github.com/ringku09/cubit/blob/main/vignettes/statistical-tests.Rmd">View R Markdown ↗</a>
+    <div class="col-md-9 contents">
+    
+
+    
+    
+<div class="section level2">
+<h2 id="choose-the-unit-of-analysis">Choose the unit of analysis
+</h2>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Question</th>
+<th>Function</th>
+<th>Unit</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Does usage depart from a fixed background?</td>
+<td>globalBiasTest, codonBiasTest, codonEnrichmentTest</td>
+<td>Sequence, family or codon</td>
+</tr>
+<tr class="even">
+<td>Is ENC unusually low? Are third bases balanced?</td>
+<td>encTest, pr2Test</td>
+<td>Sequence</td>
+</tr>
+<tr class="odd">
+<td>Do count distributions agree?</td>
+<td>codonHomogeneityTest</td>
+<td>Family across sequences</td>
+</tr>
+<tr class="even">
+<td>Do groups differ?</td>
+<td>cubGroupTest, cubPostHoc, differentialCodonTest</td>
+<td>Biological replicate</td>
+</tr>
+<tr class="odd">
+<td>Are indices associated?</td>
+<td>cubCorrelationTest, neutralityTest</td>
+<td>Replicate or tree tip</td>
+</tr>
+<tr class="even">
+<td>Do whole profiles differ?</td>
+<td>cubProfileTest, cubRdaTest, cubMantelTest</td>
+<td>Replicate</td>
+</tr>
+</tbody>
+</table>
+<p>A gene, a concatenated panel and its component codons are dependent.
+For a species comparison use one comparable panel per species and
+consider shared ancestry. For repeated observations identify matched
+sets explicitly. Avoid pooling reads or codons to inflate
+replication.</p>
+</div>
+<div class="section level2">
+<h2 id="test-a-fixed-background">Test a fixed background
+</h2>
+<p>The examples simulate counts for 12 samples under the vertebrate
+mitochondrial code. Replace the count matrix with a cubit analysis for
+real data. For a count matrix specify the same translation table used to
+count codons.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">aa</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#geneticCode">geneticCode</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">sense</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">aa</span><span class="op">)</span><span class="op">[</span><span class="va">aa</span> <span class="op">!=</span> <span class="st">"*"</span><span class="op">]</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">12</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">sense</span><span class="op">)</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fl">12</span>,</span>
+<span>            dimnames<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"s"</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span>, <span class="va">sense</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span><span class="op">)</span>, each<span class="op">=</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m</span><span class="op">[</span><span class="va">g</span><span class="op">==</span><span class="st">"B"</span>,<span class="st">"TTC"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">m</span><span class="op">[</span><span class="va">g</span><span class="op">==</span><span class="st">"B"</span>,<span class="st">"TTC"</span><span class="op">]</span> <span class="op">+</span> <span class="fl">18</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference.html#globalBiasTest">globalBiasTest</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   sample   n statistic   B     p adjusted</span></span>
+<span><span class="co">## 1     s1 691     32.29 199 0.815     0.95</span></span>
+<span><span class="co">## 2     s2 708     26.45 199 0.950     0.95</span></span>
+<span><span class="co">## 3     s3 740     34.26 199 0.765     0.95</span></span>
+<span><span class="co">## 4     s4 748     32.62 199 0.790     0.95</span></span>
+<span><span class="co">## 5     s5 716     50.62 199 0.130     0.60</span></span>
+<span><span class="co">## 6     s6 754     48.40 199 0.150     0.60</span></span></code></pre>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">families</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#codonBiasTest">codonBiasTest</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">families</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">families</span><span class="op">$</span><span class="va">adjusted</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     sample amino_acid  n   method statistic df sparse Cohen_w         p</span></span>
+<span><span class="co">## 125     s7          F 43 binomial    16.953  1  FALSE  0.6279 4.193e-05</span></span>
+<span><span class="co">## 99      s5          W 27 binomial     8.333  1  FALSE  0.5556 5.925e-03</span></span>
+<span><span class="co">## 145     s8          F 48 binomial     8.333  1  FALSE  0.4167 5.515e-03</span></span>
+<span><span class="co">## 110     s6          L 81    chisq    15.074  5  FALSE  0.4314 1.005e-02</span></span>
+<span><span class="co">## 137     s7          T 42    chisq    10.381  3  FALSE  0.4972 1.559e-02</span></span>
+<span><span class="co">## 107     s6          H 27 binomial     6.259  1  FALSE  0.4815 1.916e-02</span></span>
+<span><span class="co">##     adjusted</span></span>
+<span><span class="co">## 125  0.01006</span></span>
+<span><span class="co">## 99   0.47397</span></span>
+<span><span class="co">## 145  0.47397</span></span>
+<span><span class="co">## 110  0.60303</span></span>
+<span><span class="co">## 137  0.74835</span></span>
+<span><span class="co">## 107  0.76629</span></span></code></pre>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">enrichment</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#codonEnrichmentTest">codonEnrichmentTest</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">enrichment</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">enrichment</span><span class="op">$</span><span class="va">p</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     sample amino_acid codon count  n observed expected  ratio   lower  upper</span></span>
+<span><span class="co">## 371     s7          F   TTT     8 43   0.1860   0.5000 0.3721 0.08391 0.3340</span></span>
+<span><span class="co">## 372     s7          F   TTC    35 43   0.8140   0.5000 1.6279 0.66599 0.9161</span></span>
+<span><span class="co">## 327     s6          L   CTA    25 81   0.3086   0.1667 1.8519 0.21068 0.4211</span></span>
+<span><span class="co">## 409     s7          T   ACT    19 42   0.4524   0.2500 1.8095 0.29846 0.6133</span></span>
+<span><span class="co">## 586    s10          S   TCG    24 83   0.2892   0.1667 1.7349 0.19484 0.3991</span></span>
+<span><span class="co">## 431     s8          F   TTT    14 48   0.2917   0.5000 0.5833 0.16953 0.4406</span></span>
+<span><span class="co">##             p adjusted</span></span>
+<span><span class="co">## 371 4.193e-05   0.0151</span></span>
+<span><span class="co">## 372 4.193e-05   0.0151</span></span>
+<span><span class="co">## 327 1.484e-03   0.3562</span></span>
+<span><span class="co">## 409 4.054e-03   0.4740</span></span>
+<span><span class="co">## 586 4.793e-03   0.4740</span></span>
+<span><span class="co">## 431 5.515e-03   0.4740</span></span></code></pre>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="reference.html#codonHomogeneityTest">codonHomogeneityTest</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span><span class="op">)</span>, <span class="va">amino_acid</span><span class="op">==</span><span class="st">"F"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   amino_acid   n samples codons method statistic sparse Cramer_V      p</span></span>
+<span><span class="co">## 5          F 349      12      2  chisq     21.43  FALSE   0.2478 0.0292</span></span>
+<span><span class="co">##   adjusted</span></span>
+<span><span class="co">## 5    0.584</span></span></code></pre>
+<p>A ratio above one means a codon is more frequent than expected among
+its synonyms. Its limits describe the observed proportion. The default
+background gives each synonym equal probability. To test a composition
+hypothesis, pass independent, positive, codon-named reference weights as
+<code>background</code>. Estimating them on the same sample invalidates
+the fixed-null calibration.</p>
+</div>
+<div class="section level2">
+<h2 id="distinguish-parity-from-bias">Distinguish parity from bias
+</h2>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference.html#pr2Test">pr2Test</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   sample pair first second fraction  lower  upper      p adjusted</span></span>
+<span><span class="co">## 1     s1   AT   100     86   0.5376 0.4632 0.6109 0.3405        1</span></span>
+<span><span class="co">## 2     s1   GC    97    100   0.4924 0.4206 0.5644 0.8867        1</span></span>
+<span><span class="co">## 3     s2   AT    91     90   0.5028 0.4276 0.5778 1.0000        1</span></span>
+<span><span class="co">## 4     s2   GC    87     86   0.5029 0.4260 0.5797 1.0000        1</span></span>
+<span><span class="co">## 5     s3   AT    88     96   0.4783 0.4042 0.5530 0.6059        1</span></span>
+<span><span class="co">## 6     s3   GC    95     93   0.5053 0.4316 0.5789 0.9419        1</span></span></code></pre>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">enc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#encTest">encTest</a></span><span class="op">(</span><span class="va">m</span>, code<span class="op">=</span><span class="fl">2</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">enc</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   sample   ENC expected lower upper     p adjusted</span></span>
+<span><span class="co">## 1     s1 59.78    59.43 58.20    60 0.705     1.00</span></span>
+<span><span class="co">## 2     s2 60.00    59.55 58.24    60 1.000     1.00</span></span>
+<span><span class="co">## 3     s3 59.74    59.53 58.42    60 0.555     1.00</span></span>
+<span><span class="co">## 4     s4 60.00    59.51 58.20    60 1.000     1.00</span></span>
+<span><span class="co">## 5     s5 59.03    59.48 58.25    60 0.160     0.96</span></span>
+<span><span class="co">## 6     s6 59.27    59.44 58.24    60 0.295     1.00</span></span></code></pre>
+<p>PR2 tests equality within A/T and G/C at fourfold positions. ENC
+compares observed codon diversity to simulations holding amino acid
+totals fixed. Missing ENC can mean a degeneracy class lacks enough
+observations. Neither imbalance nor low ENC uniquely identifies a
+selective mechanism.</p>
+</div>
+<div class="section level2">
+<h2 id="compare-independent-or-matched-samples">Compare independent or matched samples
+</h2>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">indices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ENC<span class="op">=</span><span class="va">enc</span><span class="op">$</span><span class="va">ENC</span>, Phe_TTC<span class="op">=</span><span class="va">m</span><span class="op">[</span>,<span class="st">"TTC"</span><span class="op">]</span><span class="op">/</span><span class="op">(</span><span class="va">m</span><span class="op">[</span>,<span class="st">"TTC"</span><span class="op">]</span><span class="op">+</span><span class="va">m</span><span class="op">[</span>,<span class="st">"TTT"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference.html#cubDiagnostics">cubDiagnostics</a></span><span class="op">(</span><span class="va">indices</span>, <span class="va">g</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    feature group  n          method statistic       p adjusted</span></span>
+<span><span class="co">## 1      ENC     A  4    Shapiro-Wilk    0.7978 0.09827   0.3931</span></span>
+<span><span class="co">## 2      ENC     B  4    Shapiro-Wilk    0.8661 0.28247   0.6068</span></span>
+<span><span class="co">## 3      ENC     C  4    Shapiro-Wilk    0.7483 0.03727   0.3931</span></span>
+<span><span class="co">## 4      ENC   all 12  Brown-Forsythe    1.0565 0.38712   0.6636</span></span>
+<span><span class="co">## 5      ENC   all 12 Fligner-Killeen    5.3651 0.06839   0.3931</span></span>
+<span><span class="co">## 6      ENC   all 12        Bartlett    3.0030 0.22280   0.6068</span></span>
+<span><span class="co">## 7  Phe_TTC     A  4    Shapiro-Wilk    0.9243 0.56127   0.7660</span></span>
+<span><span class="co">## 8  Phe_TTC     B  4    Shapiro-Wilk    0.9559 0.75306   0.7660</span></span>
+<span><span class="co">## 9  Phe_TTC     C  4    Shapiro-Wilk    0.8714 0.30338   0.6068</span></span>
+<span><span class="co">## 10 Phe_TTC   all 12  Brown-Forsythe    0.2746 0.76601   0.7660</span></span>
+<span><span class="co">## 11 Phe_TTC   all 12 Fligner-Killeen    1.1045 0.57565   0.7660</span></span>
+<span><span class="co">## 12 Phe_TTC   all 12        Bartlett    0.5341 0.76563   0.7660</span></span></code></pre>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubGroupTest">cubGroupTest</a></span><span class="op">(</span><span class="va">indices</span>, <span class="va">g</span>, method<span class="op">=</span><span class="st">"welch_anova"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   feature    groups      method  n statistic       p estimate lower upper</span></span>
+<span><span class="co">## 1     ENC A / B / C welch_anova 12     3.002 0.13740       NA    NA    NA</span></span>
+<span><span class="co">## 2 Phe_TTC A / B / C welch_anova 12     3.939 0.08294       NA    NA    NA</span></span>
+<span><span class="co">##   effect effect_type status adjusted</span></span>
+<span><span class="co">## 1 0.4885 eta squared     ok   0.1374</span></span>
+<span><span class="co">## 2 0.4268 eta squared     ok   0.1374</span></span></code></pre>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubPostHoc">cubPostHoc</a></span><span class="op">(</span><span class="va">indices</span>, <span class="va">g</span>, method<span class="op">=</span><span class="st">"welch"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   feature groups method n statistic       p estimate    lower    upper</span></span>
+<span><span class="co">## 1     ENC  A / B  welch 8   -2.5820 0.06782 -0.59328 -1.25963  0.07307</span></span>
+<span><span class="co">## 2 Phe_TTC  A / B  welch 8    2.1046 0.08838  0.15706 -0.03389  0.34801</span></span>
+<span><span class="co">## 3     ENC  A / C  welch 8   -0.7151 0.50923 -0.10600 -0.49749  0.28550</span></span>
+<span><span class="co">## 4 Phe_TTC  A / C  welch 8   -0.1703 0.87068 -0.01369 -0.21289  0.18552</span></span>
+<span><span class="co">## 5     ENC  B / C  welch 8    1.9116 0.11535  0.48729 -0.17211  1.14668</span></span>
+<span><span class="co">## 6 Phe_TTC  B / C  welch 8   -2.6707 0.03870 -0.17075 -0.32900 -0.01249</span></span>
+<span><span class="co">##     effect     effect_type status adjusted</span></span>
+<span><span class="co">## 1 -0.59328 mean difference     ok   0.3391</span></span>
+<span><span class="co">## 2  0.15706 mean difference     ok   0.3535</span></span>
+<span><span class="co">## 3 -0.10600 mean difference     ok   1.0000</span></span>
+<span><span class="co">## 4 -0.01369 mean difference     ok   1.0000</span></span>
+<span><span class="co">## 5  0.48729 mean difference     ok   0.3535</span></span>
+<span><span class="co">## 6 -0.17075 mean difference     ok   0.2322</span></span></code></pre>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">diffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#differentialCodonTest">differentialCodonTest</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">g</span>, code<span class="op">=</span><span class="fl">2</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">diffs</span>, <span class="va">amino_acid</span><span class="op">==</span><span class="st">"F"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    amino_acid feature    groups      method  n statistic     p estimate lower</span></span>
+<span><span class="co">## 11          F     TTT A / B / C permutation 12   0.07201 0.100       NA    NA</span></span>
+<span><span class="co">## 12          F     TTC A / B / C permutation 12   0.07201 0.065       NA    NA</span></span>
+<span><span class="co">##    upper effect effect_type status adjusted</span></span>
+<span><span class="co">## 11    NA 0.4268 eta squared     ok      0.6</span></span>
+<span><span class="co">## 12    NA 0.4268 eta squared     ok      0.6</span></span></code></pre>
+<p>Use the effect and interval alongside the p-value. Welch comparisons
+allow unequal variances. The default rank tests address distributional
+differences. Diagnostics alone cannot validate a model. For a separate
+matched example, each subject contributes one measurement in each
+condition.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubGroupTest">cubGroupTest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>,<span class="fl">5</span>,<span class="fl">6</span>,<span class="fl">7</span>,<span class="fl">4</span>,<span class="fl">9</span>,<span class="fl">8</span>,<span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre"</span>,<span class="st">"post"</span><span class="op">)</span>,each<span class="op">=</span><span class="fl">4</span><span class="op">)</span>, levels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre"</span>,<span class="st">"post"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>             block<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,<span class="fl">2</span><span class="op">)</span>, method<span class="op">=</span><span class="st">"paired_t"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   feature     groups   method n statistic       p estimate  lower upper</span></span>
+<span><span class="co">## 1   value pre / post paired_t 8     3.873 0.03047      2.5 0.4457 4.554</span></span>
+<span><span class="co">##   effect     effect_type status adjusted</span></span>
+<span><span class="co">## 1    2.5 mean difference     ok  0.03047</span></span></code></pre>
+<p>The contrast follows factor order. Set levels explicitly for a
+specific sign.</p>
+</div>
+<div class="section level2">
+<h2 id="assess-association-and-ancestry">Assess association and ancestry
+</h2>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">third</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">sense</span>,<span class="fl">3</span>,<span class="fl">3</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"G"</span>,<span class="st">"C"</span><span class="op">)</span></span>
+<span><span class="va">gc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, GC3<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">m</span><span class="op">[</span>,<span class="va">third</span><span class="op">]</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>,</span>
+<span>                 GC12<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="va">m</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"[AT]"</span>,<span class="st">""</span>,<span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">sense</span>,<span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference.html#cubCorrelationTest">cubCorrelationTest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">indices</span>, <span class="va">gc</span><span class="op">[</span>,<span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>, method<span class="op">=</span><span class="st">"spearman"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##     first  second   method  n estimate lower upper      p adjusted</span></span>
+<span><span class="co">## 1     ENC Phe_TTC spearman 12  -0.3595    NA    NA 0.2511   0.5268</span></span>
+<span><span class="co">## 2     ENC     GC3 spearman 12   0.2954    NA    NA 0.3512   0.5268</span></span>
+<span><span class="co">## 3     ENC    GC12 spearman 12  -0.2207    NA    NA 0.4907   0.5888</span></span>
+<span><span class="co">## 4 Phe_TTC     GC3 spearman 12   0.3986    NA    NA 0.2010   0.5268</span></span>
+<span><span class="co">## 5 Phe_TTC    GC12 spearman 12  -0.1469    NA    NA 0.6511   0.6511</span></span>
+<span><span class="co">## 6     GC3    GC12 spearman 12  -0.3217    NA    NA 0.3083   0.5268</span></span></code></pre>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#neutralityTest">neutralityTest</a></span><span class="op">(</span><span class="va">gc</span>, slope<span class="op">=</span><span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   method  n intercept   slope null     se   lower upper     R2 statistic df</span></span>
+<span><span class="co">## 1    OLS 12    0.6668 -0.3132    0 0.2043 -0.7685 0.142 0.1903    -1.533 10</span></span>
+<span><span class="co">##        p</span></span>
+<span><span class="co">## 1 0.1563</span></span></code></pre>
+<p>To test a unit slope use <code>slope=1</code>. With a rooted tree and
+branch lengths, <code>neutralityTest(gc, tree=phy)</code> uses Brownian
+covariance matched by id. A slope of 0.2 does not establish 20 percent
+mutation and 80 percent selection. Consider uncertainty, strand
+composition, ancestry and alternative null models.</p>
+</div>
+<div class="section level2">
+<h2 id="compare-complete-profiles">Compare complete profiles
+</h2>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubProfileTest">cubProfileTest</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">g</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##      method  n df residual_df     R2 statistic   B     p</span></span>
+<span><span class="co">## 1 permanova 12  2           9 0.2453     1.462 199 0.005</span></span></code></pre>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubProfileTest">cubProfileTest</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">g</span>, method<span class="op">=</span><span class="st">"dispersion"</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##       method  n statistic   B     p</span></span>
+<span><span class="co">## 1 dispersion 12   0.06588 199 0.505</span></span></code></pre>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubRdaTest">cubRdaTest</a></span><span class="op">(</span><span class="va">m</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>group<span class="op">=</span><span class="va">g</span><span class="op">)</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    n df residual_df     R2 statistic   B     p</span></span>
+<span><span class="co">## 1 12  2           9 0.2453     1.462 199 0.005</span></span></code></pre>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#cubMantelTest">cubMantelTest</a></span><span class="op">(</span><span class="fu"><a href="reference.html#aitchison">aitchison</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">indices</span><span class="op">)</span>, B<span class="op">=</span><span class="fl">199</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##    method  n estimate   B    p</span></span>
+<span><span class="co">## 1 pearson 12   0.2252 199 0.22</span></span></code></pre>
+<p>PERMANOVA and one-factor RDA here test the same effect. Differences
+in dispersion can affect PERMANOVA. The dispersion screen permutes whole
+profiles and assumes exchangeability. Whole-count profiles include amino
+acid composition. For synonymous contrasts use differentialCodonTest.
+The Mantel example shares input between matrices and illustrates syntax
+only. Use independent measurements and justify label
+exchangeability.</p>
+</div>
+<div class="section level2">
+<h2 id="report-uncertainty">Report uncertainty
+</h2>
+<p>These short demonstrations use 199 randomizations, so the smallest
+possible Monte Carlo p-value is 0.005. Increase B for publication,
+especially with many tests. Record the seed, code, reference, sampling
+unit and exclusions. BH adjustment applies within each result table by
+default, with Holm for post hoc comparisons. If several calls form one
+planned family, combine their raw p-values and apply
+<code>p.adjust</code> once across that family.</p>
+</div>
+  </div>
+
+  <a class="primary" href="gallery.html">Next · Plot gallery →</a></article></div></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">GitHub repository ↗</a></div></footer>
+<dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
+<dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
+</body></html>

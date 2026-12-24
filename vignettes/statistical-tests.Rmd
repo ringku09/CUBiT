@@ -1,0 +1,136 @@
+---
+title: "Statistical tests for codon usage bias"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Statistical tests for codon usage bias}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include=FALSE}
+library(cubit)
+options(digits=4,width=78)
+set.seed(812)
+```
+
+## Choose the unit of analysis
+
+| Question | Function | Unit |
+|---|---|---|
+| Does usage depart from a fixed background? | globalBiasTest, codonBiasTest, codonEnrichmentTest | Sequence, family or codon |
+| Is ENC unusually low? Are third bases balanced? | encTest, pr2Test | Sequence |
+| Do count distributions agree? | codonHomogeneityTest | Family across sequences |
+| Do groups differ? | cubGroupTest, cubPostHoc, differentialCodonTest | Biological replicate |
+| Are indices associated? | cubCorrelationTest, neutralityTest | Replicate or tree tip |
+| Do whole profiles differ? | cubProfileTest, cubRdaTest, cubMantelTest | Replicate |
+
+A gene, a concatenated panel and its component codons are dependent.
+For a species comparison use one comparable panel per species and consider
+shared ancestry. For repeated observations identify matched sets explicitly.
+Avoid pooling reads or codons to inflate replication.
+
+## Test a fixed background
+
+The examples simulate counts for 12 samples under the vertebrate mitochondrial
+code. Replace the count matrix with a cubit analysis for real data. For a
+count matrix specify the same translation table used to count codons.
+
+```{r}
+aa <- geneticCode(2)
+sense <- names(aa)[aa != "*"]
+m <- matrix(rpois(12 * length(sense), 12), 12,
+            dimnames=list(paste0("s",1:12), sense))
+g <- factor(rep(c("A","B","C"), each=4))
+m[g=="B","TTC"] <- m[g=="B","TTC"] + 18
+head(globalBiasTest(m, code=2, B=199))
+families <- codonBiasTest(m, code=2)
+head(families[order(families$adjusted), ])
+enrichment <- codonEnrichmentTest(m, code=2)
+head(enrichment[order(enrichment$p), ])
+subset(codonHomogeneityTest(m, code=2), amino_acid=="F")
+```
+
+A ratio above one means a codon is more frequent than expected among its
+synonyms. Its limits describe the observed proportion. The default background
+gives each synonym equal probability. To test a composition hypothesis,
+pass independent, positive, codon-named reference weights as `background`.
+Estimating them on the same sample invalidates the fixed-null calibration.
+
+## Distinguish parity from bias
+
+```{r}
+head(pr2Test(m, code=2))
+enc <- encTest(m, code=2, B=199)
+head(enc)
+```
+
+PR2 tests equality within A/T and G/C at fourfold positions. ENC compares
+observed codon diversity to simulations holding amino acid totals fixed.
+Missing ENC can mean a degeneracy class lacks enough observations.
+Neither imbalance nor low ENC uniquely identifies a selective mechanism.
+
+## Compare independent or matched samples
+
+```{r}
+indices <- data.frame(ENC=enc$ENC, Phe_TTC=m[,"TTC"]/(m[,"TTC"]+m[,"TTT"]))
+cubDiagnostics(indices, g)
+cubGroupTest(indices, g, method="welch_anova")
+cubPostHoc(indices, g, method="welch")
+diffs <- differentialCodonTest(m, g, code=2, B=199)
+subset(diffs, amino_acid=="F")
+```
+
+Use the effect and interval alongside the p-value. Welch comparisons allow
+unequal variances. The default rank tests address distributional differences.
+Diagnostics alone cannot validate a model. For a separate matched example,
+each subject contributes one measurement in each condition.
+
+```{r}
+cubGroupTest(c(3,5,6,7,4,9,8,10), factor(rep(c("pre","post"),each=4), levels=c("pre","post")),
+             block=rep(1:4,2), method="paired_t")
+```
+
+The contrast follows factor order. Set levels explicitly for a specific sign.
+
+## Assess association and ancestry
+
+```{r}
+third <- substr(sense,3,3) %in% c("G","C")
+gc <- data.frame(id=rownames(m), GC3=rowSums(m[,third])/rowSums(m),
+                 GC12=drop(m %*% (nchar(gsub("[AT]","",substr(sense,1,2)))/2))/rowSums(m))
+cubCorrelationTest(cbind(indices, gc[,2:3]), method="spearman")
+neutralityTest(gc, slope=0)
+```
+
+To test a unit slope use `slope=1`. With a rooted tree and branch lengths,
+`neutralityTest(gc, tree=phy)` uses Brownian covariance matched by id.
+A slope of 0.2 does not establish 20 percent mutation and 80 percent selection.
+Consider uncertainty, strand composition, ancestry and alternative null models.
+
+## Compare complete profiles
+
+```{r}
+cubProfileTest(m, g, B=199)
+cubProfileTest(m, g, method="dispersion", B=199)
+cubRdaTest(m, data.frame(group=g), B=199)
+cubMantelTest(aitchison(m), dist(indices), B=199)
+```
+
+PERMANOVA and one-factor RDA here test the same effect. Differences in
+dispersion can affect PERMANOVA. The dispersion screen permutes whole
+profiles and assumes exchangeability. Whole-count profiles include amino
+acid composition. For synonymous contrasts use differentialCodonTest.
+The Mantel example shares input between matrices and illustrates syntax
+only. Use independent measurements and justify label exchangeability.
+
+## Report uncertainty
+
+These short demonstrations use 199 randomizations, so the smallest possible
+Monte Carlo p-value is 0.005. Increase B for publication, especially with
+many tests. Record the seed, code, reference, sampling unit and exclusions.
+BH adjustment applies within each result table by default, with Holm for
+post hoc comparisons. If several calls form one planned family, combine
+their raw p-values and apply `p.adjust` once across that family.

@@ -17,6 +17,9 @@ keys=['getting-started','comparative-analysis','genome-maps']
 desc=['Check coding sequences, read FASTA files and interpret a codon table.',
       'Compare samples with log ratios, ordination and bootstrap intervals.',
       'Map coding features and quantitative tracks across five genome layouts.']
+sections.append('Statistical tests')
+keys.append('statistical-tests')
+desc.append('Choose a null model, compare groups and test whole codon profiles.')
 nav=[('index','Overview'),('getting-started','Guides'),('reference','Reference'),('gallery','Gallery')]
 def page(key,title,body):
     active=keys[0] if key in keys else key
@@ -32,8 +35,10 @@ def page(key,title,body):
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>""")
-rd=Path('man/cubit.Rd').read_text()
-usage=re.split(r'\n(?=\w)',rd.split('\\usage{')[1].split('\n}')[0].strip())
+usage=[]
+for topic in ['cubit','cubTests']:
+    rd=Path('man/'+topic+'.Rd').read_text()
+    usage+=re.split(r'\n(?=\w)',rd.split('\\usage{')[1].split('\n}')[0].strip())
 signatures={u.split('(')[0]:re.sub(' +',' ',u.replace('\n',' ').strip()) for u in usage}
 assert set(signatures)==set(re.findall(r'export\((.+)\)',Path('NAMESPACE').read_text()))
 search=[]
@@ -63,15 +68,19 @@ for idx,key in enumerate(keys):
         toc+=f'<a class="{h.tag}" href="#{anchor}">{t}</a>'
         add(t,sections[idx],key+'.html#'+anchor)
     side=''.join(f'<a href="{k}.html" class="{"current" if k==key else ""}">{i+1:02} &nbsp; {sections[i]}</a>' for i,k in enumerate(keys))
-    nxt=keys[idx+1] if idx<2 else 'gallery'
-    name=sections[idx+1] if idx<2 else 'Plot gallery'
+    nxt=keys[idx+1] if idx<len(keys)-1 else 'gallery'
+    name=sections[idx+1] if idx<len(keys)-1 else 'Plot gallery'
     page(key,sections[idx],f"""<div class="wrap reading"><aside><b>Guides</b>{side}<b>On this page</b>{toc}</aside>
-    <article><div class="eyebrow">Guide 0{idx+1} &nbsp;/&nbsp; 03</div><h1>{sections[idx]}</h1><a href="{repo}/blob/main/vignettes/{key}.Rmd">View R Markdown ↗</a>
+    <article><div class="eyebrow">Guide 0{idx+1} &nbsp;/&nbsp; 04</div><h1>{sections[idx]}</h1><a href="{repo}/blob/main/vignettes/{key}.Rmd">View R Markdown ↗</a>
     {render(art)}<a class="primary" href="{nxt}.html">Next · {name} →</a></article></div>""")
 groups={'sequence-input':'Input and quality control','composition':'Nucleotide composition','codon-indices':'Codon usage indices','comparative-statistics':'Comparative statistics','analysis-plots':'Statistical plots','genome-display':'Genome visualization'}
 groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'Landmark geometry','phylogeny':'Phylogenetic analysis','publication':'Publication graphics','expression-heatmaps':'Expression heatmaps'})
 groups.update({'gene-matching':'Gene names and validation','selected-genes':'Selected gene panels','gene-recovery':'Reference-guided recovery'})
+tests={'codon-tests':'Synonymous codon tests','group-tests':'Group comparisons and correlations','profile-tests':'Regression and multivariate tests'}
+groups.update(tests)
 r=extract('reference/cubit')
+extra=extract('reference/cubTests')
+test_args={norm(n.text_content()):norm(n.getnext().text_content()) for n in extra.xpath('.//dt')}
 args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
 brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)
 assert set(brief)==set(signatures),set(brief)^set(signatures)
@@ -83,8 +92,12 @@ for stem,g in groups.items():
     ref+=f'<section class="group" id="topic-{stem}"><h2>{g}</h2>'
     for n in names:
         add(n+'()',brief[n],'reference.html#'+n)
-        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in args.items() if re.search(r'[(,] *'+re.escape(k)+r' *(?:=|,|\))',signatures[n]))
-        ref+=f'<details id="{n}"><summary><code>{n}()</code> {brief[n]}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl><a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
+        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in (test_args if stem in tests else args).items() if re.search(r'[(,] *'+re.escape(k)+r' *(?:=|,|\))',signatures[n]))
+        notes=''
+        if stem in tests:
+            notes=''.join('<p>'+escape(norm(para.text_content()))+'</p>' for para in extra.xpath('.//*[@id="details"]/p') if n in para.text_content().split())
+            notes+='<p><a href="statistical-tests.html">See worked examples →</a></p>'
+        ref+=f'<details id="{n}"><summary><code>{n}()</code> {brief[n]}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl>{notes}<a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
     ref+='</section>'
 assert ref.count('<details')==len(signatures)
 page('reference','Function reference',f"""<div class="wrap reading"><aside><b>By topic</b>{side}</aside><article>

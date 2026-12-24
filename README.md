@@ -48,9 +48,30 @@ Use `library(cubit)` and `cubit::cubit()` in scripts. The former function name
 `CUBiT()` remains available after loading `cubit`. Change old namespace qualifiers
 and package arguments to lowercase.
 
+## Statistical inference
+
+[Choose a statistical test](https://ringku09.github.io/cubit/statistical-tests.html)
+for a specific null hypothesis. Use counts for conditional tests and one row per
+independent replicate for group comparisons. Supply a block for matched samples.
+
+```r
+library(cubit)
+set.seed(42)
+dna <- c(A = "TTTTTCTTCTTC", B = "TTTTTTTTTTTC")
+globalBiasTest(dna)
+codonBiasTest(dna)
+codonHomogeneityTest(dna)
+codonEnrichmentTest(dna)
+```
+
+See `?codonBiasTest` for ENC and PR2 tests, replicate-level differential
+usage, post hoc comparisons, diagnostic tests, correlations, phylogenetic
+neutrality regression, PERMANOVA, dispersion, global RDA and Mantel tests.
+A departure from equal synonymous usage cannot distinguish mutation from selection.
+
 ## Package vignettes
 
-The R source archive built with vignettes includes three HTML guides and their R scripts.
+The R source archive built with vignettes includes four HTML guides and their R scripts.
 To build the guides from GitHub, install Pandoc and run the following commands.
 
     install.packages(c("knitr", "rmarkdown"))
@@ -65,9 +86,12 @@ Open the guides in R after installation.
     vignette("comparative-analysis", package = "cubit")
     vignette("genome-maps", package = "cubit")
 
+    vignette("statistical-tests", package = "cubit")
+
 1. [Getting started](vignettes/getting-started.Rmd) covers quality checks, FASTA, optional NCBI retrieval, codon tables and export.
 2. [Comparative analysis](vignettes/comparative-analysis.Rmd) covers log ratios, ordination, group contrasts and bootstrap uncertainty.
 3. [Genome maps](vignettes/genome-maps.Rmd) covers five layouts, feature matching, quantitative tracks and PDF export.
+4. [Statistical tests](vignettes/statistical-tests.Rmd) covers null models, designs and interpretation.
 
 The R Markdown guides use knitr and rmarkdown to render HTML. The optional
 network example is excluded from package builds and tests.
@@ -122,14 +146,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.3.0.tar.gz
+    R CMD check --no-manual cubit_0.4.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.3.0 exports 109 names (108 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.4.0 exports 124 names (123 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.
