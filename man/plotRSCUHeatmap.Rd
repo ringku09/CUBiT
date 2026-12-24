@@ -11,8 +11,7 @@ plotRSCUHeatmap(x, group = NULL, code = NULL, cluster = FALSE, ...)
 
 \item{group}{Optional group labels in sample order.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+\item{code}{Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 available, otherwise 1.}
 
 \item{cluster}{Cluster both dimensions of a complete matrix.}

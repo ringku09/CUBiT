@@ -10,8 +10,7 @@ sequenceQC(x, code = 1L)
 \item{x}{A coding sequence vector or cubit result. A result returns its stored
 quality table.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A data frame with one status per input sequence and its length in bases.

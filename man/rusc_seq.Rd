@@ -9,8 +9,7 @@ rusc_seq(seq, code = 1L)
 \arguments{
 \item{seq}{One coding sequence.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A table with codon, amino acid, count and RSCU.

@@ -36,8 +36,7 @@
 #' @param x A named list of annotated CDS vectors by sample, a single CDS vector or
 #'   a readGenBank result.
 #' @param file Path to a FASTA file.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param genome_type Use "mitochondrial" for vertebrate aliases or "other" for
 #'   general case normalization.
 #' @param gene_matching Use auto for aliases and product names or exact for
@@ -66,7 +65,7 @@
 #'                 b = c(COX1 = "ATGGCTTAG", CYTB = "ATGTTTTAG"))
 #' extractGenes(c("COX1", "CYTB"), x = samples)$quality
 extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
-                         genome_type=if(code==2) "mitochondrial" else "other",
+                         genome_type=if(.table_id(code,2)) "mitochondrial" else "other",
                          gene_matching="auto", allow_partial=FALSE, omit_first=FALSE,
                          infer_missing=FALSE, reference="auto", genomes=NULL,
                          min_identity=0.75, approved=NULL) {
@@ -90,7 +89,7 @@ extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
     check <- function(v) !length(v) || anyNA(v) || any(!nzchar(v)) || anyDuplicated(v)>0
     if(!is.null(accession) && check(accession)) stop("Use unique nonempty accession IDs.")
     if(check(genes)) stop("Supply unique gene identifiers after alias resolution.")
-    if(infer_missing && (code!=2 || genome_type!="mitochondrial"))
+    if(infer_missing && (!.table_id(code,2) || genome_type!="mitochondrial"))
         stop("Reference recovery is limited to vertebrate mitochondrial DNA (code 2).")
     if(!is.null(approved) && !infer_missing) stop("Approval requires infer_missing=TRUE.")
     if(!is.null(genomes) && check(names(genomes))) stop("Name reference genomes by target accession.")
@@ -199,8 +198,7 @@ extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
 #' @details The same unique sample identifiers must occur in every gene. List order
 #'   determines concatenation order.
 #' @param genes Named list of genes, each a sequence vector named by sample.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return Named character vector with one concatenation per sample.
 #' @seealso \code{\link{extractGenes}}, \code{\link{geneCoverage}},
 #'   \code{\link{plotGeneCoverage}}, \code{\link{geneDictionary}}

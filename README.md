@@ -17,6 +17,46 @@ packageVersion("cubit")
 
 To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
+## Comparative analyses in 0.8.0
+
+[Feature comparison](pkgdown/COMPARISON.md) · [CSV table](pkgdown/comparison.csv) · [Validation scripts](tests)
+
+```r
+s <- c(a="GCTGCT", b="GCTGCC", c="GCCGCC", d="GCGGCC")
+fit <- cubit(s)
+fit$summary$GC4d
+fit$amino_acids
+groups <- c("A","A","B","B")
+cmp <- compareRSCU(fit, groups)
+cmp$means
+plotRSCUDistribution(cmp, "GCT")
+get_rscu(s, pseudocount=1, include_stops=TRUE)
+weightedRSCU(fit, weights=c(a=1,b=2,c=3,d=1))
+plotCodonWindows(codonWindows("ATGGCTGCCTTTTAA", width=2))
+```
+
+Short examples illustrate the API. Use independent biological replicates for
+inference. Pooled counts and overlapping windows cannot replace replicates.
+Supply measured half-lives to `codonStability()`, reference codons to `get_Fop()`
+or relative codon weights to `get_tAI()`. No default tRNA pool is assumed.
+
+Optional integrations are installed separately. Install Bioconductor packages
+before cubar. The base workflow remains usable without these dependencies.
+
+```r
+if (!requireNamespace("BiocManager", quietly=TRUE)) install.packages("BiocManager")
+BiocManager::install(c("Biostrings", "coRdon"))
+install.packages("cubar")
+```
+
+Use `coRdonTable()` to attach KO/COG labels, `annotatedEnrichment()` for category tests,
+`coRdonIndices()` for additional bias measures, `trnaProfile()` for
+standard-code pairing, `codonAssociations()` for a measured gene score and
+`codonDeviation()` with supplied weights. Cite each engine used. A named
+64-entry map can be passed to core calculations such as `codonCounts()`.
+Named custom maps do not enable new organelle-specific annotation rules,
+start-codon reassignment or custom translation in the optional bridges.
+
 ## Function help
 
 Each exported function has its own help page, including arguments, return values,
@@ -154,7 +194,7 @@ codonHomogeneityTest(dna)
 codonEnrichmentTest(dna)
 ```
 
-See `?codonBiasTest` for ENC and PR2 tests, replicate-level differential
+See `?encTest` and `?pr2Test` for ENC and PR2 tests, replicate-level differential
 usage, post hoc comparisons, diagnostic tests, correlations, phylogenetic
 neutrality regression, PERMANOVA, dispersion, global RDA and Mantel tests.
 A departure from equal synonymous usage cannot distinguish mutation from selection.
@@ -214,7 +254,7 @@ cubit(accession = id, code = 2) requests existing annotated coding sequences
 from NCBI for a nucleotide record with vertebrate mitochondrial coding.
 The optional online path depends on NCBI availability. Confirm genetic codes and
 annotation completeness independently. No gene prediction or assembly download.
-Choose one table per analysis (1, 2 or 11). Do not mix different translation tables.
+Choose one translation table per analysis. Tables 1, 2 and 11 are built in. Other IDs require Biostrings. Do not mix different translation tables.
 Initiation exceptions and recoding are unsupported. Gene selection accepts annotated terminal T, TA or AG fragments with a matching TERM qualifier under table 2.
 Terminal stops are removed from summaries. Exclusions remain in the quality table.
 Absent families give undefined RSCU. ENC is a bounded, class-stratified estimate
@@ -223,8 +263,7 @@ The analytical ENC expectation uses standard sense families (tables 1 and 11). P
 
 Use sample-by-feature numeric matrices for comparisons. Bootstrap intervals require
 independent rows. Network edges are descriptive. Compare indices only after
-accounting for direction and scale. Functions are research software and have not
-been benchmarked for equivalence with other packages.
+accounting for direction and scale. Selected calculation checks are documented in the [comparison](pkgdown/COMPARISON.md).
 
 ## Provenance
 
@@ -236,14 +275,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.7.0.tar.gz
+    R CMD check --no-manual cubit_0.8.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.7.0 exports 148 names (147 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.8.0 exports 168 names (167 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

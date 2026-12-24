@@ -147,8 +147,7 @@ compareAnnotations <- function(x,y) {
 #'   internal stops. Inspect failures before exclusions.
 #' @param x A coding sequence vector or cubit result. A result returns its stored
 #'   quality table.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A data frame with one status per input sequence and its length in bases.
 #' @seealso \code{\link{validateCDS}}, \code{\link{prepareCDS}},
 #'   \code{\link{detectGeneticCode}}, \code{\link{compareAnnotations}}
@@ -173,8 +172,7 @@ sequenceQC <- function(x,code=1L) {
 #'   and can distort dinucleotide statistics.
 #' @param x Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param allow_partial Allow records explicitly marked partial if they pass frame
 #'   and sequence checks.
 #' @param incomplete Use strict validation or trim trailing bases explicitly.
@@ -225,6 +223,7 @@ prepareCDS <- function(x,code=1L,allow_partial=FALSE,incomplete="strict",ambiguo
 #' @noRd
 .check_table <- function(x,code) {
     table <- x$annotations$transl_table
-    if(any(nzchar(table) & table!=code,na.rm=TRUE))
+    used <- unique(table[!is.na(table) & nzchar(table)])
+    if(any(vapply(used, .different_code, logical(1), y=code)))
         stop("Translation table conflicts with the requested code.")
 }

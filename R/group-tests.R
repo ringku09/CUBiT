@@ -225,7 +225,7 @@ cubPostHoc <- function(x,group,method="auto",block=NULL,B=1999L,adjust="holm") {
 #'   one column per sense codon.
 #' @param group Group labels in sample order. Factor levels determine contrast
 #'   order. At least two replicates per group.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param method Choose "auto" for rank tests or specify a test from the details.
 #' @param block Optional matched set identifier per row. Each set contains each
 #'   group once. For RDA only, arbitrary exchangeability strata are permitted.

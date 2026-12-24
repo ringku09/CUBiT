@@ -1,7 +1,7 @@
 Package: cubit
 Type: Package
 Title: Integrative Analysis and Visualization of Codon Usage Bias
-Version: 0.7.0
+Version: 0.8.0
 Authors@R: person("Md. Masud", "Rana", email = "ringku_740@yahoo.com",
     role = c("aut", "cre"))
 Description: Statistical analysis of annotated coding sequences, composition,
@@ -15,6 +15,9 @@ Imports: graphics, grDevices, stats, tools, utils
 URL: https://ringku09.github.io/cubit/, https://github.com/ringku09/cubit
 BugReports: https://github.com/ringku09/cubit/issues
 Suggests:
+    Biostrings,
+    cubar (>= 1.2.0),
+    coRdon,
     ape,
     ggplot2,
     patchwork,

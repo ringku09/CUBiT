@@ -146,8 +146,7 @@ matchGene <- function(symbol, product=NA_character_, synonym=NA_character_,
 #'   review.
 #' @param sequence One DNA sequence in coding orientation.
 #' @param header Original annotated CDS FASTA header.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param allow_partial Allow records explicitly marked partial if they pass frame
 #'   and sequence checks.
 #' @param omit_first Drop the initial triplet of each selected coding sequence.
@@ -175,7 +174,7 @@ validateGene <- function(sequence, header="", code=2L, allow_partial=FALSE, omit
     if(rem) {
         tail <- substring(s,bp-rem+1)
         marker <- .terminal_exception(header,bp,rem)
-        if(code!=2 || !tail %in% c("T","TA","AG") || !marker)
+        if(!.table_id(code,2) || !tail %in% c("T","TA","AG") || !marker)
             return(result("unresolved incomplete triplet"))
         terminal <- tail
         s <- substr(s,1,bp-rem)

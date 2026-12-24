@@ -142,8 +142,7 @@ plotENCRatio <- function(x,group=NULL,breaks=c(-Inf,-.1,.1,.3,Inf)) {
 #'
 #' @param x A cubit result or sample-by-codon RSCU matrix.
 #' @param group Optional group labels in sample order.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @param cluster Cluster both dimensions of a complete matrix.
 #' @param ... Additional arguments forwarded to the underlying plotting function.
@@ -164,7 +163,7 @@ plotENCRatio <- function(x,group=NULL,breaks=c(-Inf,-.1,.1,.3,Inf)) {
 plotRSCUHeatmap <- function(x,group=NULL,code=NULL,cluster=FALSE,...) {
     if(is.list(x) && is.matrix(x$rscu)) {
         if(is.null(code)) code <- x$code
-        if(!is.null(x$code) && x$code!=code) stop("Conflicting genetic codes.")
+        if(!is.null(x$code) && .different_code(code,x$code)) stop("Conflicting genetic codes.")
         x <- x$rscu
     }
     m <- .num(x)

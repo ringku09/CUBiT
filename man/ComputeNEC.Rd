@@ -9,8 +9,7 @@ ComputeNEC(cds, code = 1L)
 \arguments{
 \item{cds}{In-frame coding sequences.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 The default ENC estimate from get_ENC() for each sequence.

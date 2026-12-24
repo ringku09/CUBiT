@@ -21,7 +21,7 @@ one column per sense codon.}
 \item{group}{Group labels in sample order. Factor levels determine contrast
 order. At least two replicates per group.}
 
-\item{code}{Translation table 1, 2 or 11. Defaults to the analysis code or 1.}
+\item{code}{Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.}
 
 \item{method}{Choose "auto" for rank tests or specify a test from the details.}
 

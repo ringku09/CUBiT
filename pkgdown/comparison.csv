@@ -1,0 +1,36 @@
+Workflow,cubit 0.8.0,cubar 1.2.0,coRdon 1.32.0,RSCUcaller 1.0,cubit entry points
+Codon counts from coding sequences,Native,count_codons,codonCounts,calculate_rscu,codonCounts
+Relative synonymous codon usage,Native,est_rscu,NR,calculate_rscu,get_rscu
+Smoothed RSCU,Native,est_rscu,NR,calculate_rscu,get_rscu
+Expression-weighted pooled RSCU,Native,est_rscu,NR,NR,weightedRSCU
+Multiple genetic codes,Native + Biostrings,get_codon_table,id_or_name2,get_codon_table,geneticCode
+User-defined 64-codon map for core counts,Native,create_codon_table,NR,NR,geneticCode
+Alternative-start grouping convention for counts,Via coRdon,NR,alt.init,NR,coRdonIndices
+ENC and CAI,Native,get_enc and get_cai,ENC and CAI,NR,get_ENC calculateCAI
+GC at fourfold sites,Native,get_gc4d,NR,NR,get_GC4d
+Amino acid usage,Native,get_aau,NR,NR,aminoAcidUsage
+Fop from specified or inferred preferences,Native + optional,get_fop,Fop,NR,get_Fop codonAssociations
+tRNA adaptation from supplied weights,Native,get_tai,NR,NR,get_tAI
+tRNA copy number and pairing,Partial via cubar,extract_trna_gcn and ca_pairs,NR,NR,trnaProfile
+Regression of codon usage on gene scores,Via cubar,est_optimal_codons,NR,NR,codonAssociations
+Deviation from proportionality,Via cubar,get_dp,NR,NR,codonDeviation
+Stabilization coefficients and gene means,Native,est_csc and get_cscg,NR,NR,codonStability
+Sliding windows of in-frame coding metrics,Native,slide_apply and slide_plot,NR,NR,codonWindows plotCodonWindows
+Two pooled sets compared at multiple codon levels,Native,codon_diff,NR,NR,codonSetTest
+Replicated RSCU tests across groups,Native,NR,NR,boxplot_between_groups,compareRSCU
+RSCU PCA and distribution plots,Native,NR,NR,PCA_RSCU and histogram_RSCU,rscuPCA plotRSCUDistribution
+PR2 and neutrality plots,Native,NR,NR,neutrality_pr2,plotPR2 plotNeutrality
+MILC / B / MCB / ENC-prime,Via coRdon,NR,MILC B MCB ENCprime,NR,coRdonIndices
+Expression-related MELP / E / GCB,Via coRdon,NR,MELP E GCB,NR,coRdonIndices
+Annotated gene-set overrepresentation,Native + optional,NR,enrichment and enrichMatrix,NR,geneSetEnrichment plotEnrichment annotatedEnrichment
+Specialized KEGG/COG objects and enrichment MA plots,Via coRdon,NR,codonTable and enrichMAplot,NR,coRdonTable annotatedEnrichment
+Sequence optimization or redesign,Outside scope,codon_optimize,NR,NR,None
+NCBI accession to annotated CDS retrieval,Native,NR,NR,Local FASTA matching only,fetchNCBI readGenBank
+Compare CDS boundaries on identical genomic DNA,Native,NR,NR,NR,compareAnnotations
+Mitochondrial alias matching with conflict flags,Native,NR,NR,NR,matchGene extractGenes
+Reference-guided missing-gene candidates with review,Native,NR,NR,NR,inferGene extractGenes
+Individual and concatenated complete panels with QC,Native,NR,NR,NR,cubit geneCoverage
+Strand summaries and ENC estimator sensitivity,Native,NR,NR,NR,strandAnalysis sensitivityAnalysis
+Circular genome tracks with sliding GC skew,Native,NR,NR,NR,plotGenome
+Matched-block codon tests and profile permutations,Native,NR,NR,NR,differentialCodonTest cubProfileTest
+Analysis reports and CSV batch export,Native,NR,NR,NR,cubitReport exportCUB

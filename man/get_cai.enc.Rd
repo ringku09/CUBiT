@@ -11,8 +11,7 @@ get_cai.enc(species_seq, exp_genes, code = 1L, pseudocount = 0)
 
 \item{exp_genes}{Explicit names or row indices of the reference subset.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{pseudocount}{Nonnegative amount added to every pooled reference count.}
 }

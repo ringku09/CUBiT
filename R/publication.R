@@ -177,7 +177,7 @@ scale_colour_Publication3 <- function(...) {
 .rscu_frame <- function(d,average,code) {
     if(is.list(d) && !is.data.frame(d) && is.matrix(d$rscu)) {
         if(is.null(code)) code <- d$code
-        if(!is.null(d$code) && code!=d$code) stop("Conflicting genetic codes.")
+        if(!is.null(d$code) && .different_code(code,d$code)) stop("Conflicting genetic codes.")
         d <- d$rscu
     }
     if(is.data.frame(d) && is.null(d$rscu)) d <- as.matrix(d)
@@ -225,8 +225,7 @@ scale_colour_Publication3 <- function(...) {
 #'   with codon, rscu and AA or amino_acid.
 #' @param average Average finite RSCU values per codon, weighting each sample
 #'   equally. NULL preserves legacy matrix bar plots.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @param annotate Add a codon key below the stacked bars using patchwork.
 #' @return A ggplot or a patchwork composition when a key is included.
@@ -267,8 +266,7 @@ rscu_plot3 <- function(rscu_pdata,average=FALSE,code=NULL,annotate=FALSE) {
 #'   with codon, rscu and AA or amino_acid.
 #' @param average Average finite RSCU values per codon, weighting each sample
 #'   equally. NULL preserves legacy matrix bar plots.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @return A ggplot or a patchwork composition when a key is included.
 #' @seealso \code{\link{plotRSCU}}, \code{\link{rscu_plot}},

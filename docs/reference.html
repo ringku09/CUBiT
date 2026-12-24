@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.7.0</span>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.8.0</span>
 <nav><a href="index.html">Overview</a><a href="getting-started.html">Guides</a><a aria-current="page" href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
-<main id="main"><div class="wrap reading"><aside><b>By topic</b><a href="#topic-sequence-input">Input and quality control</a><a href="#topic-composition">Nucleotide composition</a><a href="#topic-codon-indices">Codon usage indices</a><a href="#topic-comparative-statistics">Comparative statistics</a><a href="#topic-analysis-plots">Statistical plots</a><a href="#topic-genome-display">Genome visualization</a><a href="#topic-study-sequences">Sequence and gene order tools</a><a href="#topic-landmarks">Landmark geometry</a><a href="#topic-phylogeny">Phylogenetic analysis</a><a href="#topic-publication">Publication graphics</a><a href="#topic-expression-heatmaps">Expression heatmaps</a><a href="#topic-gene-matching">Gene names and validation</a><a href="#topic-selected-genes">Selected gene panels</a><a href="#topic-gene-recovery">Reference-guided recovery</a><a href="#topic-study-plots">Comparative graphics and phylogeny</a><a href="#topic-record-audit">GenBank and quality control</a><a href="#topic-comparisons">Codon comparisons</a><a href="#topic-workflow">Reports and export</a><a href="#topic-codon-tests">Synonymous codon tests</a><a href="#topic-group-tests">Group comparisons and correlations</a><a href="#topic-profile-tests">Regression and multivariate tests</a></aside><article>
-<div class="eyebrow">R package · 148 functions</div><h1>Function reference</h1>
-<p>Choose a function to see arguments, return values, examples and related functions.</p>
+<main id="main"><div class="wrap reading"><aside><b>By topic</b><a href="#topic-sequence-input">Input and quality control</a><a href="#topic-composition">Nucleotide composition</a><a href="#topic-codon-indices">Codon usage indices</a><a href="#topic-comparative-statistics">Comparative statistics</a><a href="#topic-analysis-plots">Statistical plots</a><a href="#topic-genome-display">Genome visualization</a><a href="#topic-study-sequences">Sequence and gene order tools</a><a href="#topic-landmarks">Landmark geometry</a><a href="#topic-phylogeny">Phylogenetic analysis</a><a href="#topic-publication">Publication graphics</a><a href="#topic-expression-heatmaps">Expression heatmaps</a><a href="#topic-gene-matching">Gene names and validation</a><a href="#topic-selected-genes">Selected gene panels</a><a href="#topic-gene-recovery">Reference-guided recovery</a><a href="#topic-study-plots">Comparative graphics and phylogeny</a><a href="#topic-record-audit">GenBank and quality control</a><a href="#topic-comparisons">Codon comparisons</a><a href="#topic-workflow">Reports and export</a><a href="#topic-comparative-extensions">Windows, RSCU and gene sets</a><a href="#topic-extended-indices">Additional codon indices</a><a href="#topic-package-bridges">Package integrations</a><a href="#topic-codon-tests">Synonymous codon tests</a><a href="#topic-group-tests">Group comparisons and correlations</a><a href="#topic-profile-tests">Regression and multivariate tests</a></aside><article>
+<div class="eyebrow">R package · 168 functions</div><h1>Function reference</h1>
+<p>Choose a function to see arguments, return values, examples and related functions. <a href="comparison.html">Compare packages</a></p>
 <input type="search" id="filter" aria-label="Filter functions" placeholder="Filter by function or keyword"><p id="count" role="status"></p><section class="group" id="topic-sequence-input"><h2>Input and quality control</h2><details id="readFASTA"><summary><code>readFASTA()</code> Import FASTA records with unique headers</summary><pre><code>readFASTA(file)</code></pre><dl><dt>file</dt><dd>Path or readable connection containing FASTA records.</dd></dl><h3>Value</h3><p>A character vector named by the unique FASTA headers.
 </p>
 
@@ -363,7 +363,10 @@ cds_codon("NC_012920.1")
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="geneticCode"><summary><code>geneticCode()</code> Return the codon assignments of table 1, 2 or 11</summary><pre><code>geneticCode(code = 1L)</code></pre><dl><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>Initiation-specific recoding is not applied.
+<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="geneticCode"><summary><code>geneticCode()</code> Return a built-in, Biostrings or custom translation map</summary><pre><code>geneticCode(code = 1L)</code></pre><dl><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>Tables 1, 2 and 11 are built in. Other supported IDs come from
+Biostrings. A custom map assigns each of the 64 DNA triplets a single
+uppercase amino acid symbol or * for stop. Context-dependent decoding and
+initiation-specific recoding are outside the model.
 </p>
 
 
@@ -431,7 +434,7 @@ cds_codon("NC_012920.1")
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="validateCDS"><summary><code>validateCDS()</code> Check bases, triplet completeness and internal stops</summary><pre><code>validateCDS(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>A complete terminal stop is allowed. The chosen table determines
+<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="validateCDS"><summary><code>validateCDS()</code> Check bases, triplet completeness and internal stops</summary><pre><code>validateCDS(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>A complete terminal stop is allowed. The chosen table determines
 internal stops. Inspect failures before exclusions.
 </p>
 
@@ -468,7 +471,7 @@ internal stops. Inspect failures before exclusions.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="codonCounts"><summary><code>codonCounts()</code> Count sense codons by sequence and translation table</summary><pre><code>codonCounts(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>Check input with validateCDS() first. Stop codons are excluded from the
+<a href="https://github.com/ringku09/cubit/blob/main/R/sequence-input.R">View source ↗</a></details><details id="codonCounts"><summary><code>codonCounts()</code> Count sense codons by sequence and translation table</summary><pre><code>codonCounts(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>Check input with validateCDS() first. Stop codons are excluded from the
 columns.
 </p>
 
@@ -1034,8 +1037,8 @@ pr2_seqs(list(group1 = dna, group2 = rev(dna)))
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/composition.R">View source ↗</a></details></section><section class="group" id="topic-codon-indices"><h2>Codon usage indices</h2><details id="get_rscu"><summary><code>get_rscu()</code> Calculate relative synonymous codon usage within each family</summary><pre><code>get_rscu(seqs, code = 1L)</code></pre><dl><dt>seqs</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>Divide each count by its family mean. RSCU above one indicates
-above-average usage within that family. Unobserved families yield NA.
+<a href="https://github.com/ringku09/cubit/blob/main/R/composition.R">View source ↗</a></details></section><section class="group" id="topic-codon-indices"><h2>Codon usage indices</h2><details id="get_rscu"><summary><code>get_rscu()</code> Calculate relative synonymous codon usage within each family</summary><pre><code>get_rscu(seqs, code = 1L, pseudocount = 0, include_stops = FALSE)</code></pre><dl><dt>seqs</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>pseudocount</dt><dd>Nonnegative addition to each codon before computing family means.</dd><dt>include_stops</dt><dd>Include valid terminal stops as a separate family.</dd></dl><h3>Details</h3><p>Divide each count by its family mean. RSCU above one indicates
+above-average usage within that family. Unobserved families yield NA without smoothing.
 </p>
 
 
@@ -1073,7 +1076,7 @@ Nucleic Acids Research 14, 5125-5143.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="rusc_seq"><summary><code>rusc_seq()</code> Return one sequence’s codons, amino acids, counts and RSCU</summary><pre><code>rusc_seq(seq, code = 1L)</code></pre><dl><dt>seq</dt><dd>One coding sequence.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Value</h3><p>A table with codon, amino acid, count and RSCU.
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="rusc_seq"><summary><code>rusc_seq()</code> Return one sequence’s codons, amino acids, counts and RSCU</summary><pre><code>rusc_seq(seq, code = 1L)</code></pre><dl><dt>seq</dt><dd>One coding sequence.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Value</h3><p>A table with codon, amino acid, count and RSCU.
 </p>
 
 
@@ -1101,7 +1104,7 @@ rusc_seq(dna[1])
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_GC3s"><summary><code>get_GC3s()</code> Calculate GC at third positions in multi-codon families</summary><pre><code>get_GC3s(gene_seqs, code = 1L)</code></pre><dl><dt>gene_seqs</dt><dd>Vector of oriented coding DNA strings.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Value</h3><p>A vector of GC fractions among codons in multi-codon families.
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_GC3s"><summary><code>get_GC3s()</code> Calculate GC at third positions in multi-codon families</summary><pre><code>get_GC3s(gene_seqs, code = 1L)</code></pre><dl><dt>gene_seqs</dt><dd>Vector of oriented coding DNA strings.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Value</h3><p>A vector of GC fractions among codons in multi-codon families.
 </p>
 
 
@@ -1129,7 +1132,7 @@ get_GC3s(dna)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_ENC"><summary><code>get_ENC()</code> Estimate effective number of codons by degeneracy class</summary><pre><code>get_ENC(gene_seqs, code = 1L, method = &quot;wright&quot;)</code></pre><dl><dt>gene_seqs</dt><dd>Vector of oriented coding DNA strings.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>method</dt><dd>Choose &quot;wright&quot; or &quot;sun&quot;.</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_ENC"><summary><code>get_ENC()</code> Estimate effective number of codons by degeneracy class</summary><pre><code>get_ENC(gene_seqs, code = 1L, method = &quot;wright&quot;)</code></pre><dl><dt>gene_seqs</dt><dd>Vector of oriented coding DNA strings.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>method</dt><dd>Choose &quot;wright&quot; or &quot;sun&quot;.</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
 degeneracy class, bounded below by the reciprocal of class size. Missing
 classes give NA. The Sun-style option splits families by the first two bases,
 adds unit pseudocounts, weights by observed frequency and assigns full
@@ -1175,7 +1178,7 @@ effective number of codons (Nc). Molecular Biology and Evolution 30, 191-196.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="ComputeNEC"><summary><code>ComputeNEC()</code> Calculate effective number of codons using get_ENC</summary><pre><code>ComputeNEC(cds, code = 1L)</code></pre><dl><dt>cds</dt><dd>In-frame coding sequences.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="ComputeNEC"><summary><code>ComputeNEC()</code> Calculate effective number of codons using get_ENC</summary><pre><code>ComputeNEC(cds, code = 1L)</code></pre><dl><dt>cds</dt><dd>In-frame coding sequences.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
 degeneracy class, bounded below by the reciprocal of class size. Missing
 classes give NA. The Sun-style option splits families by the first two bases,
 adds unit pseudocounts, weights by observed frequency and assigns full
@@ -1221,7 +1224,7 @@ effective number of codons (Nc). Molecular Biology and Evolution 30, 191-196.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_encGC3"><summary><code>get_encGC3()</code> Pair ENC and synonymous third-position GC measurements</summary><pre><code>get_encGC3(seqs, code = 1L)</code></pre><dl><dt>seqs</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_encGC3"><summary><code>get_encGC3()</code> Pair ENC and synonymous third-position GC measurements</summary><pre><code>get_encGC3(seqs, code = 1L)</code></pre><dl><dt>seqs</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
 degeneracy class, bounded below by the reciprocal of class size. Missing
 classes give NA. The Sun-style option splits families by the first two bases,
 adds unit pseudocounts, weights by observed frequency and assigns full
@@ -1267,7 +1270,7 @@ effective number of codons (Nc). Molecular Biology and Evolution 30, 191-196.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="codonEntropy"><summary><code>codonEntropy()</code> Calculate within-family entropy and SCUO</summary><pre><code>codonEntropy(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>SCUO is one minus the weighted mean of family entropy divided by log2 of
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="codonEntropy"><summary><code>codonEntropy()</code> Calculate within-family entropy and SCUO</summary><pre><code>codonEntropy(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>SCUO is one minus the weighted mean of family entropy divided by log2 of
 the family size. Singletons are excluded.
 </p>
 
@@ -1309,7 +1312,7 @@ codonEntropy(dna)
   invalid = c(&quot;error&quot;, &quot;exclude&quot;),
   genes = NULL,
   analysis = &quot;both&quot;,
-  genome_type = if (code == 2) &quot;mitochondrial&quot; else &quot;other&quot;,
+  genome_type = if (.table_id(code, 2)) &quot;mitochondrial&quot; else &quot;other&quot;,
   gene_matching = &quot;auto&quot;,
   allow_partial = FALSE,
   omit_first = FALSE,
@@ -1322,7 +1325,7 @@ codonEntropy(dna)
   statistical_tests = FALSE,
   sensitivity = FALSE,
   B = 1999L
-)</code></pre><dl><dt>x</dt><dd>Coding sequences, a readGenBank result or, for gene selection, a named list of annotated CDS vectors by sample.</dd><dt>file</dt><dd>Path to a FASTA file.</dd><dt>accession</dt><dd>One or more NCBI nucleotide accessions. Supply only one input source.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). Use &quot;auto&quot; with consistent transl_table annotations. Imported records default to detection.</dd><dt>invalid</dt><dd>Stop on invalid sequences or exclude them and retain the QC record.</dd><dt>genes</dt><dd>Gene names in the desired order. Use &quot;all&quot; for the 13 vertebrate mitochondrial protein-coding genes.</dd><dt>analysis</dt><dd>One of both, separate or concatenated. Only used when genes are selected.</dd><dt>genome_type</dt><dd>Use &quot;mitochondrial&quot; for vertebrate aliases or &quot;other&quot; for general case normalization.</dd><dt>gene_matching</dt><dd>Use auto for aliases and product names or exact for case-sensitive symbols.</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd><dt>infer_missing</dt><dd>Search missing genes in the vertebrate mitochondrial target genome. Off by default.</dd><dt>reference</dt><dd>Use &quot;auto&quot;, donor IDs or a separate named list of reference CDS records.</dd><dt>genomes</dt><dd>Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.</dd><dt>min_identity</dt><dd>Minimum nucleotide identity fraction over the ungapped comparison.</dd><dt>approved</dt><dd>Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.</dd><dt>quality_control</dt><dd>Include additional quality fields for ordinary CDS input. Mandatory validation and panel checks always run.</dd><dt>statistical_tests</dt><dd>Run global, fourfold PR2 and conditional ENC tests.</dd><dt>sensitivity</dt><dd>Compare two ENC estimators.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd></dl><h3>Details</h3><p>Use coding DNA for direct sequence input. A complete genome requires
+)</code></pre><dl><dt>x</dt><dd>Coding sequences, a readGenBank result or, for gene selection, a named list of annotated CDS vectors by sample.</dd><dt>file</dt><dd>Path to a FASTA file.</dd><dt>accession</dt><dd>One or more NCBI nucleotide accessions. Supply only one input source.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). Use &quot;auto&quot; with consistent transl_table annotations. Imported records default to detection.</dd><dt>invalid</dt><dd>Stop on invalid sequences or exclude them and retain the QC record.</dd><dt>genes</dt><dd>Gene names in the desired order. Use &quot;all&quot; for the 13 vertebrate mitochondrial protein-coding genes.</dd><dt>analysis</dt><dd>One of both, separate or concatenated. Only used when genes are selected.</dd><dt>genome_type</dt><dd>Use &quot;mitochondrial&quot; for vertebrate aliases or &quot;other&quot; for general case normalization.</dd><dt>gene_matching</dt><dd>Use auto for aliases and product names or exact for case-sensitive symbols.</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd><dt>infer_missing</dt><dd>Search missing genes in the vertebrate mitochondrial target genome. Off by default.</dd><dt>reference</dt><dd>Use &quot;auto&quot;, donor IDs or a separate named list of reference CDS records.</dd><dt>genomes</dt><dd>Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.</dd><dt>min_identity</dt><dd>Minimum nucleotide identity fraction over the ungapped comparison.</dd><dt>approved</dt><dd>Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.</dd><dt>quality_control</dt><dd>Include additional quality fields for ordinary CDS input. Mandatory validation and panel checks always run.</dd><dt>statistical_tests</dt><dd>Run global, fourfold PR2 and conditional ENC tests.</dd><dt>sensitivity</dt><dd>Compare two ENC estimators.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd></dl><h3>Details</h3><p>Use coding DNA for direct sequence input. A complete genome requires
 annotated CDS features. The all-gene panel and automatic code detection use
 GenBank for accession input. Individual passing genes appear in gene_summary
 even if a sample fails the complete panel. Both mode runs optional tests on
@@ -1367,7 +1370,7 @@ p$gene_coverage
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="enc_ratio"><summary><code>enc_ratio()</code> Calculate the fractional deviation from expected ENC under the chosen genetic code</summary><pre><code>enc_ratio(seqs, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>seqs</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="enc_ratio"><summary><code>enc_ratio()</code> Calculate the fractional deviation from expected ENC under the chosen genetic code</summary><pre><code>enc_ratio(seqs, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>seqs</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
 to GC3s for codes 1 and 11. Code 2 or custom weights use simulation conditional
 on amino acid totals. Synonyms are equally likely by default. The ratio is
 (expected - observed) / expected. This contrast alone cannot identify natural
@@ -1412,7 +1415,7 @@ enc_ratio(dna)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="encratio_tab"><summary><code>encratio_tab()</code> Attach sequence identifiers to ENC deviations</summary><pre><code>encratio_tab(seqs, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>seqs</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="encratio_tab"><summary><code>encratio_tab()</code> Attach sequence identifiers to ENC deviations</summary><pre><code>encratio_tab(seqs, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>seqs</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
 to GC3s for codes 1 and 11. Code 2 or custom weights use simulation conditional
 on amino acid totals. Synonyms are equally likely by default. The ratio is
 (expected - observed) / expected. This contrast alone cannot identify natural
@@ -1457,7 +1460,7 @@ encratio_tab(dna)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_cai.enc"><summary><code>get_cai.enc()</code> Calculate CAI relative to a declared reference subset and report ENC</summary><pre><code>get_cai.enc(species_seq, exp_genes, code = 1L, pseudocount = 0)</code></pre><dl><dt>species_seq</dt><dd>Coding sequence vector with reference sequences included.</dd><dt>exp_genes</dt><dd>Explicit names or row indices of the reference subset.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>pseudocount</dt><dd>Nonnegative amount added to every pooled reference count.</dd></dl><h3>Details</h3><p>The codon adaptation index is the geometric mean of relative synonymous
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="get_cai.enc"><summary><code>get_cai.enc()</code> Calculate CAI relative to a declared reference subset and report ENC</summary><pre><code>get_cai.enc(species_seq, exp_genes, code = 1L, pseudocount = 0)</code></pre><dl><dt>species_seq</dt><dd>Coding sequence vector with reference sequences included.</dd><dt>exp_genes</dt><dd>Explicit names or row indices of the reference subset.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>pseudocount</dt><dd>Nonnegative amount added to every pooled reference count.</dd></dl><h3>Details</h3><p>The codon adaptation index is the geometric mean of relative synonymous
 weights. Each weight divides a reference count by the maximum for its family.
 Singletons are excluded. Without smoothing, absent families give NA and unseen
 codons in represented families give zero. A pooled reference describes
@@ -1502,7 +1505,7 @@ Research 15, 1281-1295.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="cai_seqs"><summary><code>cai_seqs()</code> Summarize CAI and ENC for each sequence group</summary><pre><code>cai_seqs(seqs, exp_genes, code = 1L)</code></pre><dl><dt>seqs</dt><dd>List of coding sequence vectors, one vector per group.</dd><dt>exp_genes</dt><dd>Explicit names or row indices of the reference subset.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Value</h3><p>A list of CAI and ENC tables in input group order.
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-indices.R">View source ↗</a></details><details id="cai_seqs"><summary><code>cai_seqs()</code> Summarize CAI and ENC for each sequence group</summary><pre><code>cai_seqs(seqs, exp_genes, code = 1L)</code></pre><dl><dt>seqs</dt><dd>List of coding sequence vectors, one vector per group.</dd><dt>exp_genes</dt><dd>Explicit names or row indices of the reference subset.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Value</h3><p>A list of CAI and ENC tables in input group order.
 </p>
 
 
@@ -2107,7 +2110,7 @@ plotRSCU(cubit(dna))
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/analysis-plots.R">View source ↗</a></details><details id="plotENC"><summary><code>plotENC()</code> Compare finite ENC and GC3s values with a reference curve for tables 1 and 11</summary><pre><code>plotENC(x, group = NULL, code = NULL)</code></pre><dl><dt>x</dt><dd>A cubit result or table with GC3s and ENC.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Details</h3><p>The standard curve is suppressed for table 2. For a mitochondrial
+<a href="https://github.com/ringku09/cubit/blob/main/R/analysis-plots.R">View source ↗</a></details><details id="plotENC"><summary><code>plotENC()</code> Compare finite ENC and GC3s values with a reference curve for tables 1 and 11</summary><pre><code>plotENC(x, group = NULL, code = NULL)</code></pre><dl><dt>x</dt><dd>A cubit result or table with GC3s and ENC.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Details</h3><p>The standard curve is suppressed for table 2. For a mitochondrial
 summary table supply code = 2 explicitly.
 </p>
 
@@ -2404,7 +2407,7 @@ plotNetwork(m)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/analysis-plots.R">View source ↗</a></details><details id="rscu_plot"><summary><code>rscu_plot()</code> Draw a bar plot of mean synonymous usage</summary><pre><code>rscu_plot(x = NULL, average = NULL, code = NULL, rscu_pdata = NULL)</code></pre><dl><dt>x</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
+<a href="https://github.com/ringku09/cubit/blob/main/R/analysis-plots.R">View source ↗</a></details><details id="rscu_plot"><summary><code>rscu_plot()</code> Draw a bar plot of mean synonymous usage</summary><pre><code>rscu_plot(x = NULL, average = NULL, code = NULL, rscu_pdata = NULL)</code></pre><dl><dt>x</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
 </p>
 
 
@@ -2531,7 +2534,7 @@ m$bins
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/genome-display.R">View source ↗</a></details></section><section class="group" id="topic-study-sequences"><h2>Sequence and gene order tools</h2><details id="extract_codon_region"><summary><code>extract_codon_region()</code> Find the first complete ATG-to-stop region on the given strand</summary><pre><code>extract_codon_region(dna_sequence, code = 1L)</code></pre><dl><dt>dna_sequence</dt><dd>One forward DNA string. Only ATG starts are searched.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Value</h3><p>A coding string including its stop, or NULL if no complete region is
+<a href="https://github.com/ringku09/cubit/blob/main/R/genome-display.R">View source ↗</a></details></section><section class="group" id="topic-study-sequences"><h2>Sequence and gene order tools</h2><details id="extract_codon_region"><summary><code>extract_codon_region()</code> Find the first complete ATG-to-stop region on the given strand</summary><pre><code>extract_codon_region(dna_sequence, code = 1L)</code></pre><dl><dt>dna_sequence</dt><dd>One forward DNA string. Only ATG starts are searched.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Value</h3><p>A coding string including its stop, or NULL if no complete region is
 found.
 </p>
 
@@ -3001,7 +3004,7 @@ an external executable.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/publication.R">View source ↗</a></details><details id="rscu_plot3"><summary><code>rscu_plot3()</code> Plot individual or mean RSCU with an optional codon key</summary><pre><code>rscu_plot3(rscu_pdata, average = FALSE, code = NULL, annotate = FALSE)</code></pre><dl><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd><dt>annotate</dt><dd>Add a codon key below the stacked bars using patchwork.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
+<a href="https://github.com/ringku09/cubit/blob/main/R/publication.R">View source ↗</a></details><details id="rscu_plot3"><summary><code>rscu_plot3()</code> Plot individual or mean RSCU with an optional codon key</summary><pre><code>rscu_plot3(rscu_pdata, average = FALSE, code = NULL, annotate = FALSE)</code></pre><dl><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd><dt>annotate</dt><dd>Add a codon key below the stacked bars using patchwork.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
 </p>
 
 
@@ -3027,7 +3030,7 @@ an external executable.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/publication.R">View source ↗</a></details><details id="rscu_plot2"><summary><code>rscu_plot2()</code> Combine stacked RSCU bars and a codon key</summary><pre><code>rscu_plot2(rscu_pdata, average = FALSE, code = NULL)</code></pre><dl><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
+<a href="https://github.com/ringku09/cubit/blob/main/R/publication.R">View source ↗</a></details><details id="rscu_plot2"><summary><code>rscu_plot2()</code> Combine stacked RSCU bars and a codon key</summary><pre><code>rscu_plot2(rscu_pdata, average = FALSE, code = NULL)</code></pre><dl><dt>rscu_pdata</dt><dd>A cubit result, a sample-by-codon RSCU matrix or a long table with codon, rscu and AA or amino_acid.</dd><dt>average</dt><dd>Average finite RSCU values per codon, weighting each sample equally. NULL preserves legacy matrix bar plots.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Value</h3><p>A ggplot or a patchwork composition when a key is included.
 </p>
 
 
@@ -3186,7 +3189,7 @@ matchGene("cytb")
   code = 2L,
   allow_partial = FALSE,
   omit_first = FALSE
-)</code></pre><dl><dt>sequence</dt><dd>One DNA sequence in coding orientation.</dd><dt>header</dt><dd>Original annotated CDS FASTA header.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd></dl><h3>Details</h3><p>Table 2 permits terminal T, TA or AG fragments only with a matching TERM
+)</code></pre><dl><dt>sequence</dt><dd>One DNA sequence in coding orientation.</dd><dt>header</dt><dd>Original annotated CDS FASTA header.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd></dl><h3>Details</h3><p>Table 2 permits terminal T, TA or AG fragments only with a matching TERM
 annotation. Partial annotations, frame offsets and internal stops require
 review.
 </p>
@@ -3216,7 +3219,7 @@ sequence.
   x = NULL,
   file = NULL,
   code = 2L,
-  genome_type = if (code == 2) &quot;mitochondrial&quot; else &quot;other&quot;,
+  genome_type = if (.table_id(code, 2)) &quot;mitochondrial&quot; else &quot;other&quot;,
   gene_matching = &quot;auto&quot;,
   allow_partial = FALSE,
   omit_first = FALSE,
@@ -3225,7 +3228,7 @@ sequence.
   genomes = NULL,
   min_identity = 0.75,
   approved = NULL
-)</code></pre><dl><dt>genes</dt><dd>Gene names in the desired order. Use &quot;all&quot; for the 13 vertebrate mitochondrial protein-coding genes.</dd><dt>accession</dt><dd>One or more NCBI nucleotide accessions. Supply only one input source.</dd><dt>x</dt><dd>A named list of annotated CDS vectors by sample, a single CDS vector or a readGenBank result.</dd><dt>file</dt><dd>Path to a FASTA file.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>genome_type</dt><dd>Use &quot;mitochondrial&quot; for vertebrate aliases or &quot;other&quot; for general case normalization.</dd><dt>gene_matching</dt><dd>Use auto for aliases and product names or exact for case-sensitive symbols.</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd><dt>infer_missing</dt><dd>Search missing genes in the vertebrate mitochondrial target genome. Off by default.</dd><dt>reference</dt><dd>Use &quot;auto&quot;, donor IDs or a separate named list of reference CDS records.</dd><dt>genomes</dt><dd>Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.</dd><dt>min_identity</dt><dd>Minimum nucleotide identity fraction over the ungapped comparison.</dd><dt>approved</dt><dd>Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.</dd></dl><h3>Details</h3><p>Check conflicts and missing genes before concatenation. Candidate
+)</code></pre><dl><dt>genes</dt><dd>Gene names in the desired order. Use &quot;all&quot; for the 13 vertebrate mitochondrial protein-coding genes.</dd><dt>accession</dt><dd>One or more NCBI nucleotide accessions. Supply only one input source.</dd><dt>x</dt><dd>A named list of annotated CDS vectors by sample, a single CDS vector or a readGenBank result.</dd><dt>file</dt><dd>Path to a FASTA file.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>genome_type</dt><dd>Use &quot;mitochondrial&quot; for vertebrate aliases or &quot;other&quot; for general case normalization.</dd><dt>gene_matching</dt><dd>Use auto for aliases and product names or exact for case-sensitive symbols.</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>omit_first</dt><dd>Drop the initial triplet of each selected coding sequence.</dd><dt>infer_missing</dt><dd>Search missing genes in the vertebrate mitochondrial target genome. Off by default.</dd><dt>reference</dt><dd>Use &quot;auto&quot;, donor IDs or a separate named list of reference CDS records.</dd><dt>genomes</dt><dd>Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.</dd><dt>min_identity</dt><dd>Minimum nucleotide identity fraction over the ungapped comparison.</dd><dt>approved</dt><dd>Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.</dd></dl><h3>Details</h3><p>Check conflicts and missing genes before concatenation. Candidate
 recovery is opt-in. Only explicitly approved review candidates can enter the
 panel.
 </p>
@@ -3251,7 +3254,7 @@ extractGenes(c("COX1", "CYTB"), x = samples)$quality
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/selected-genes.R">View source ↗</a></details><details id="concatenateGenes"><summary><code>concatenateGenes()</code> Join checked coding bodies in requested order using sample IDs</summary><pre><code>concatenateGenes(genes, code = 2L)</code></pre><dl><dt>genes</dt><dd>Named list of genes, each a sequence vector named by sample.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>The same unique sample identifiers must occur in every gene. List order
+<a href="https://github.com/ringku09/cubit/blob/main/R/selected-genes.R">View source ↗</a></details><details id="concatenateGenes"><summary><code>concatenateGenes()</code> Join checked coding bodies in requested order using sample IDs</summary><pre><code>concatenateGenes(genes, code = 2L)</code></pre><dl><dt>genes</dt><dd>Named list of genes, each a sequence vector named by sample.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>The same unique sample identifiers must occur in every gene. List order
 determines concatenation order.
 </p>
 
@@ -3471,7 +3474,7 @@ plotP2(cubit(dna))
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/study-plots.R">View source ↗</a></details><details id="plotRSCUHeatmap"><summary><code>plotRSCUHeatmap()</code> Annotate an RSCU matrix by amino acid and sample group</summary><pre><code>plotRSCUHeatmap(x, group = NULL, code = NULL, cluster = FALSE, ...)</code></pre><dl><dt>x</dt><dd>A cubit result or sample-by-codon RSCU matrix.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd><dt>cluster</dt><dd>Cluster both dimensions of a complete matrix.</dd><dt>...</dt><dd>Additional arguments forwarded to the underlying plotting function.</dd></dl><h3>Value</h3><p>An invisible pheatmap object.
+<a href="https://github.com/ringku09/cubit/blob/main/R/study-plots.R">View source ↗</a></details><details id="plotRSCUHeatmap"><summary><code>plotRSCUHeatmap()</code> Annotate an RSCU matrix by amino acid and sample group</summary><pre><code>plotRSCUHeatmap(x, group = NULL, code = NULL, cluster = FALSE, ...)</code></pre><dl><dt>x</dt><dd>A cubit result or sample-by-codon RSCU matrix.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd><dt>cluster</dt><dd>Cluster both dimensions of a complete matrix.</dd><dt>...</dt><dd>Additional arguments forwarded to the underlying plotting function.</dd></dl><h3>Value</h3><p>An invisible pheatmap object.
 </p>
 
 
@@ -3707,7 +3710,7 @@ compareAnnotations(d, other)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/record-audit.R">View source ↗</a></details><details id="sequenceQC"><summary><code>sequenceQC()</code> Inspect reading frames, ambiguous bases and exclusions</summary><pre><code>sequenceQC(x, code = 1L)</code></pre><dl><dt>x</dt><dd>A coding sequence vector or cubit result. A result returns its stored quality table.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd></dl><h3>Details</h3><p>A complete terminal stop is allowed. The chosen table determines
+<a href="https://github.com/ringku09/cubit/blob/main/R/record-audit.R">View source ↗</a></details><details id="sequenceQC"><summary><code>sequenceQC()</code> Inspect reading frames, ambiguous bases and exclusions</summary><pre><code>sequenceQC(x, code = 1L)</code></pre><dl><dt>x</dt><dd>A coding sequence vector or cubit result. A result returns its stored quality table.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd></dl><h3>Details</h3><p>A complete terminal stop is allowed. The chosen table determines
 internal stops. Inspect failures before exclusions.
 </p>
 
@@ -3736,7 +3739,7 @@ internal stops. Inspect failures before exclusions.
   allow_partial = FALSE,
   incomplete = &quot;strict&quot;,
   ambiguous = &quot;exclude&quot;
-)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>incomplete</dt><dd>Use strict validation or trim trailing bases explicitly.</dd><dt>ambiguous</dt><dd>Use &quot;exclude&quot; or &quot;omit_codon&quot; for triplets containing ambiguous bases.</dd></dl><h3>Details</h3><p>Strict mode preserves unresolved incomplete triplets as failures.
+)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>allow_partial</dt><dd>Allow records explicitly marked partial if they pass frame and sequence checks.</dd><dt>incomplete</dt><dd>Use strict validation or trim trailing bases explicitly.</dd><dt>ambiguous</dt><dd>Use &quot;exclude&quot; or &quot;omit_codon&quot; for triplets containing ambiguous bases.</dd></dl><h3>Details</h3><p>Strict mode preserves unresolved incomplete triplets as failures.
 Trimming assumes the start frame is correct. Omitting codons changes adjacency
 and can distort dinucleotide statistics.
 </p>
@@ -3762,7 +3765,7 @@ statuses, and the code.
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/record-audit.R">View source ↗</a></details></section><section class="group" id="topic-comparisons"><h2>Codon comparisons</h2><details id="expectedENC"><summary><code>expectedENC()</code> Estimate expected ENC under a curve or conditional simulation</summary><pre><code>expectedENC(x, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
+<a href="https://github.com/ringku09/cubit/blob/main/R/record-audit.R">View source ↗</a></details></section><section class="group" id="topic-comparisons"><h2>Codon comparisons</h2><details id="expectedENC"><summary><code>expectedENC()</code> Estimate expected ENC under a curve or conditional simulation</summary><pre><code>expectedENC(x, code = NULL, method = &quot;auto&quot;, B = 1999L, background = NULL)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;wright&quot; or &quot;simulate&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd></dl><h3>Details</h3><p>Auto uses the Wright curve 2 + s + 29 / (s^2 + (1 - s)^2) with s equal
 to GC3s for codes 1 and 11. Code 2 or custom weights use simulation conditional
 on amino acid totals. Synonyms are equally likely by default. The ratio is
 (expected - observed) / expected. This contrast alone cannot identify natural
@@ -3801,7 +3804,7 @@ expectedENC(dna)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="calculateCAI"><summary><code>calculateCAI()</code> Calculate CAI against a pooled or explicit CDS reference</summary><pre><code>calculateCAI(x, reference = &quot;pooled&quot;, code = 1L, pseudocount = 0)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>reference</dt><dd>Use &quot;pooled&quot; or an external vector of coding sequences.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid).</dd><dt>pseudocount</dt><dd>Nonnegative amount added to every pooled reference count.</dd></dl><h3>Details</h3><p>The codon adaptation index is the geometric mean of relative synonymous
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="calculateCAI"><summary><code>calculateCAI()</code> Calculate CAI against a pooled or explicit CDS reference</summary><pre><code>calculateCAI(x, reference = &quot;pooled&quot;, code = 1L, pseudocount = 0)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences in coding orientation. Unique names identify samples.</dd><dt>reference</dt><dd>Use &quot;pooled&quot; or an external vector of coding sequences.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode().</dd><dt>pseudocount</dt><dd>Nonnegative amount added to every pooled reference count.</dd></dl><h3>Details</h3><p>The codon adaptation index is the geometric mean of relative synonymous
 weights. Each weight divides a reference count by the maximum for its family.
 Singletons are excluded. Without smoothing, absent families give NA and unseen
 codons in represented families give zero. A pooled reference describes
@@ -3863,7 +3866,7 @@ p2Components(dna)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="codonPreference"><summary><code>codonPreference()</code> Count samples exceeding an RSCU threshold by codon</summary><pre><code>codonPreference(x, group = NULL, code = NULL, threshold = 1.6)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd><dt>threshold</dt><dd>Strict lower cutoff for high RSCU.</dd></dl><h3>Details</h3><p>A codon is universal only if its RSCU strictly exceeds the threshold in
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="codonPreference"><summary><code>codonPreference()</code> Count samples exceeding an RSCU threshold by codon</summary><pre><code>codonPreference(x, group = NULL, code = NULL, threshold = 1.6)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>group</dt><dd>Optional group labels in sample order.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd><dt>threshold</dt><dd>Strict lower cutoff for high RSCU.</dd></dl><h3>Details</h3><p>A codon is universal only if its RSCU strictly exceeds the threshold in
 every sample of the group.
 </p>
 
@@ -3971,7 +3974,7 @@ strandAnalysis(cubit(dna), rep(c("+", "-"), 4))
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="sensitivityAnalysis"><summary><code>sensitivityAnalysis()</code> Compare Wright-style and Sun-style ENC estimates</summary><pre><code>sensitivityAnalysis(x, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial, archaeal and plastid). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparisons.R">View source ↗</a></details><details id="sensitivityAnalysis"><summary><code>sensitivityAnalysis()</code> Compare Wright-style and Sun-style ENC estimates</summary><pre><code>sensitivityAnalysis(x, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when available, otherwise 1.</dd></dl><h3>Details</h3><p>The Wright-style estimate averages unbiased homozygosity within each
 degeneracy class, bounded below by the reciprocal of class size. Missing
 classes give NA. The Sun-style option splits families by the first two bases,
 adds unit pseudocounts, weights by observed frequency and assigns full
@@ -4045,14 +4048,480 @@ file.exists(out)
 </p>
 
 
-<a href="https://github.com/ringku09/cubit/blob/main/R/workflow.R">View source ↗</a></details></section><section class="group" id="topic-codon-tests"><h2>Synonymous codon tests</h2><details id="codonBiasTest"><summary><code>codonBiasTest()</code> Test synonymous usage in each represented amino acid family</summary><pre><code>codonBiasTest(
+<a href="https://github.com/ringku09/cubit/blob/main/R/workflow.R">View source ↗</a></details></section><section class="group" id="topic-comparative-extensions"><h2>Windows, RSCU and gene sets</h2><details id="codonWindows"><summary><code>codonWindows()</code> Summarize overlapping, in-frame windows of coding DNA</summary><pre><code>codonWindows(x, width, step = 1L, code = 1L, FUN = NULL)</code></pre><dl><dt>x</dt><dd>Named coding DNA sequences.</dd><dt>width, step</dt><dd>Positive integers in codons, not nucleotides.</dd><dt>code</dt><dd>Translation table ID or named map from geneticCode().</dd><dt>FUN</dt><dd>Optional function taking a coding string and returning one number.</dd></dl><h3>Details</h3><p>Terminal stops are removed. Overlapping windows are dependent and
+short windows can lack the classes needed to estimate ENC.
+</p>
+
+
+<h3>Value</h3><p>One row per complete window with inclusive one-based base positions,
+GC3, GC3s, GC4d, ENC, P2 and optional score. Short sequences are skipped
+with a warning. An error is raised if no window fits.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">codonWindows("ATGGCTGCCTTTTAA", 2, FUN = function(s) get_p2(s))
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="plotCodonWindows"><summary><code>plotCodonWindows()</code> Plot a codon-window metric by midpoint</summary><pre><code>plotCodonWindows(x, metric = &quot;GC3&quot;)</code></pre><dl><dt>x</dt><dd>Output of codonWindows().</dd><dt>metric</dt><dd>Numeric column name in the window table.</dd></dl><h3>Value</h3><p>The input table invisibly. Positions are relative to each CDS.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">plotCodonWindows(codonWindows("ATGGCTGCCTTT", 2))
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="compareRSCU"><summary><code>compareRSCU()</code> Compare relative synonymous codon usage across replicated groups</summary><pre><code>compareRSCU(
+  x,
+  group,
+  code = NULL,
+  method = &quot;auto&quot;,
+  block = NULL,
+  B = 1999L,
+  adjust = &quot;BH&quot;
+)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>group</dt><dd>Group labels in sample order. Factor levels determine contrast order. At least two replicates per group.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>method</dt><dd>Choose &quot;auto&quot; for rank tests or specify a test from the details.</dd><dt>block</dt><dd>Optional matched set identifier per row. Each set contains each group once. For RDA only, arbitrary exchangeability strata are permitted.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>Only multi-codon families enter the tests. Absent families have
+missing RSCU. Auto uses ranks and adjusts contrasts jointly. For other
+methods use cubPostHoc on the RSCU matrix with a compatible pairwise test.
+</p>
+
+
+<h3>Value</h3><p>A list with per-sample RSCU, group means, finite sample counts,
+omnibus tests and pairwise contrasts for auto mode.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">s &lt;- c("GCTGCT","GCTGCC","GCCGCC","GCCGCT")
+compareRSCU(s,rep(c("A","B"),each=2))$means[,c("GCT","GCC")]
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="plotRSCUDistribution"><summary><code>plotRSCUDistribution()</code> Plot RSCU distributions for one codon across groups</summary><pre><code>plotRSCUDistribution(x, codon, style = &quot;box&quot;)</code></pre><dl><dt>x</dt><dd>Result from compareRSCU().</dd><dt>codon</dt><dd>One represented DNA triplet.</dd><dt>style</dt><dd>One of box, histogram or scatter. Scatter uses sample order.</dd></dl><h3>Value</h3><p>The plotted RSCU values invisibly.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">d &lt;- compareRSCU(c("GCTGCT","GCTGCC","GCCGCC","GCCGCT"),c(1,1,2,2))
+plotRSCUDistribution(d,"GCT")
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="geneSetEnrichment"><summary><code>geneSetEnrichment()</code> Test functional categories for overrepresentation among selected genes</summary><pre><code>geneSetEnrichment(selected, sets, universe, adjust = &quot;BH&quot;)</code></pre><dl><dt>selected</dt><dd>Unique gene IDs in the subset of interest.</dd><dt>sets</dt><dd>Named list of gene ID vectors, for example KEGG or COG categories.</dd><dt>universe</dt><dd>All eligible gene IDs, including unannotated genes.</dd><dt>adjust</dt><dd>Multiple testing method passed to p.adjust.</dd></dl><h3>Details</h3><p>Categories are intersected with the specified universe. Use a
+prespecified selection rule and an appropriate sampling background.
+</p>
+
+
+<h3>Value</h3><p>Table of overlaps, expected counts, fold enrichment and upper-tail
+hypergeometric p-values adjusted across categories with eligible members.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">geneSetEnrichment(c("a","b"),list(one=c("b","c"),two="d"),letters[1:8])
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="plotEnrichment"><summary><code>plotEnrichment()</code> Display functional categories ranked by adjusted enrichment p-value</summary><pre><code>plotEnrichment(x, top = 15L)</code></pre><dl><dt>x</dt><dd>Table from geneSetEnrichment().</dd><dt>top</dt><dd>Maximum number of categories to draw.</dd></dl><h3>Value</h3><p>The displayed rows invisibly.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">plotEnrichment(geneSetEnrichment("a",list(one="a",two="b"),letters))
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="codonSetTest"><summary><code>codonSetTest()</code> Compare two pooled codon sets by exact contingency tests</summary><pre><code>codonSetTest(x, group, code = NULL, level = &quot;family&quot;, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>group</dt><dd>Two labels in row order. The first factor level is the numerator.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>level</dt><dd>Comparison denominator, one of family, block or global.</dd><dt>adjust</dt><dd>Adjustment method for the tested sense codons.</dd></dl><h3>Details</h3><p>Fisher tests condition on pooled counts. They do not account for
+biological replication. Use compareRSCU for independent sample inference.
+Empty margins and singleton families are untestable.
+</p>
+
+
+<h3>Value</h3><p>Codon, both pooled counts, odds ratio, p-value and adjusted p-value.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">d &lt;- codonSetTest(c("GCTGCTGCC","GCCGCCGCT"),c("A","B"))
+d[d$codon=="GCT", ]
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>,
+<code><a href="#rscuPCA">rscuPCA</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details><details id="rscuPCA"><summary><code>rscuPCA()</code> Ordinate samples directly on complete variable RSCU columns</summary><pre><code>rscuPCA(x, code = NULL, scale = FALSE, pseudocount = 0)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>scale</dt><dd>Standardize each retained column before PCA.</dd><dt>pseudocount</dt><dd>Nonnegative amount added to each codon count.</dd></dl><h3>Details</h3><p>This uses RSCU directly. codonPCA uses centered log ratios of counts.
+Without smoothing, a family missing from any sample is excluded.
+</p>
+
+
+<h3>Value</h3><p>A prcomp result with an extra dropped field listing excluded codons.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">rscuPCA(c("GCTGCT","GCCGCC","GCCGCT"))$x
+</code></pre>
+
+<h3>See Also</h3><p>Other comparative extensions: 
+<code><a href="#codonSetTest">codonSetTest</a>()</code>,
+<code><a href="#codonWindows">codonWindows</a>()</code>,
+<code><a href="#compareRSCU">compareRSCU</a>()</code>,
+<code><a href="#geneSetEnrichment">geneSetEnrichment</a>()</code>,
+<code><a href="#plotCodonWindows">plotCodonWindows</a>()</code>,
+<code><a href="#plotEnrichment">plotEnrichment</a>()</code>,
+<code><a href="#plotRSCUDistribution">plotRSCUDistribution</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/comparative-extensions.R">View source ↗</a></details></section><section class="group" id="topic-extended-indices"><h2>Additional codon indices</h2><details id="get_GC4d"><summary><code>get_GC4d()</code> Summarize GC at fourfold-degenerate third positions</summary><pre><code>get_GC4d(x, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd></dl><h3>Details</h3><p>A block is eligible when all four triplets with the same first
+two bases encode one amino acid. This includes fourfold parts of sixfold families.
+</p>
+
+
+<h3>Value</h3><p>Named fractions. Samples without eligible triplets have NA.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">get_GC4d(c(a = "GCTGCC", b = "TTTTTC"))
+</code></pre>
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#aminoAcidUsage">aminoAcidUsage</a>()</code>,
+<code><a href="#codonStability">codonStability</a>()</code>,
+<code><a href="#get_Fop">get_Fop</a>()</code>,
+<code><a href="#get_tAI">get_tAI</a>()</code>,
+<code><a href="#weightedRSCU">weightedRSCU</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details><details id="aminoAcidUsage"><summary><code>aminoAcidUsage()</code> Count amino acids or report their fractions by sample</summary><pre><code>aminoAcidUsage(x, code = NULL, relative = TRUE)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>relative</dt><dd>If TRUE divide by the number of sense codons in each row.</dd></dl><h3>Value</h3><p>Sample-by-amino-acid matrix in single-letter notation, excluding stops.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">aminoAcidUsage("GCTGCCTTT", relative = FALSE)
+</code></pre>
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#codonStability">codonStability</a>()</code>,
+<code><a href="#get_Fop">get_Fop</a>()</code>,
+<code><a href="#get_GC4d">get_GC4d</a>()</code>,
+<code><a href="#get_tAI">get_tAI</a>()</code>,
+<code><a href="#weightedRSCU">weightedRSCU</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details><details id="weightedRSCU"><summary><code>weightedRSCU()</code> Pool codon usage with sample weights</summary><pre><code>weightedRSCU(x, weights = NULL, code = NULL, pseudocount = 0, level = &quot;family&quot;)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>weights</dt><dd>Optional nonnegative numeric weights named by sample, such as abundance.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>pseudocount</dt><dd>Nonnegative amount added to each pooled codon count.</dd><dt>level</dt><dd>Use &quot;family&quot; for amino acids or &quot;block&quot; to separate two-base prefixes.</dd></dl><h3>Details</h3><p>Pooling counts weights long coding sequences more heavily.
+A family with no counts and no smoothing has undefined RSCU.
+</p>
+
+
+<h3>Value</h3><p>A table with codon, amino acid, weighted count before smoothing and pooled RSCU.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">d &lt;- weightedRSCU(c(a="GCT", b="GCC"), weights=c(b=2, a=1))
+d[d$amino_acid=="A", ]
+</code></pre>
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#aminoAcidUsage">aminoAcidUsage</a>()</code>,
+<code><a href="#codonStability">codonStability</a>()</code>,
+<code><a href="#get_Fop">get_Fop</a>()</code>,
+<code><a href="#get_GC4d">get_GC4d</a>()</code>,
+<code><a href="#get_tAI">get_tAI</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details><details id="get_Fop"><summary><code>get_Fop()</code> Calculate the fraction of optimal codons (Fop) for a specified set</summary><pre><code>get_Fop(x, optimal, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>optimal</dt><dd>Unique DNA triplets from an independently defined reference set.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd></dl><h3>Details</h3><p>The denominator includes all multi-codon families, even if no codon
+was selected in a family. A zero denominator returns NA.
+</p>
+
+
+<h3>Value</h3><p>Named fractions among sense codons with synonymous alternatives.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">get_Fop("ATGGCTGCCTTT", c("GCC","TTC"))
+</code></pre>
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#aminoAcidUsage">aminoAcidUsage</a>()</code>,
+<code><a href="#codonStability">codonStability</a>()</code>,
+<code><a href="#get_GC4d">get_GC4d</a>()</code>,
+<code><a href="#get_tAI">get_tAI</a>()</code>,
+<code><a href="#weightedRSCU">weightedRSCU</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details><details id="get_tAI"><summary><code>get_tAI()</code> Calculate the tRNA adaptation index from relative codon weights</summary><pre><code>get_tAI(x, weights, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>weights</dt><dd>Relative weights in (0,1] named by all sense codons or a data frame with codon and w columns.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd></dl><h3>Details</h3><p>Weights must correspond to the translation system under study.
+Zero weights require a justified preprocessing decision.
+</p>
+
+
+<h3>Value</h3><p>Named geometric means across all sense codons present per sample.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">aa &lt;- geneticCode()
+w &lt;- setNames(rep(1, sum(aa!="*")), names(aa)[aa!="*"])
+w["GCT"] &lt;- 0.25
+get_tAI("GCTGCC", w)
+</code></pre>
+
+<h3>References</h3><p>dos Reis M, Savva R and Wernisch L (2004). Solving the riddle
+of codon usage preferences. Nucleic Acids Research 32, 5036-5044.
+</p>
+
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#aminoAcidUsage">aminoAcidUsage</a>()</code>,
+<code><a href="#codonStability">codonStability</a>()</code>,
+<code><a href="#get_Fop">get_Fop</a>()</code>,
+<code><a href="#get_GC4d">get_GC4d</a>()</code>,
+<code><a href="#weightedRSCU">weightedRSCU</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details><details id="codonStability"><summary><code>codonStability()</code> Estimate codon stabilization coefficients and gene means</summary><pre><code>codonStability(x, half_life, code = NULL, method = &quot;pearson&quot;)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>half_life</dt><dd>Positive mRNA half-lives named by gene, at least three genes.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>method</dt><dd>One of pearson, spearman or kendall.</dd></dl><h3>Details</h3><p>Each coefficient correlates a sense codon's within-gene fraction
+with half-life across genes. In-sample correlations are descriptive.
+</p>
+
+
+<h3>Value</h3><p>List with codon correlations (CSC) and per-gene count-weighted means
+(CSCg). A gene using a constant-frequency codon has undefined CSCg.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">codonStability(c(a="GCTGCT",b="GCCGCT",c="GCCGCC"), c(a=1,b=2,c=3))
+</code></pre>
+
+<h3>See Also</h3><p>Other extended codon indices: 
+<code><a href="#aminoAcidUsage">aminoAcidUsage</a>()</code>,
+<code><a href="#get_Fop">get_Fop</a>()</code>,
+<code><a href="#get_GC4d">get_GC4d</a>()</code>,
+<code><a href="#get_tAI">get_tAI</a>()</code>,
+<code><a href="#weightedRSCU">weightedRSCU</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/extended-indices.R">View source ↗</a></details></section><section class="group" id="topic-package-bridges"><h2>Package integrations</h2><details id="coRdonIndices"><summary><code>coRdonIndices()</code> Calculate additional indices with the optional coRdon package</summary><pre><code>coRdonIndices(
+  x,
+  indices = c(&quot;MILC&quot;, &quot;B&quot;, &quot;ENCprime&quot;, &quot;MCB&quot;),
+  reference = NULL,
+  code = NULL,
+  alt_init = FALSE
+)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>indices</dt><dd>One or more of MILC, B, ENCprime, MCB, ENC, SCUO, MELP, E, GCB, CAI or Fop. The last five require a reference.</dd><dt>reference</dt><dd>Optional vector of reference sample IDs. For GCB these are the seed genes. Other reference-based methods use one subset.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>alt_init</dt><dd>Use the coRdon alternative initiation convention. Defaults to FALSE.</dd></dl><h3>Details</h3><p>Requires coRdon from Bioconductor. CDS counts are passed in
+alphabetical codon order with stop counts set to zero. With alt_init enabled, coRdon groups alternative start
+codons with methionine across the count table, without positional information. Failure of a method raises an error.
+</p>
+
+
+<h3>Value</h3><p>Named list of vectors or matrices in input order. The coRdon version
+is recorded in the engine_version attribute. Undefined estimates may occur.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("coRdon", quietly=TRUE)) {
+  aa &lt;- geneticCode()
+  s &lt;- paste(names(aa)[aa!="*"], collapse="")
+  coRdonIndices(c(a=s,b=paste0(s,"GCTGCT")), "MILC")
+}
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#annotatedEnrichment">annotatedEnrichment</a>()</code>,
+<code><a href="#coRdonTable">coRdonTable</a>()</code>,
+<code><a href="#codonAssociations">codonAssociations</a>()</code>,
+<code><a href="#codonDeviation">codonDeviation</a>()</code>,
+<code><a href="#trnaProfile">trnaProfile</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details><details id="trnaProfile"><summary><code>trnaProfile()</code> Examine codon and anticodon pairing and tRNA availability with cubar</summary><pre><code>trnaProfile(abundance = NULL, trna = NULL, domain = &quot;Eukarya&quot;, plot = FALSE)</code></pre><dl><dt>abundance</dt><dd>Optional vector of measured tRNA levels named by amino acid and anticodon in cubar notation, for example Phe-GAA.</dd><dt>trna</dt><dd>Optional named tRNA sequences with GtRNAdb-style headers for copy counts.</dd><dt>domain</dt><dd>One of Eukarya, Bacteria or Archaea.</dd><dt>plot</dt><dd>Include the pairing graphic.</dd></dl><h3>Details</h3><p>Uses cubar for the standard nuclear code only. The supplied pairing
+models do not represent vertebrate mitochondrial decoding.
+</p>
+
+
+<h3>Value</h3><p>List of pairs, abundance, optional codon weights and optional plot.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("cubar", quietly=TRUE)) head(trnaProfile()$pairs)
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#annotatedEnrichment">annotatedEnrichment</a>()</code>,
+<code><a href="#coRdonIndices">coRdonIndices</a>()</code>,
+<code><a href="#coRdonTable">coRdonTable</a>()</code>,
+<code><a href="#codonAssociations">codonAssociations</a>()</code>,
+<code><a href="#codonDeviation">codonDeviation</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details><details id="codonAssociations"><summary><code>codonAssociations()</code> Test codon associations with a measured gene score using cubar</summary><pre><code>codonAssociations(x, score, code = NULL, level = &quot;subfam&quot;, fdr = 0.05)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>score</dt><dd>Named numeric measurements, one per gene.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>level</dt><dd>Fit within &quot;subfam&quot; blocks or &quot;amino_acid&quot; families.</dd><dt>fdr</dt><dd>False discovery rate cutoff for the model flag.</dd></dl><h3>Details</h3><p>Inspect model warnings and gene coverage. An association in a
+reference set does not demonstrate biological optimality.
+</p>
+
+
+<h3>Value</h3><p>A cubar regression table with coefficients, p-values, q-values and flags.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("cubar", quietly=TRUE)) {
+  set.seed(10)
+  m &lt;- matrix(sample(1:20, 20*61, TRUE),20,
+    dimnames=list(letters[1:20],names(geneticCode())[geneticCode()!="*"]))
+  head(codonAssociations(m, setNames(1:20, rownames(m))))
+}
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#annotatedEnrichment">annotatedEnrichment</a>()</code>,
+<code><a href="#coRdonIndices">coRdonIndices</a>()</code>,
+<code><a href="#coRdonTable">coRdonTable</a>()</code>,
+<code><a href="#codonDeviation">codonDeviation</a>()</code>,
+<code><a href="#trnaProfile">trnaProfile</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details><details id="codonDeviation"><summary><code>codonDeviation()</code> Measure deviation from proportionality with cubar</summary><pre><code>codonDeviation(x, weights, code = NULL, level = &quot;subfam&quot;)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>weights</dt><dd>Positive availability weights named by sense codon.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>level</dt><dd>Compare within &quot;subfam&quot; blocks or &quot;amino_acid&quot; families.</dd></dl><h3>Value</h3><p>Named geometric mean deviations for each sample. Unobserved families
+are ignored and samples without eligible families receive NA.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("cubar", quietly=TRUE)) {
+  m &lt;- codonCounts(c(a="GCTGCC",b="GCTGCT"))
+  codonDeviation(m, setNames(rep(1,61),colnames(m)))
+}
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#annotatedEnrichment">annotatedEnrichment</a>()</code>,
+<code><a href="#coRdonIndices">coRdonIndices</a>()</code>,
+<code><a href="#coRdonTable">coRdonTable</a>()</code>,
+<code><a href="#codonAssociations">codonAssociations</a>()</code>,
+<code><a href="#trnaProfile">trnaProfile</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details><details id="coRdonTable"><summary><code>coRdonTable()</code> Convert sense-codon counts to an annotated coRdon object</summary><pre><code>coRdonTable(x, KO = NULL, COG = NULL, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>KO, COG</dt><dd>Optional character vectors of KEGG orthology or COG labels named by sample ID. Supply NA for genes without an annotation.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd></dl><h3>Details</h3><p>For downstream coRdon calls, supply the matching genetic code ID.
+</p>
+
+
+<h3>Value</h3><p>A coRdon codonTable containing all 64 columns, with stops set to zero.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("coRdon", quietly=TRUE)) {
+  tab &lt;- coRdonTable(c(a="GCTGCC",b="GGTGGA"), KO=c(b="K00002",a="K00001"))
+  coRdon::getKO(tab)
+}
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#annotatedEnrichment">annotatedEnrichment</a>()</code>,
+<code><a href="#coRdonIndices">coRdonIndices</a>()</code>,
+<code><a href="#codonAssociations">codonAssociations</a>()</code>,
+<code><a href="#codonDeviation">codonDeviation</a>()</code>,
+<code><a href="#trnaProfile">trnaProfile</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details><details id="annotatedEnrichment"><summary><code>annotatedEnrichment()</code> Test annotated categories at one or more score thresholds with coRdon</summary><pre><code>annotatedEnrichment(annotation, score, threshold, adjust = &quot;BH&quot;, plot = FALSE)</code></pre><dl><dt>annotation</dt><dd>Character vector with one category per gene, named by gene ID.</dd><dt>score</dt><dd>Finite numeric scores named by the same gene IDs.</dd><dt>threshold</dt><dd>Distinct cutoffs. Scores at or above each cutoff are selected.</dd><dt>adjust</dt><dd>Multiple testing correction for each threshold.</dd><dt>plot</dt><dd>Return an MA plot highlighting adjusted significance.</dd></dl><h3>Details</h3><p>coRdon uses binomial tests. For overlapping gene sets use
+geneSetEnrichment with an explicit background instead.
+</p>
+
+
+<h3>Value</h3><p>List with a coRdon contingency object, enrichment tables, optional
+multi-threshold matrix of log ratios and optional MA plot.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">if (requireNamespace("coRdon", quietly=TRUE)) {
+  ann &lt;- setNames(rep(c("K00001","K00002"),each=5),letters[1:10])
+  z &lt;- annotatedEnrichment(ann,setNames(1:10,names(ann)),c(3,6))
+  z$matrix
+}
+</code></pre>
+
+<h3>See Also</h3><p>Other statistical integrations: 
+<code><a href="#coRdonIndices">coRdonIndices</a>()</code>,
+<code><a href="#coRdonTable">coRdonTable</a>()</code>,
+<code><a href="#codonAssociations">codonAssociations</a>()</code>,
+<code><a href="#codonDeviation">codonDeviation</a>()</code>,
+<code><a href="#trnaProfile">trnaProfile</a>()</code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/package-bridges.R">View source ↗</a></details></section><section class="group" id="topic-codon-tests"><h2>Synonymous codon tests</h2><details id="codonBiasTest"><summary><code>codonBiasTest()</code> Test synonymous usage in each represented amino acid family</summary><pre><code>codonBiasTest(
   x,
   code = NULL,
   method = &quot;auto&quot;,
   background = NULL,
   B = 1999L,
   adjust = &quot;BH&quot;
-)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;chisq&quot;, &quot;G&quot;, &quot;simulate&quot;.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonBiasTest tests within-family preferences. The auto method uses
+)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;chisq&quot;, &quot;G&quot;, &quot;simulate&quot;.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonBiasTest tests within-family preferences. The auto method uses
 exact two-sided binomial tests for two codons, multinomial simulation if any
 expected count is below five for larger families, and Pearson chi-square
 otherwise. Explicit methods are chisq, G (asymptotic likelihood ratio) and
@@ -4086,7 +4555,7 @@ codonBiasTest(dna, B = 99)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="codonEnrichmentTest"><summary><code>codonEnrichmentTest()</code> Estimate and test individual synonymous codon proportions</summary><pre><code>codonEnrichmentTest(x, code = NULL, background = NULL, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonEnrichmentTest uses marginal exact two-sided binomial tests. Tests
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="codonEnrichmentTest"><summary><code>codonEnrichmentTest()</code> Estimate and test individual synonymous codon proportions</summary><pre><code>codonEnrichmentTest(x, code = NULL, background = NULL, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonEnrichmentTest uses marginal exact two-sided binomial tests. Tests
 assume independent codon choices under the specified model. Significance alone
 does not identify an evolutionary cause.
 </p>
@@ -4117,7 +4586,7 @@ codonEnrichmentTest(dna)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="codonHomogeneityTest"><summary><code>codonHomogeneityTest()</code> Compare synonymous count tables across samples within each family</summary><pre><code>codonHomogeneityTest(x, code = NULL, method = &quot;auto&quot;, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;chisq&quot;, &quot;G&quot;, &quot;simulate&quot; or &quot;fisher&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonHomogeneityTest compares samples within families, removing empty
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="codonHomogeneityTest"><summary><code>codonHomogeneityTest()</code> Compare synonymous count tables across samples within each family</summary><pre><code>codonHomogeneityTest(x, code = NULL, method = &quot;auto&quot;, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Use &quot;auto&quot;, &quot;chisq&quot;, &quot;G&quot;, &quot;simulate&quot; or &quot;fisher&quot;.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>codonHomogeneityTest compares samples within families, removing empty
 margins. Auto selects Pearson for adequate expected counts, Fisher for sparse
 two-by-two tables and fixed-margin Pearson simulation otherwise. Explicit
 methods are chisq, G, fisher and simulate. Exact large tables may be expensive.
@@ -4153,7 +4622,7 @@ codonHomogeneityTest(dna, B = 99)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="pr2Test"><summary><code>pr2Test()</code> Test A versus T and G versus C parity at third positions</summary><pre><code>pr2Test(x, code = NULL, fourfold = TRUE, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>fourfold</dt><dd>Use only synonymous fourfold blocks sharing the first two bases. FALSE includes all sense codons.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>pr2Test tests A/(A+T) and G/(G+C) against one half at third positions.
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="pr2Test"><summary><code>pr2Test()</code> Test A versus T and G versus C parity at third positions</summary><pre><code>pr2Test(x, code = NULL, fourfold = TRUE, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>fourfold</dt><dd>Use only synonymous fourfold blocks sharing the first two bases. FALSE includes all sense codons.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>pr2Test tests A/(A+T) and G/(G+C) against one half at third positions.
 Tests assume independent codon choices under the specified model. Significance
 alone does not identify an evolutionary cause.
 </p>
@@ -4183,7 +4652,7 @@ pr2Test(dna)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="encTest"><summary><code>encTest()</code> Compare observed ENC with simulated synonymous assignments</summary><pre><code>encTest(x, code = NULL, background = NULL, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>encTest uses the lower tail of simulated effective numbers of codons
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="encTest"><summary><code>encTest()</code> Compare observed ENC with simulated synonymous assignments</summary><pre><code>encTest(x, code = NULL, background = NULL, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>encTest uses the lower tail of simulated effective numbers of codons
 with amino acid totals fixed. Its limits are central 95 percent null quantiles.
 Tests assume independent codon choices under the specified model. Significance
 alone does not identify an evolutionary cause.
@@ -4214,7 +4683,7 @@ encTest(dna, B = 99)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="globalBiasTest"><summary><code>globalBiasTest()</code> Test the sum of family Pearson statistics under conditional multinomial sampling</summary><pre><code>globalBiasTest(x, code = NULL, background = NULL, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>globalBiasTest sums family Pearson statistics per sample and simulates
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/codon-tests.R">View source ↗</a></details><details id="globalBiasTest"><summary><code>globalBiasTest()</code> Test the sum of family Pearson statistics under conditional multinomial sampling</summary><pre><code>globalBiasTest(x, code = NULL, background = NULL, B = 1999L, adjust = &quot;BH&quot;)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>background</dt><dd>Fixed positive weights named for every sense codon, normalized within each family. Default is uniform.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>globalBiasTest sums family Pearson statistics per sample and simulates
 independent multinomials conditional on each amino acid total. Tests assume
 independent codon choices under the specified model. Significance alone does
 not identify an evolutionary cause.
@@ -4327,7 +4796,7 @@ cubPostHoc(m, g)
   block = NULL,
   B = 1999L,
   adjust = &quot;BH&quot;
-)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>group</dt><dd>Group labels in sample order. Factor levels determine contrast order. At least two replicates per group.</dd><dt>code</dt><dd>Translation table 1, 2 or 11. Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Choose &quot;auto&quot; for rank tests or specify a test from the details.</dd><dt>block</dt><dd>Optional matched set identifier per row. Each set contains each group once. For RDA only, arbitrary exchangeability strata are permitted.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>cubGroupTest supports wilcoxon, welch and student for two independent
+)</code></pre><dl><dt>x</dt><dd>Coding sequences, a cubit result with counts or a raw count matrix with one column per sense codon.</dd><dt>group</dt><dd>Group labels in sample order. Factor levels determine contrast order. At least two replicates per group.</dd><dt>code</dt><dd>Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.</dd><dt>method</dt><dd>Choose &quot;auto&quot; for rank tests or specify a test from the details.</dd><dt>block</dt><dd>Optional matched set identifier per row. Each set contains each group once. For RDA only, arbitrary exchangeability strata are permitted.</dd><dt>B</dt><dd>Positive integer number of simulations or permutations. Set the random seed before calling for reproducibility.</dd><dt>adjust</dt><dd>Method for stats::p.adjust across nonmissing tests within this call, usually BH, Holm (holm) or none.</dd></dl><h3>Details</h3><p>cubGroupTest supports wilcoxon, welch and student for two independent
 groups, kruskal, anova and welch_anova for two or more. With complete matched
 blocks use paired_t or signed_rank for two groups or friedman for two or more.
 Auto selects rank tests. Permutation uses absolute mean difference or

@@ -2,7 +2,7 @@
 from pathlib import Path
 from lxml import html as H
 from html import escape
-import re, json, shutil, subprocess, sys
+import re, json, shutil, subprocess, sys, csv
 P=Path('pkgdown')
 D=Path('docs')
 D.mkdir(exist_ok=True)
@@ -87,6 +87,7 @@ groups.update({'gene-matching':'Gene names and validation','selected-genes':'Sel
 tests={'codon-tests':'Synonymous codon tests','group-tests':'Group comparisons and correlations','profile-tests':'Regression and multivariate tests'}
 groups['study-plots']='Comparative graphics and phylogeny'
 groups.update({'record-audit':'GenBank and quality control','comparisons':'Codon comparisons','workflow':'Reports and export'})
+groups.update({'comparative-extensions':'Windows, RSCU and gene sets','extended-indices':'Additional codon indices','package-bridges':'Package integrations'})
 groups.update(tests)
 ref=side=''
 for stem,g in groups.items():
@@ -114,9 +115,29 @@ for stem,g in groups.items():
         ref+=f'<details id="{n}"><summary><code>{n}()</code> {escape(brief[n])}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl>{notes}<a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
     ref+='</section>'
 assert ref.count('<details')==len(signatures)
+# Link the versioned feature audit to the same help topics as the reference.
+with (P/'comparison.csv').open(encoding='utf-8') as stream:
+    header,*rows=csv.reader(stream)
+matrix='<thead><tr>'+''.join('<th scope="col">'+escape(v)+'</th>' for v in header)+'</tr></thead><tbody>'
+for row in rows:
+    assert len(row)==len(header)
+    matrix+='<tr><th scope="row">'+escape(row[0])+'</th>'
+    matrix+=''.join('<td>'+escape(x)+'</td>' for x in row[1:-1])
+    entries=row[-1].split()
+    assert all(v in signatures or v=='None' for v in entries)
+    matrix+='<td>'+' '.join(f'<a href="reference.html#{v}">{v}</a>' for v in entries if v!='None')+'</td></tr>'
+matrix+='</tbody>'
+page('comparison','Feature comparison',f"""<article class="wrap audit">
+<h1>Codon usage workflows in four R packages</h1>
+<p>Native means implemented in cubit. Via identifies the package performing the calculation.
+NR means no dedicated workflow was identified in the reviewed sources. It does not establish absence.</p>
+<p><a href="{repo}/blob/main/pkgdown/COMPARISON.md">Methods, sources and limitations</a> ·
+<a href="{repo}/blob/main/pkgdown/comparison.csv">CSV table</a></p>
+<div class="matrix" tabindex="0" role="region" aria-label="Feature matrix"><table>{matrix}</table></div></article>""")
+add('Feature comparison','Compare four R packages across analytical workflows','comparison.html')
 page('reference','Function reference',f"""<div class="wrap reading"><aside><b>By topic</b>{side}</aside><article>
 <div class="eyebrow">R package · {len(signatures)} functions</div><h1>Function reference</h1>
-<p>Choose a function to see arguments, return values, examples and related functions.</p>
+<p>Choose a function to see arguments, return values, examples and related functions. <a href="comparison.html">Compare packages</a></p>
 <input type="search" id="filter" aria-label="Filter functions" placeholder="Filter by function or keyword"><p id="count" role="status"></p>{ref}</article></div>""")
 maps=[('circle','Circular','circular-reference','Inspect the two strands and gene-level GC3 values on a simulated mitochondrial genome.'),
 ('linear','Linear','linear-reference-and-sequence-tracks','Compare sequence windows with values matched to gene identifiers.'),

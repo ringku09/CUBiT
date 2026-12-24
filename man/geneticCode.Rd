@@ -2,22 +2,24 @@
 % Please edit documentation in R/sequence-input.R
 \name{geneticCode}
 \alias{geneticCode}
-\title{Return the codon assignments of table 1, 2 or 11}
+\title{Return a built-in, Biostrings or custom translation map}
 \usage{
 geneticCode(code = 1L)
 }
 \arguments{
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 Named character vector of 64 one-letter assignments with * for stops.
 }
 \description{
-Return the codon assignments of table 1, 2 or 11
+Return a built-in, Biostrings or custom translation map
 }
 \details{
-Initiation-specific recoding is not applied.
+Tables 1, 2 and 11 are built in. Other supported IDs come from
+  Biostrings. A custom map assigns each of the 64 DNA triplets a single
+  uppercase amino acid symbol or * for stop. Context-dependent decoding and
+  initiation-specific recoding are outside the model.
 }
 \examples{
 geneticCode(2)[c("TGA", "AGA", "AGG", "ATA")]

@@ -9,8 +9,7 @@ get_ENC(gene_seqs, code = 1L, method = "wright")
 \arguments{
 \item{gene_seqs}{Vector of oriented coding DNA strings.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{method}{Choose "wright" or "sun".}
 }

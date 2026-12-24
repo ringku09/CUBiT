@@ -2,11 +2,13 @@
 #' @noRd
 .result_tables <- function(x) {
     if(!is.list(x) || is.null(x$quality) || is.null(x$code)) stop("Expected a cubit result.")
-    out <- list(settings=data.frame(code=x$code,version=as.character(utils::packageVersion("cubit"))),
+    label <- if(length(x$code)==1L) x$code else "custom"
+    out <- list(settings=data.frame(code=label,version=as.character(utils::packageVersion("cubit"))),
                 metadata=x$metadata,quality=x$quality,genes=x$gene_summary)
+    if(label=="custom") out$translation <- data.frame(codon=names(x$code),amino_acid=unname(x$code))
     collect <- function(z) {
         tabs <- c(list(summary=z$summary,p2=z$p2,sensitivity=z$sensitivity),z$tests)
-        for(k in c("counts","rscu","dinucleotide")) {
+        for(k in c("counts","rscu","dinucleotide","amino_acids")) {
             m <- z[[k]]
             if(is.matrix(m)) tabs[[k]] <- data.frame(id=rownames(m),m,check.names=FALSE,row.names=NULL)
         }

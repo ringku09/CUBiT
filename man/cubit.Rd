@@ -12,7 +12,7 @@ cubit(
   invalid = c("error", "exclude"),
   genes = NULL,
   analysis = "both",
-  genome_type = if (code == 2) "mitochondrial" else "other",
+  genome_type = if (.table_id(code, 2)) "mitochondrial" else "other",
   gene_matching = "auto",
   allow_partial = FALSE,
   omit_first = FALSE,
@@ -36,8 +36,7 @@ list of annotated CDS vectors by sample.}
 \item{accession}{One or more NCBI nucleotide accessions. Supply only one input
 source.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid). Use "auto" with consistent transl_table
+\item{code}{Translation table ID or named 64-codon map as in geneticCode(). Use "auto" with consistent transl_table
 annotations. Imported records default to detection.}
 
 \item{invalid}{Stop on invalid sequences or exclude them and retain the QC

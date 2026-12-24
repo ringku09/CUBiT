@@ -17,8 +17,7 @@ validateGene(
 
 \item{header}{Original annotated CDS FASTA header.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{allow_partial}{Allow records explicitly marked partial if they pass frame
 and sequence checks.}

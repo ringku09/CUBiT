@@ -10,8 +10,7 @@ expectedENC(x, code = NULL, method = "auto", B = 1999L, background = NULL)
 \item{x}{Coding sequences, a cubit result with counts or a raw count matrix with
 one column per sense codon.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+\item{code}{Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 available, otherwise 1.}
 
 \item{method}{Use "auto", "wright" or "simulate".}

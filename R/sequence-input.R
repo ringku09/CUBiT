@@ -237,11 +237,13 @@ reversecomplement <- function(codon) {
     },"",USE.NAMES=FALSE)
 }
 
-#' Return the codon assignments of table 1, 2 or 11
+#' Return a built-in, Biostrings or custom translation map
 #'
-#' @details Initiation-specific recoding is not applied.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @details Tables 1, 2 and 11 are built in. Other supported IDs come from
+#'   Biostrings. A custom map assigns each of the 64 DNA triplets a single
+#'   uppercase amino acid symbol or * for stop. Context-dependent decoding and
+#'   initiation-specific recoding are outside the model.
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return Named character vector of 64 one-letter assignments with * for stops.
 #' @seealso \code{\link{sequenceQC}}, \code{\link{validateCDS}},
 #'   \code{\link{prepareCDS}}, \code{\link{detectGeneticCode}}
@@ -250,11 +252,25 @@ reversecomplement <- function(codon) {
 #' @examples
 #' geneticCode(2)[c("TGA", "AGA", "AGG", "ATA")]
 geneticCode <- function(code=1L) {
-    if(length(code)!=1 || !code %in% c(1,2,11)) stop("Supported tables are 1, 2 and 11.")
     b <- c("T","C","A","G")
     triplets <- paste0(rep(b,each=16),rep(rep(b,each=4),4),rep(b,16))
     aa <- strsplit("FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG","")[[1]]
     names(aa) <- triplets
+    if(length(code)==64L) {
+        if(!is.character(code) || !setequal(names(code),triplets) ||
+           anyNA(code) || !all(grepl("^[ACDEFGHIKLMNPQRSTVWYOU*]$",code)) ||
+           !any(code!="*")) stop("Expected all 64 DNA codons named once with valid amino acid symbols.")
+        return(stats::setNames(as.character(code[triplets]),triplets))
+    }
+    if(length(code)!=1L || is.na(code) || !grepl("^[1-9][0-9]*$",code))
+        stop("Supply a translation table ID or a named 64-codon map.")
+    if(!code %in% c(1,2,11)) {
+        if(!requireNamespace("Biostrings",quietly=TRUE))
+            stop("Install Biostrings for additional translation tables.")
+        if(!as.character(code) %in% Biostrings::GENETIC_CODE_TABLE$id)
+            stop("Unknown or unsupported translation table.")
+        return(geneticCode(Biostrings::getGeneticCode(as.character(code))))
+    }
     if(code==2) aa[c("TGA","ATA","AGA","AGG")] <- c("W","M","*","*")
     aa
 }
@@ -282,8 +298,7 @@ extract_codons <- function(sequence) {
 #'   internal stops. Inspect failures before exclusions.
 #' @param x Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A data frame with one status per input sequence and its length in bases.
 #' @seealso \code{\link{sequenceQC}}, \code{\link{prepareCDS}},
 #'   \code{\link{detectGeneticCode}}, \code{\link{compareAnnotations}}
@@ -311,8 +326,7 @@ validateCDS <- function(x,code=1L) {
 #'   columns.
 #' @param x Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A sample-by-sense-codon matrix of counts including zeros.
 #' @seealso \code{\link{get_rscu}}, \code{\link{rusc_seq}},
 #'   \code{\link{codonPreference}}, \code{\link{codonEntropy}}
@@ -420,4 +434,16 @@ unique_seq <- function(seqs) {
 #' unique_species(c("Homo sapiens A", "Homo sapiens B"))
 unique_species <- function(species_vector) {
     unique(vapply(strsplit(trimws(species_vector)," +"),function(z)paste(utils::head(z,2),collapse=" "),""))
+}
+
+
+#' Test a scalar table identifier without interpreting a custom map as an ID
+#' @noRd
+.table_id <- function(x,ids) length(x)==1L && x %in% ids
+
+#' Compare IDs strictly and custom maps by their assignments
+#' @noRd
+.different_code <- function(x,y) {
+    if(length(x)==1L && length(y)==1L) return(as.character(x)!=as.character(y))
+    !identical(geneticCode(x),geneticCode(y))
 }

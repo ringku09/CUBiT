@@ -11,8 +11,7 @@ cai_seqs(seqs, exp_genes, code = 1L)
 
 \item{exp_genes}{Explicit names or row indices of the reference subset.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A list of CAI and ENC tables in input group order.

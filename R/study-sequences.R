@@ -2,8 +2,7 @@
 #' Find the first complete ATG-to-stop region on the given strand
 #'
 #' @param dna_sequence One forward DNA string. Only ATG starts are searched.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A coding string including its stop, or NULL if no complete region is
 #'   found.
 #' @seealso \code{\link{sim_dna}}, \code{\link{generate_random_dna}},

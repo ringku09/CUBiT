@@ -10,8 +10,7 @@ codonEntropy(x, code = 1L)
 \item{x}{Character vector of in-frame coding sequences in coding orientation.
 Unique names identify samples.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A matrix of count-weighted entropy in bits and synonymous codon usage

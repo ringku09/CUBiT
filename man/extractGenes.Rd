@@ -10,7 +10,7 @@ extractGenes(
   x = NULL,
   file = NULL,
   code = 2L,
-  genome_type = if (code == 2) "mitochondrial" else "other",
+  genome_type = if (.table_id(code, 2)) "mitochondrial" else "other",
   gene_matching = "auto",
   allow_partial = FALSE,
   omit_first = FALSE,
@@ -33,8 +33,7 @@ a readGenBank result.}
 
 \item{file}{Path to a FASTA file.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{genome_type}{Use "mitochondrial" for vertebrate aliases or "other" for
 general case normalization.}

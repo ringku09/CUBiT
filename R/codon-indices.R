@@ -5,11 +5,12 @@
 #' Calculate relative synonymous codon usage within each family
 #'
 #' @details Divide each count by its family mean. RSCU above one indicates
-#'   above-average usage within that family. Unobserved families yield NA.
+#'   above-average usage within that family. Unobserved families yield NA without smoothing.
 #' @param seqs Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
+#' @param pseudocount Nonnegative addition to each codon before computing family means.
+#' @param include_stops Include valid terminal stops as a separate family.
 #' @return A matrix of relative synonymous codon usage (RSCU) by sample and sense
 #'   codon.
 #' @references Sharp PM, Tuohy TM and Mosurski KR (1986). Codon usage in yeast.
@@ -21,8 +22,19 @@
 #' @examples
 #' dna <- c(a = "ATGGCTAAC", b = "ATGGCCTTT", c = "ATGGCGTTC")
 #' get_rscu(dna)
-get_rscu <- function(seqs,code=1L) {
+get_rscu <- function(seqs,code=1L,pseudocount=0,include_stops=FALSE) {
+    if(!is.numeric(pseudocount)||length(pseudocount)!=1L||!is.finite(pseudocount)||pseudocount<0)
+        stop("Use a nonnegative pseudocount.")
     m <- codonCounts(seqs,code)
+    if(include_stops) {
+        aa <- geneticCode(code)
+        stops <- names(aa)[aa=="*"]
+        s <- .dna(seqs)
+        v <- outer(substring(s,nchar(s)-2),stops,"==")*1
+        colnames(v) <- stops
+        m <- cbind(m,v)[,names(aa),drop=FALSE]
+    }
+    m <- m+pseudocount
     for(j in .families(m,code)) {
         a <- m[,j,drop=FALSE]
         m[,j] <- .ratio(a,rowSums(a))*length(j)
@@ -33,8 +45,7 @@ get_rscu <- function(seqs,code=1L) {
 #' Return one sequence’s codons, amino acids, counts and RSCU
 #'
 #' @param seq One coding sequence.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A table with codon, amino acid, count and RSCU.
 #' @seealso \code{\link{get_rscu}}, \code{\link{codonPreference}},
 #'   \code{\link{codonCounts}}, \code{\link{codonEntropy}}
@@ -53,8 +64,7 @@ rusc_seq <- function(seq,code=1L) {
 #' Calculate GC at third positions in multi-codon families
 #'
 #' @param gene_seqs Vector of oriented coding DNA strings.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A vector of GC fractions among codons in multi-codon families.
 #' @seealso \code{\link{get_rscu}}, \code{\link{rusc_seq}}, \code{\link{get_ENC}},
 #'   \code{\link{ComputeNEC}}
@@ -78,8 +88,7 @@ get_GC3s <- function(gene_seqs,code=1L) {
 #'   adds unit pseudocounts, weights by observed frequency and assigns full
 #'   diversity to absent classes.
 #' @param gene_seqs Vector of oriented coding DNA strings.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param method Choose "wright" or "sun".
 #' @return One effective number of codons (ENC) per sequence.
 #' @references Wright F (1990). The effective number of codons used in a gene. Gene
@@ -129,8 +138,7 @@ get_ENC <- function(gene_seqs,code=1L,method="wright") {
 #'   adds unit pseudocounts, weights by observed frequency and assigns full
 #'   diversity to absent classes.
 #' @param cds In-frame coding sequences.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return The default ENC estimate from get_ENC() for each sequence.
 #' @references Wright F (1990). The effective number of codons used in a gene. Gene
 #'   87, 23-29. Sun X, Yang Q and Xia X (2013). An improved implementation of
@@ -156,8 +164,7 @@ ComputeNEC <- function(cds,code=1L) get_ENC(cds,code)
 #'   diversity to absent classes.
 #' @param seqs Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A data frame with id, ENC and GC3s.
 #' @references Wright F (1990). The effective number of codons used in a gene. Gene
 #'   87, 23-29. Sun X, Yang Q and Xia X (2013). An improved implementation of
@@ -183,8 +190,7 @@ get_encGC3 <- function(seqs,code=1L) {
 #'   the family size. Singletons are excluded.
 #' @param x Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A matrix of count-weighted entropy in bits and synonymous codon usage
 #'   order (SCUO).
 #' @seealso \code{\link{get_rscu}}, \code{\link{rusc_seq}},
@@ -227,8 +233,7 @@ codonEntropy <- function(x,code=1L) {
 #' @param file Path to a FASTA file.
 #' @param accession One or more NCBI nucleotide accessions. Supply only one input
 #'   source.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). Use "auto" with consistent transl_table
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). Use "auto" with consistent transl_table
 #'   annotations. Imported records default to detection.
 #' @param invalid Stop on invalid sequences or exclude them and retain the QC
 #'   record.
@@ -275,7 +280,7 @@ codonEntropy <- function(x,code=1L) {
 #' p <- cubit(samples, genes = c("COX1", "CYTB"), code = 2)
 #' p$gene_coverage
 cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error","exclude"),
-                  genes=NULL, analysis="both", genome_type=if(code==2) "mitochondrial" else "other",
+                  genes=NULL, analysis="both", genome_type=if(.table_id(code,2)) "mitochondrial" else "other",
                   gene_matching="auto", allow_partial=FALSE, omit_first=FALSE,
                   infer_missing=FALSE, reference="auto", genomes=NULL,
                   min_identity=0.75, approved=NULL, quality_control=TRUE,
@@ -342,6 +347,8 @@ cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error",
                         get_pr2(z)[,-1],P2=get_p2(z),row.names=NULL)
     out <- list(summary=stats,quality=q,counts=codonCounts(z,code),rscu=get_rscu(z,code),
          dinucleotide=dinucl_oddratio(z),code=code,metadata=meta,p2=p2Components(z))
+    out$summary$GC4d <- unname(get_GC4d(out))
+    out$amino_acids <- aminoAcidUsage(out)
     if(statistical_tests) out$tests <- list(global=globalBiasTest(out,B=B),
         pr2=pr2Test(out),enc=encTest(out,B=B))
     if(sensitivity) out$sensitivity <- sensitivityAnalysis(out)
@@ -358,8 +365,7 @@ cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error",
 #'   selection.
 #' @param seqs Coding sequences, a cubit result with counts or a raw count matrix
 #'   with one column per sense codon.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param method Use "auto", "wright" or "simulate".
 #' @param B Positive integer number of simulations or permutations. Set the random
 #'   seed before calling for reproducibility.
@@ -392,8 +398,7 @@ enc_ratio <- function(seqs,code=NULL,method="auto",B=1999L,background=NULL) {
 #'   selection.
 #' @param seqs Coding sequences, a cubit result with counts or a raw count matrix
 #'   with one column per sense codon.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param method Use "auto", "wright" or "simulate".
 #' @param B Positive integer number of simulations or permutations. Set the random
 #'   seed before calling for reproducibility.
@@ -426,8 +431,7 @@ encratio_tab <- function(seqs,code=NULL,method="auto",B=1999L,background=NULL)
 #'   similarity to that pool.
 #' @param species_seq Coding sequence vector with reference sequences included.
 #' @param exp_genes Explicit names or row indices of the reference subset.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param pseudocount Nonnegative amount added to every pooled reference count.
 #' @return A data frame of gene identifiers, CAI and ENC.
 #' @references Sharp PM and Li WH (1987). The codon adaptation index. Nucleic Acids
@@ -454,8 +458,7 @@ get_cai.enc <- function(species_seq,exp_genes,code=1L,pseudocount=0) {
 #'
 #' @param seqs List of coding sequence vectors, one vector per group.
 #' @param exp_genes Explicit names or row indices of the reference subset.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @return A list of CAI and ENC tables in input group order.
 #' @seealso \code{\link{calculateCAI}}, \code{\link{get_cai.enc}},
 #'   \code{\link{plotCAI}}

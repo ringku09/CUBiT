@@ -4,14 +4,17 @@
 \alias{get_rscu}
 \title{Calculate relative synonymous codon usage within each family}
 \usage{
-get_rscu(seqs, code = 1L)
+get_rscu(seqs, code = 1L, pseudocount = 0, include_stops = FALSE)
 }
 \arguments{
 \item{seqs}{Character vector of in-frame coding sequences in coding orientation.
 Unique names identify samples.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
+
+\item{pseudocount}{Nonnegative addition to each codon before computing family means.}
+
+\item{include_stops}{Include valid terminal stops as a separate family.}
 }
 \value{
 A matrix of relative synonymous codon usage (RSCU) by sample and sense
@@ -22,7 +25,7 @@ Calculate relative synonymous codon usage within each family
 }
 \details{
 Divide each count by its family mean. RSCU above one indicates
-  above-average usage within that family. Unobserved families yield NA.
+  above-average usage within that family. Unobserved families yield NA without smoothing.
 }
 \examples{
 dna <- c(a = "ATGGCTAAC", b = "ATGGCCTTT", c = "ATGGCGTTC")

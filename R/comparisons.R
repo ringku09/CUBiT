@@ -30,8 +30,7 @@
 #'   selection.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @param method Use "auto", "wright" or "simulate".
 #' @param B Positive integer number of simulations or permutations. Set the random
@@ -56,9 +55,9 @@
 expectedENC <- function(x,code=NULL,method="auto",B=1999L,background=NULL) {
     a <- .test_counts(x,code)
     method <- match.arg(method,c("auto","wright","simulate"))
-    if(method=="auto") method <- if(a$code==2 || !is.null(background)) "simulate" else "wright"
-    if(method=="wright" && (a$code==2 || !is.null(background)))
-        stop("The standard-code curve cannot use code 2 or custom weights.")
+    if(method=="auto") method <- if(!.table_id(a$code,c(1,11)) || !is.null(background)) "simulate" else "wright"
+    if(method=="wright" && (!.table_id(a$code,c(1,11)) || !is.null(background)))
+        stop("The standard curve requires code 1 or 11 and default weights.")
     m <- a$m
     j <- unlist(a$fam,use.names=FALSE)
     g <- .ratio(rowSums(m[,j[grepl("[CG]$",colnames(m)[j])],drop=FALSE]),rowSums(m[,j,drop=FALSE]))
@@ -78,8 +77,7 @@ expectedENC <- function(x,code=NULL,method="auto",B=1999L,background=NULL) {
 #' @param x Character vector of in-frame coding sequences in coding orientation.
 #'   Unique names identify samples.
 #' @param reference Use "pooled" or an external vector of coding sequences.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid).
+#' @param code Translation table ID or named 64-codon map as in geneticCode().
 #' @param pseudocount Nonnegative amount added to every pooled reference count.
 #' @return Named vector of CAI values.
 #' @references Sharp PM and Li WH (1987). The codon adaptation index. Nucleic Acids
@@ -147,8 +145,7 @@ p2Components <- function(sequence) {
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
 #' @param group Optional group labels in sample order.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @param threshold Strict lower cutoff for high RSCU.
 #' @return A table per group and codon with observed and total samples, mean RSCU,
@@ -280,8 +277,7 @@ strandAnalysis <- function(x,strand=NULL,metrics=c("GC3","GC3s","ENC","P2")) {
 #'   diversity to absent classes.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @return A table with both ENC estimates and the Sun-style estimate minus the
 #'   Wright-style estimate.

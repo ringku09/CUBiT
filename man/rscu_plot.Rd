@@ -13,8 +13,7 @@ codon, rscu and AA or amino_acid.}
 \item{average}{Average finite RSCU values per codon, weighting each sample
 equally. NULL preserves legacy matrix bar plots.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+\item{code}{Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 available, otherwise 1.}
 
 \item{rscu_pdata}{A cubit result, a sample-by-codon RSCU matrix or a long table

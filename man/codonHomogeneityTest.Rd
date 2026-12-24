@@ -10,7 +10,7 @@ codonHomogeneityTest(x, code = NULL, method = "auto", B = 1999L, adjust = "BH")
 \item{x}{Coding sequences, a cubit result with counts or a raw count matrix with
 one column per sense codon.}
 
-\item{code}{Translation table 1, 2 or 11. Defaults to the analysis code or 1.}
+\item{code}{Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.}
 
 \item{method}{Use "auto", "chisq", "G", "simulate" or "fisher".}
 

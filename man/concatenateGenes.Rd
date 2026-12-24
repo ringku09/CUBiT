@@ -9,8 +9,7 @@ concatenateGenes(genes, code = 2L)
 \arguments{
 \item{genes}{Named list of genes, each a sequence vector named by sample.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 Named character vector with one concatenation per sample.

@@ -12,8 +12,7 @@ Unique names identify samples.}
 
 \item{reference}{Use "pooled" or an external vector of coding sequences.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{pseudocount}{Nonnegative amount added to every pooled reference count.}
 }

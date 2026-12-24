@@ -72,8 +72,7 @@ plotRSCU <- function(x) {
 #'   summary table supply code = 2 explicitly.
 #' @param x A cubit result or table with GC3s and ENC.
 #' @param group Optional group labels in sample order.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @return Group centers invisibly after drawing.
 #' @seealso \code{\link{get_ENC}}, \code{\link{ComputeNEC}},
@@ -92,7 +91,7 @@ plotENC <- function(x,group=NULL,code=NULL) {
     geneticCode(code)
     d <- .plot_data(x)
     .scatter_cub(d$GC3s,d$ENC,group,"GC3s","ENC",c(0,1),
-                 range(c(20,61,d$ENC),finite=TRUE),curve=code!=2)
+                 range(c(20,61,d$ENC),finite=TRUE),curve=.table_id(code,c(1,11)))
 }
 #' Plot GC12 against GC3 with a fitted regression line
 #'
@@ -268,8 +267,7 @@ plotNetwork <- function(x,threshold=0.7) {
 #'   codon, rscu and AA or amino_acid.
 #' @param average Average finite RSCU values per codon, weighting each sample
 #'   equally. NULL preserves legacy matrix bar plots.
-#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#' @param code Translation table ID or named 64-codon map as in geneticCode(). NULL uses the analysis code when
 #'   available, otherwise 1.
 #' @param rscu_pdata A cubit result, a sample-by-codon RSCU matrix or a long table
 #'   with codon, rscu and AA or amino_acid.

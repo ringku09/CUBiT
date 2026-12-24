@@ -9,8 +9,7 @@ get_GC3s(gene_seqs, code = 1L)
 \arguments{
 \item{gene_seqs}{Vector of oriented coding DNA strings.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A vector of GC fractions among codons in multi-codon families.

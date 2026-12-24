@@ -9,8 +9,7 @@ extract_codon_region(dna_sequence, code = 1L)
 \arguments{
 \item{dna_sequence}{One forward DNA string. Only ATG starts are searched.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 }
 \value{
 A coding string including its stop, or NULL if no complete region is

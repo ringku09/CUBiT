@@ -5,7 +5,7 @@
     if(is.list(x) && !is.null(x$concatenated)) x <- x$concatenated
     if(is.list(x) && !is.data.frame(x) && !is.null(x$counts)) {
         if(is.null(code)) code <- x$code
-        if(!is.null(x$code) && code!=x$code) stop("Genetic code differs from the analysis.")
+        if(!is.null(x$code) && .different_code(code,x$code)) stop("Genetic code differs from the analysis.")
         x <- x$counts
     }
     if(is.null(code)) code <- 1L
@@ -65,7 +65,7 @@
 #'   Significance alone does not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param method Use "auto", "chisq", "G", "simulate".
 #' @param background Fixed positive weights named for every sense codon, normalized
 #'   within each family. Default is uniform.
@@ -126,7 +126,7 @@ codonBiasTest <- function(x,code=NULL,method="auto",background=NULL,B=1999L,adju
 #'   does not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param background Fixed positive weights named for every sense codon, normalized
 #'   within each family. Default is uniform.
 #' @param adjust Method for stats::p.adjust across nonmissing tests within this
@@ -178,7 +178,7 @@ codonEnrichmentTest <- function(x,code=NULL,background=NULL,adjust="BH") {
 #'   not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param method Use "auto", "chisq", "G", "simulate" or "fisher".
 #' @param B Positive integer number of simulations or permutations. Set the random
 #'   seed before calling for reproducibility.
@@ -233,7 +233,7 @@ codonHomogeneityTest <- function(x,code=NULL,method="auto",B=1999L,adjust="BH") 
 #'   alone does not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param fourfold Use only synonymous fourfold blocks sharing the first two bases.
 #'   FALSE includes all sense codons.
 #' @param adjust Method for stats::p.adjust across nonmissing tests within this
@@ -286,7 +286,7 @@ pr2Test <- function(x,code=NULL,fourfold=TRUE,adjust="BH") {
 #'   alone does not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param background Fixed positive weights named for every sense codon, normalized
 #'   within each family. Default is uniform.
 #' @param B Positive integer number of simulations or permutations. Set the random
@@ -335,7 +335,7 @@ encTest <- function(x,code=NULL,background=NULL,B=1999L,adjust="BH") {
 #'   not identify an evolutionary cause.
 #' @param x Coding sequences, a cubit result with counts or a raw count matrix with
 #'   one column per sense codon.
-#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param code Table ID or named map accepted by geneticCode(). Defaults to the analysis code or 1.
 #' @param background Fixed positive weights named for every sense codon, normalized
 #'   within each family. Default is uniform.
 #' @param B Positive integer number of simulations or permutations. Set the random

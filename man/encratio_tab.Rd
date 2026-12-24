@@ -10,8 +10,7 @@ encratio_tab(seqs, code = NULL, method = "auto", B = 1999L, background = NULL)
 \item{seqs}{Coding sequences, a cubit result with counts or a raw count matrix
 with one column per sense codon.}
 
-\item{code}{NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
-11 (bacterial, archaeal and plastid).}
+\item{code}{Translation table ID or named 64-codon map as in geneticCode().}
 
 \item{method}{Use "auto", "wright" or "simulate".}
 
