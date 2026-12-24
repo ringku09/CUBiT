@@ -133,3 +133,35 @@ for (k in c("summary", "quality")) {
 saveRDS(list(result = fit, session = sessionInfo()),
         file.path(out, "analysis.rds"))
 ```
+
+## Additional tools from mtDNAagamid
+
+The first sequence contains an out-of-frame stop motif. The extractor follows
+the frame starting at ATG and includes all three bases of the terminal stop.
+Use annotated CDS when available. This example only searches the given strand.
+
+```{r study-tools}
+extract_codon_region("CATGCTAACCTAA")
+ends <- data.frame(Gene = c("A", "B"), Start = c("ATG", "ATA"),
+                   End = c("TAG", "TAA"))
+reshape_codon(ends, "sample1")
+```
+
+For a circular gene order, rotating the starting position should leave both
+neighbours unchanged. Reversing the order changes the directed neighbours.
+
+```{r study-order}
+genes <- c("A", "B", "C", "D")
+getResult(genes, list(rotated = c("C", "D", "A", "B"),
+                      reversed = rev(genes)))$rs
+```
+
+To visualize an existing alignment, install ape. For the annotated RSCU
+chart, install ggplot2 and patchwork. The following examples are optional.
+
+```{r study-plots, eval=FALSE}
+aligned <- c(a = "ACGTACGTACGT", b = "ACGTACGTACGA",
+             c = "ACGTACGCACGA", d = "ACGTACGCACGT")
+tree <- get_tree(aligned, align_method = "none")
+rscu_plot2(rusc_seq("GCTGCCGCA"))
+```

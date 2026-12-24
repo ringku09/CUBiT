@@ -1,7 +1,7 @@
 # CUBiT
 
 An R toolkit for descriptive codon usage analysis, comparisons and genome plots.
-Development release 0.1.0. R 4.1 or newer. Core functions use only packages distributed with R.
+Development release 0.2.0. R 4.1 or newer. Core functions use only packages distributed with R.
 
 [Open the private CUBiT website](https://cubit-r.dr-md-masud-8590.chatgpt.site) · [Website files](docs/) · [R Markdown guides](vignettes/)
 
@@ -15,7 +15,7 @@ With repository access and an authenticated GitHub client in R:
 
 From a local R source archive, with no GitHub credentials:
 
-    install.packages("CUBiT_0.1.0.tar.gz", repos = NULL, type = "source")
+    install.packages("CUBiT_0.2.0.tar.gz", repos = NULL, type = "source")
 
 ## Package vignettes
 
@@ -89,21 +89,43 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build CUBiT
-    R CMD check --no-manual CUBiT_0.1.0.tar.gz
+    R CMD check --no-manual CUBiT_0.2.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 Private working copy. Confirm authorship, terms and maintainer details before release.
 
 ## Original study functions
 
-The historical definitions that were not ported are retained as non-executing
-reference text in inst/legacy-functions.R.txt, grouped by source script with
-source-prefixed names. They may rely on global objects, other libraries and
-the original project. They are not supported replacements for exported functions.
-Review the installed file with:
+CUBiT 0.2.0 exports 98 functions including 67 distinct names from the in-scope
+mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
+source of each name. The historical text file is retained for comparison.
+The package uses revised implementations and return types.
 
-    file.show(system.file("legacy-functions.R.txt", package = "CUBiT"))
+    install.packages(c("ape", "ggplot2", "patchwork", "pheatmap"))
+    library(CUBiT)
+    extract_codon_region("CATGCTAACCTAA")
+    getResult(c("A","B","C"), list(sample1=c("B","C","A")))
+    rscu_plot2(rusc_seq("GCTGCCGCA"))
 
-## Package website
+The four optional packages enable trees and publication graphics. For unaligned
+data install ClustalW, Clustal Omega or MUSCLE 5 separately and put the selected
+executable on PATH. For existing alignments, use the following example.
 
-The [website build instructions](pkgdown/README.md) explain how to generate the guides, searchable function reference and genome map gallery from this checkout.
+    seqs <- c(a="ACGTACGTACGT", b="ACGTACGTACGA",
+              c="ACGTACGCACGA", d="ACGTACGCACGT")
+    tree <- get_tree(seqs, align_method="none")
+    tree$tip.label
+
+- By default get_seq returns CDS grouped by accession. Explicit all_pcgs=TRUE
+  selects records with 13 CDS and groups them by gene tag. FALSE retains all
+  records and uses NA for missing genes. A count alone does not establish completeness.
+- get_tree returns a phylo object and can draw it directly.
+- gene_heatmap and tgx_heatmap expect a numeric probe-by-sample matrix with
+  probe row names, and metadata with sample_id, compound, dose and time.
+  They summarize supplied values. Provide precomputed log fold changes and
+  mapped probe labels if these are needed in the figure.
+- Landmark inputs use X1, Y1, Z1, X2, Y2, Z2 and so on. Angles are in degrees.
+- sim_dna and generate_random_dna sample uniform independent bases.
+  They do not simulate an evolutionary process.
+
+Run tests/offline.R and tests/migration.R after installation for offline checks.

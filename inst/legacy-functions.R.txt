@@ -38,13 +38,6 @@ ENC.GC3.R.com_legend <- function(gg_plot) {
     return(legend)
 }
 
-# Source: gbif.R
-gbif.R.geo_data <- function(df) {
-    new_df <- df %>% dplyr::select(c("taxonKey", "scientificName", "kingdom", "phylum", "family", "genus", 
-        "species", "genericName", "country", "countryCode", "decimalLatitude", "decimalLongitude"))
-    return(new_df)
-}
-
 # Source: gene-position-change.R
 gene.position.change.R.getResult <- function(benchmark, species) {
     sname <- list()
@@ -123,43 +116,6 @@ gene.position.change.R.getResult <- function(benchmark, species) {
     }
     data <- list(result = result, count = count, rs = rs, cnt = cnt)
     return(data)
-}
-
-# Source: geo-data.R
-geo.data.R.geo_data <- function(df) {
-    new_df <- df %>% dplyr::select(c("taxonKey", "scientificName", "kingdom", "phylum", "family", "genus", 
-        "species", "countryCode", "decimalLatitude", "decimalLongitude")) %>% dplyr::rename(taxon_key = taxonKey, 
-        scientific_name = scientificName, country = countryCode, latitude = decimalLatitude, longitude = decimalLongitude)
-    return(new_df)
-}
-
-# Source: geo-data.R
-geo.data.R.get_geodata <- function(species_names = names(seqs[[2]]), gbif_id = TRUE, authn = NULL, limit = 200) {
-    tax_key <- sapply(species_names, function(x) rgbif::name_backbone(x)$usageKey)
-    if (gbif_id) {
-        spec_query <- occ_download(pred_in("taxonKey", tax_key), format = "DWCA", user = authn[[1]], 
-            pwd = authn[[2]], email = authn[[3]])
-        occ_download_wait(spec_query)
-        spec_data <- occ_download_get(spec_query, overwrite = TRUE) %>% occ_download_import()
-        spec_df <- geo_data(spec_data)
-        miss_data <- !species_names %in% unique(spec_df$species)
-    }
-    else {
-        spec_list <- occ_data(taxonKey = tax_key, hasCoordinate = TRUE, limit = 200)
-        taxon_id <- names(spec_list)
-        df_list <- lapply(taxon_id, function(x) spec_list[[x]]$data)
-        miss_data <- sapply(df_list, function(x) is.null(x))
-        names(df_list)[sapply(df_list, function(x) is.null(x))]
-        df_list2 <- lapply(df_list[!miss_data], function(x) geo_data(x))
-        combined_df <- do.call(rbind, df_list2)
-        dim(combined_df)
-    }
-    if (any(miss_data)) {
-        miss_spec <- paste(species_names[miss_data], collapse = ", ")
-        cli::cli_alert_info("No geographical data available for {.val {species_names[miss_data]}}.", 
-            wrap = TRUE)
-    }
-    return(spec_df)
 }
 
 # Source: get-gene-codon.R

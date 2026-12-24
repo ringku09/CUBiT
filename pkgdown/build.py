@@ -69,6 +69,7 @@ for idx,key in enumerate(keys):
     <article><div class="eyebrow">Guide 0{idx+1} &nbsp;/&nbsp; 03</div><h1>{sections[idx]}</h1><a href="{repo}/blob/main/vignettes/{key}.Rmd">View R Markdown ↗</a>
     {render(art)}<a class="primary" href="{nxt}.html">Next · {name} →</a></article></div>""")
 groups={'sequence-input':'Input and quality control','composition':'Nucleotide composition','codon-indices':'Codon usage indices','comparative-statistics':'Comparative statistics','analysis-plots':'Statistical plots','genome-display':'Genome visualization'}
+groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'Landmark geometry','phylogeny':'Phylogenetic analysis','publication':'Publication graphics','expression-heatmaps':'Expression heatmaps'})
 r=extract('reference/CUBiT')
 args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
 brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)
@@ -81,7 +82,7 @@ for stem,g in groups.items():
     ref+=f'<section class="group" id="topic-{stem}"><h2>{g}</h2>'
     for n in names:
         add(n+'()',brief[n],'reference.html#'+n)
-        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in args.items() if re.search(r'[(,] *'+k+r' *(?:=|,|\))',signatures[n]))
+        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in args.items() if re.search(r'[(,] *'+re.escape(k)+r' *(?:=|,|\))',signatures[n]))
         ref+=f'<details id="{n}"><summary><code>{n}()</code> {brief[n]}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl><a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
     ref+='</section>'
 assert ref.count('<details')==len(signatures)

@@ -55,5 +55,8 @@ plotNetwork <- function(x,threshold=0.7) {
     graphics::text(u*1.16,v*1.16,colnames(a),cex=.75)
     invisible(e)
 }
-rscu_plot <- function(x) plotRSCU(x)
+rscu_plot <- function(x) {
+    if(is.data.frame(x) && "rscu" %in% names(x)) return(rscu_plot3(x))
+    plotRSCU(x)
+}
 plot_heatmap <- function(x) plotHeatmap(x)

@@ -73,3 +73,26 @@ species_seq Retrieve accession-level coding sequences without deduplication.
 unique_seq Keep the longest record for each parsed sample label.
 unique_species Extract unique two-part species names.
 validateCDS Check bases, triplet completeness and internal stops.
+extract_codon_region Find the first complete ATG-to-stop region on the given strand.
+getResult Score changes to the two neighbours of each circular gene.
+fill_emtdf Fill missing gene labels using a matching reference table.
+reshape_codon Reshape start and end triplets to one row per species.
+generate_random_dna Draw a random DNA string in an inclusive length range.
+sim_dna Sample an exact number of equally probable DNA bases.
+compute_pairwise_distances Measure all Euclidean landmark distances.
+compute_angles_only Calculate triangle angles in degrees at the middle index.
+compute_triangle_areas_only Calculate triangle areas from 3D landmark coordinates.
+compute_geom_features Combine distances, angles and triangle areas.
+get_tree Align or use aligned sequences and infer a neighbour-joining tree.
+com_legend Extract a ggplot legend under the historical name.
+common_legend Return the first active guide box or NULL.
+theme_Publication Apply a customizable ggplot2 publication theme.
+scale_fill_Publication Apply the original ten-colour fill palette.
+scale_fill_Publication2 Apply the extended fifteen-colour fill palette.
+scale_colour_Publication Apply the nine-colour line and point palette.
+scale_colour_Publication2 Apply the alternate nine-colour palette.
+scale_colour_Publication3 Match line and point colours to the first fill palette.
+rscu_plot2 Combine stacked RSCU bars and a codon key.
+rscu_plot3 Draw a stacked RSCU bar chart.
+gene_heatmap Compare mean expression by dose, time and compound.
+tgx_heatmap Plot probe means by treatment with sample group annotations.

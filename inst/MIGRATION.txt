@@ -1,32 +1,29 @@
 mtDNAagamid source audit / 3929957b90dcbd158ceb69b6c7be312e3e52747d
 Source: https://github.com/ringku09/mtDNAagamid/tree/3929957b90dcbd158ceb69b6c7be312e3e52747d/R
 Ported names may have changed signatures or return types. See help for current usage.
-Reference-only functions stay in the upstream study repository. Duplicate names resolved once.
+67 distinct in-scope names. Repeated definitions share a single export.
 rscu.R contains an unmatched brace. sim-dna.R ends in an incomplete expression.
 Source file | Original function | Status
 cds.R | extract_codons | ported
 cds.R | gene_codon | ported
-codon_similarity.R | extract_codon_region | reference-only
+codon_similarity.R | extract_codon_region | adapted
 ENC-GC3.R | get_ENC | ported
 ENC-GC3.R | get_GC3s | ported
 ENC-GC3.R | get_encGC3 | ported
 ENC-GC3.R | get_neutral | ported
 ENC-GC3.R | enc_ratio | ported
 ENC-GC3.R | encratio_tab | ported
-ENC-GC3.R | com_legend | reference-only
-gbif.R | geo_data | reference-only
-gene-position-change.R | getResult | reference-only
+ENC-GC3.R | com_legend | adapted
+gene-position-change.R | getResult | adapted
 gene-position-change.R | arr_count | ported
 gene-position-change.R | arr_counts | ported
-geo-data.R | geo_data | reference-only
-geo-data.R | get_geodata | reference-only
 get_cai.R | get_cai.enc | ported
 get_cai.R | cai_seqs | ported
 get-enc.R | reversecomplement | ported
 get-enc.R | ComputeNEC | ported
 get-gene-codon.R | gene_codon | ported
-get-gene-codon.R | fill_emtdf | reference-only
-get-gene-codon.R | reshape_codon | reference-only
+get-gene-codon.R | fill_emtdf | adapted
+get-gene-codon.R | reshape_codon | adapted
 get-gene-codon.R | cds_codon | ported
 get-maf.R | compute_MAF | ported
 get-ncbi-info.R | get_taxinfo | ported
@@ -35,27 +32,27 @@ get-p2.R | get_p2 | ported
 get-rscu.R | df2matrix | ported
 get-rscu.R | rusc_seq | ported
 get-rscu.R | get_rscu | ported
-ggtheme.R | common_legend | reference-only
-ggtheme.R | theme_Publication | reference-only
-ggtheme.R | scale_fill_Publication | reference-only
-ggtheme.R | scale_fill_Publication2 | reference-only
-ggtheme.R | scale_colour_Publication | reference-only
-ggtheme.R | scale_colour_Publication2 | reference-only
-ggtheme.R | scale_colour_Publication3 | reference-only
+ggtheme.R | common_legend | adapted
+ggtheme.R | theme_Publication | adapted
+ggtheme.R | scale_fill_Publication | adapted
+ggtheme.R | scale_fill_Publication2 | adapted
+ggtheme.R | scale_colour_Publication | adapted
+ggtheme.R | scale_colour_Publication2 | adapted
+ggtheme.R | scale_colour_Publication3 | adapted
 heatmap-cds.R | plot_heatmap | ported
-heatmap-cds.R | gene_heatmap | reference-only
-heatmap-cds.R | tgx_heatmap | reference-only
-legard_phylo.R | generate_random_dna | reference-only
-pairwise-landmark-distance.R | compute_pairwise_distances | reference-only
-pairwise-landmark-distance.R | compute_geom_features | reference-only
-pairwise-landmark-distance.R | compute_angles_only | reference-only
-pairwise-landmark-distance.R | compute_triangle_areas_only | reference-only
+heatmap-cds.R | gene_heatmap | adapted
+heatmap-cds.R | tgx_heatmap | adapted
+legard_phylo.R | generate_random_dna | adapted
+pairwise-landmark-distance.R | compute_pairwise_distances | adapted
+pairwise-landmark-distance.R | compute_geom_features | adapted
+pairwise-landmark-distance.R | compute_angles_only | adapted
+pairwise-landmark-distance.R | compute_triangle_areas_only | adapted
 phylo_data.R | gene_seq | ported
 phylo_data.R | get_seq | ported
 phylo_data.R | unique_seq | ported
 phylo_data.R | unique_species | ported
 phylo_data.R | species_seq | ported
-phylo_data.R | get_tree | reference-only
+phylo_data.R | get_tree | adapted
 phylo_data.R | get_component | ported
 phylo_data.R | add_seqs | ported
 phylo_data.R | gn2spec_seq | ported
@@ -73,8 +70,8 @@ rda-analysis.R | nucl_freq | ported
 rda-analysis.R | dinucl_oddratio | ported
 rda-analysis.R | get_rda | ported
 rscu-barplot.R | rscu_plot | ported
-rscu-barplot.R | rscu_plot2 | reference-only
-rscu-barplot.R | rscu_plot3 | reference-only
+rscu-barplot.R | rscu_plot2 | adapted
+rscu-barplot.R | rscu_plot3 | adapted
 rscu-barplot.R | rscu_plot | ported
-sim-dna.R | sim_dna | reference-only
+sim-dna.R | sim_dna | adapted
 sp-similarity-codon-data.R | hamming_distance | ported

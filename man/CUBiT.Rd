@@ -74,9 +74,59 @@
 \alias{unique_seq}
 \alias{unique_species}
 \alias{validateCDS}
+\alias{extract_codon_region}
+\alias{com_legend}
+\alias{getResult}
+\alias{fill_emtdf}
+\alias{reshape_codon}
+\alias{common_legend}
+\alias{theme_Publication}
+\alias{scale_fill_Publication}
+\alias{scale_fill_Publication2}
+\alias{scale_colour_Publication}
+\alias{scale_colour_Publication2}
+\alias{scale_colour_Publication3}
+\alias{gene_heatmap}
+\alias{tgx_heatmap}
+\alias{generate_random_dna}
+\alias{compute_pairwise_distances}
+\alias{compute_geom_features}
+\alias{compute_angles_only}
+\alias{compute_triangle_areas_only}
+\alias{get_tree}
+\alias{rscu_plot2}
+\alias{rscu_plot3}
+\alias{sim_dna}
 \title{Codon usage analysis and comparative genome maps}
 \description{Analyze already oriented coding sequences, compare sample summaries and draw static annotated maps.}
 \usage{
+extract_codon_region(dna_sequence, code = 1L) 
+com_legend(gg_plot) 
+getResult(benchmark, species) 
+fill_emtdf(df, reference_df) 
+reshape_codon(df, name) 
+common_legend(gplot) 
+theme_Publication(base_size = 14, base_family = "sans", title_size = 1, axis_size = 1, lab_size = 0.8, leg_size = 0.8, 
+    strip_size = 0.8, y_lab = NULL, x_lab = NULL, tag_size = 0.7, top_mar = 5, bot_mar = 5, ...) 
+scale_fill_Publication(...) 
+scale_fill_Publication2(...) 
+scale_colour_Publication(...) 
+scale_colour_Publication2(...) 
+scale_colour_Publication3(...) 
+gene_heatmap(..., expr_data, attr_data, probe_id, organism = NULL, com_annotate = TRUE, multicore = FALSE, 
+    store = FALSE, x_angle = 45, legend_pos = "right", tag = NULL, tag_size = 1, output_dir = NULL, 
+    error_call = NULL) 
+tgx_heatmap(group_list, ge_matrix, metadata, probes, dose = "High", time = "24 hr", names_format = "compound-dose-time", 
+    annotation_compound = FALSE, annotation_legend = TRUE, ...) 
+generate_random_dna(min_len = 40, max_len = 50) 
+compute_pairwise_distances(df) 
+compute_geom_features(df) 
+compute_angles_only(df) 
+compute_triangle_areas_only(df) 
+get_tree(phylo_seqs, align_method = "ClustalW", dist_model = "K80", circular = TRUE, plot = TRUE) 
+rscu_plot2(rscu_pdata) 
+rscu_plot3(rscu_pdata) 
+sim_dna(length) 
 add_seqs(seqs) 
 aitchison(x, pseudocount = 0.5) 
 arr_count(val, arr) 
@@ -122,7 +172,7 @@ get_p2(sequence)
 get_pr2(seq_list) 
 get_rda(x, predictors) 
 get_rscu(seqs, code = 1L) 
-get_seq(genbank_ids) 
+get_seq(genbank_ids, all_pcgs = NULL) 
 get_taxinfo(genbank_ids) 
 gn2spec_seq(gene_seq) 
 hamming_distance(x, y) 
@@ -159,6 +209,57 @@ unique_species(species_vector)
 validateCDS(x, code = 1L) 
 }
 \arguments{
+\item{all_pcgs}{NULL returns CDS by accession. TRUE keeps records with exactly 13 CDS and groups by gene. FALSE groups all records by gene. Missing genes yield NA.}
+\item{dna_sequence}{One forward DNA string. Only ATG starts are searched.}
+\item{benchmark}{Unique gene labels in circular order.}
+\item{species}{List of gene orders, optionally named. Alternating headers and orders are also accepted.}
+\item{reference_df}{Reference data frame with a Gene column in matching row order.}
+\item{name}{Species label for the output row.}
+\item{length}{Number of independent uniform DNA bases to sample.}
+\item{min_len}{Minimum length inclusive.}
+\item{max_len}{Maximum length inclusive.}
+\item{phylo_seqs}{Named DNA character vector with three or more samples.}
+\item{align_method}{ClustalW, ClustalOmega or Muscle (v5) on PATH, or none for an existing alignment.}
+\item{dist_model}{DNA distance model passed to ape.}
+\item{circular}{Draw a fan when TRUE or a rectangular tree otherwise.}
+\item{plot}{Whether to draw the tree.}
+\item{gg_plot}{A ggplot object.}
+\item{gplot}{A ggplot object.}
+\item{base_size}{Text size in points.}
+\item{base_family}{Font family.}
+\item{title_size}{Relative title size.}
+\item{axis_size}{Relative axis title size.}
+\item{lab_size}{Relative tick label size.}
+\item{leg_size}{Relative legend text size.}
+\item{strip_size}{Relative facet label size.}
+\item{y_lab}{Optional ggplot2 y title element.}
+\item{x_lab}{Optional ggplot2 x title element.}
+\item{tag_size}{Relative plot tag size.}
+\item{top_mar}{Top margin in millimetres.}
+\item{bot_mar}{Bottom margin in millimetres.}
+\item{...}{Extra theme, scale or pheatmap options. For gene_heatmap pass a named list of compound groups.}
+\item{rscu_pdata}{Long table with codon, rscu and AA or amino_acid. Optional species, species_aa and anno_col. Matrix input uses the standard code.}
+\item{expr_data}{Numeric probe-by-sample matrix with row identifiers.}
+\item{attr_data}{Data frame with compound (or compound_name), dose, time and optional group. Use sample_id or row names to match sample columns, otherwise supply rows in sample order.}
+\item{probe_id}{Probe identifiers to average across rows.}
+\item{organism}{Optional title label. No external probe mapping is applied.}
+\item{com_annotate}{Display compound labels.}
+\item{multicore}{Compatibility argument. Only FALSE is supported.}
+\item{store}{Save gene_heatmap.pdf in the output directory.}
+\item{x_angle}{Tick label angle in degrees.}
+\item{legend_pos}{Right or bottom, in lowercase.}
+\item{tag}{Optional plot tag.}
+\item{output_dir}{Existing destination directory for a saved PDF.}
+\item{error_call}{Reserved for compatibility.}
+\item{group_list}{Named list of nonoverlapping compound vectors.}
+\item{ge_matrix}{Probe-by-sample expression matrix.}
+\item{metadata}{Sample information as for attr_data.}
+\item{probes}{Probe row identifiers.}
+\item{dose}{Selected dose labels.}
+\item{time}{Selected time labels.}
+\item{names_format}{Hyphen-separated selection of compound, dose and time fields.}
+\item{annotation_compound}{Add compound annotations.}
+\item{annotation_legend}{Display the annotation legend.}
 \item{seqs}{Coding sequences or a named list for grouped helpers.}
 \item{x}{Sequences, a feature table, numeric matrix, or analysis result as described below.}
 \item{pseudocount}{Amount added to all counts before log ratios.}
@@ -197,13 +298,21 @@ validateCDS(x, code = 1L)
 \item{legend}{Show a color key.}
 \item{features}{Alternative name for the feature table.}
 \item{codon}{DNA string or strings.}
-\item{df}{Codon data frame from rusc_seq.}
+\item{df}{Codon table, Gene/Start/End data frame, or 3D landmarks with columns X1, Y1, Z1, X2, Y2, Z2 and so on.}
 \item{seq}{One coding sequence.}
 \item{pos}{Position 1 to 3.}
 \item{frame}{Offset of 0, 1 or 2.}
 \item{species_vector}{Vector of taxon names.}
 }
 \details{
+For get_seq, explicit logical all_pcgs requires unique gene tags in the FASTA headers. Accessions identify samples. Exactly 13 records is a count filter and does not establish gene identity or completeness.
+
+getResult compares both directed neighbours around a circular genome. Missing genes score two, repeated occurrences contribute separately. This is a descriptive mismatch score. It is not an estimate of the number of rearrangements. In alternating header inputs, an initial integer outside the benchmark is treated as a count.
+
+Landmark angles use degrees at the middle index. Coincident arms give NA. Distances and areas use coordinate units and squared units. With ten or more points, underscores disambiguate indices.
+
+Expression heatmaps use supplied values without computing fold changes or inferring gene symbols. gene_heatmap averages selected probes and replicate samples. tgx_heatmap averages replicates by condition and defaults to row scaling only when all rows vary. Pass scale = "none" to preserve the original units.
+
 Use CUBiT with a named character vector, a CDS FASTA file, or nucleotide accessions. Use one code per call. Terminal stops are excluded from summary measurements. Internal stops, ambiguity and incomplete triplets fail validation. Basic checks do not establish reading frame or completeness.
 
 Counts and RSCU are sample-by-codon matrices. Unobserved families have undefined RSCU. ENC uses average unbiased homozygosity by degeneracy class with a lower bound of one over class size. Missing classes yield NA. The expected ENC curve and enc_ratio assume the standard genetic code. CAI uses unsmoothed within-family relative weights and omits singletons. Missing reference families yield NA, while an unobserved codon in a represented family gives zero. SCUO is one minus count-weighted normalized family entropy. PR2 here covers all third positions.
@@ -214,8 +323,12 @@ plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *)
 
 plotRSCU expects an RSCU matrix. plotENC, plotNeutrality, plotPR2 and plotComposition use the summary table. plotStability uses the bootstrap table. plotNetwork and plotConcordance take numeric index columns. Grouped helpers apply corresponding analyses separately to each list element. See MIGRATION.txt for the upstream inventory.
 }
-\value{CUBiT returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
+\value{extract_codon_region returns a DNA string including its stop or NULL. Simulators return character strings. getResult returns result (per-gene scores), count, rs (totals by sample) and cnt. Landmark and codon table helpers return data frames. get_tree invisibly returns an ape phylo object. Publication helpers return theme, scale, legend (or NULL), ggplot, patchwork or pheatmap objects. CUBiT returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
 \examples{
+extract_codon_region("CATGCTAACCTAA")
+getResult(c("A","B","C"), list(x=c("B","C","A")))
+compute_geom_features(data.frame(X1=0,Y1=0,Z1=0,X2=3,Y2=0,Z2=0,X3=0,Y3=4,Z3=0))
+
 x <- c(first='GCTGCCGCA', second='GCGGCTGCC')
 a <- CUBiT(x)
 a$summary

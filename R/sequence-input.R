@@ -55,7 +55,28 @@ gene_seq <- function(genbank_id) {
     if(length(genbank_id)!=1) stop("Use get_seq for multiple records.")
     get_seq(genbank_id)[[1]]
 }
-get_seq <- function(genbank_ids) fetchNCBI(genbank_ids,"fasta_cds_na")
+get_seq <- function(genbank_ids, all_pcgs=NULL) {
+    if(!is.null(all_pcgs) && (!is.logical(all_pcgs) || length(all_pcgs)!=1 || is.na(all_pcgs)))
+        stop("all_pcgs must be NULL, TRUE or FALSE.")
+    records <- fetchNCBI(genbank_ids,"fasta_cds_na")
+    if(is.null(all_pcgs)) return(records)
+    .by_gene(records,all_pcgs)
+}
+
+.by_gene <- function(records,all_pcgs) {
+    if(all_pcgs) records <- records[lengths(records)==13L]
+    if(!length(records)) stop("No records contain exactly 13 CDS features.")
+    records <- lapply(records,function(x) {
+        ids <- names(x)
+        genes <- sub(".*[[]gene=([^]]+)[]].*", "\\1", ids)
+        if(any(ids==genes) || anyDuplicated(genes) || any(!nzchar(genes)))
+            stop("Grouping requires a unique gene tag per CDS. Use all_pcgs=NULL for raw records.")
+        stats::setNames(x,genes)
+    })
+    genes <- unique(unlist(lapply(records,names)))
+    stats::setNames(lapply(genes,function(g)
+        vapply(records,function(x) unname(x[g]),"")),genes)
+}
 species_seq <- function(genbank_ids) get_seq(genbank_ids)
 
 gene_codon <- function(genbank_id) {
