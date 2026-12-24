@@ -70,6 +70,7 @@ for idx,key in enumerate(keys):
     {render(art)}<a class="primary" href="{nxt}.html">Next · {name} →</a></article></div>""")
 groups={'sequence-input':'Input and quality control','composition':'Nucleotide composition','codon-indices':'Codon usage indices','comparative-statistics':'Comparative statistics','analysis-plots':'Statistical plots','genome-display':'Genome visualization'}
 groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'Landmark geometry','phylogeny':'Phylogenetic analysis','publication':'Publication graphics','expression-heatmaps':'Expression heatmaps'})
+groups.update({'gene-matching':'Gene names and validation','selected-genes':'Selected gene panels','gene-recovery':'Reference-guided recovery'})
 r=extract('reference/cubit')
 args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
 brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)

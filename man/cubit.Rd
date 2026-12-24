@@ -98,6 +98,16 @@
 \alias{rscu_plot2}
 \alias{rscu_plot3}
 \alias{sim_dna}
+\alias{geneDictionary}
+\alias{normalizeGene}
+\alias{matchGene}
+\alias{selectReference}
+\alias{inferGene}
+\alias{validateGene}
+\alias{extractGenes}
+\alias{concatenateGenes}
+\alias{geneCoverage}
+\alias{plotGeneCoverage}
 \title{Codon usage analysis and comparative genome maps}
 \description{Analyze already oriented coding sequences, compare sample summaries and draw static annotated maps.}
 \usage{
@@ -149,8 +159,23 @@ compute_MAF(genodata)
 ComputeNEC(cds, code = 1L) 
 concordance(x, method = c("spearman", "kendall", "pearson")) 
 CUBiT(...)
-cubit(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", 
-    "exclude")) 
+cubit(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", "exclude"), 
+    genes = NULL, analysis = "both", genome_type = if (code == 2) "mitochondrial" else "other", 
+    gene_matching = "auto", allow_partial = FALSE, omit_first = FALSE, infer_missing = FALSE, 
+    reference = "auto", genomes = NULL, min_identity = 0.75, approved = NULL) 
+geneDictionary(genome_type = "mitochondrial") 
+normalizeGene(genes, genome_type = "mitochondrial") 
+matchGene(symbol, product = NA_character_, synonym = NA_character_, genome_type = "mitochondrial", 
+    gene_matching = "auto") 
+selectReference(references, reference = "auto") 
+inferGene(genome, references, reference = "auto", min_identity = 0.75, circular = TRUE) 
+validateGene(sequence, header = "", code = 2L, allow_partial = FALSE, omit_first = FALSE) 
+extractGenes(genes, accession = NULL, x = NULL, file = NULL, code = 2L, genome_type = if (code == 
+    2) "mitochondrial" else "other", gene_matching = "auto", allow_partial = FALSE, omit_first = FALSE, 
+    infer_missing = FALSE, reference = "auto", genomes = NULL, min_identity = 0.75, approved = NULL) 
+concatenateGenes(genes, code = 2L) 
+geneCoverage(x) 
+plotGeneCoverage(x) 
 demoGenome(layout = "circular", file = NULL) 
 df2matrix(x) 
 dinucl_oddratio(x) 
@@ -211,6 +236,23 @@ unique_species(species_vector)
 validateCDS(x, code = 1L) 
 }
 \arguments{
+\item{genes}{Character vector of requested gene names in concatenation order. For concatenateGenes, a named list of gene vectors indexed by sample.}
+\item{analysis}{One of both, separate or concatenated. Only used when genes are selected.}
+\item{genome_type}{Use mitochondrial for the curated 13-gene dictionary or other for case normalization only. The default follows the genetic code.}
+\item{gene_matching}{Use auto for aliases and product names or exact for case-sensitive symbols.}
+\item{allow_partial}{Allow records explicitly marked partial if they pass frame and sequence checks.}
+\item{omit_first}{Drop the initial triplet of each selected coding sequence.}
+\item{infer_missing}{Search missing genes in the vertebrate mitochondrial target genome. Off by default.}
+\item{reference}{Use auto for the other samples, a vector of donor IDs or a separate named list of annotated reference CDS vectors. For lower-level helpers, auto or a subset of donor IDs.}
+\item{genomes}{Named DNA character vector of complete vertebrate mitochondrial genomes, indexed by target ID.}
+\item{min_identity}{Minimum nucleotide identity fraction over the ungapped comparison.}
+\item{approved}{Explicitly reviewed candidates, identified as accession:canonical_gene. Only review status is eligible.}
+\item{symbol}{Gene symbols as supplied in annotations.}
+\item{product}{Full product descriptions. Recognized mitochondrial descriptions provide supporting matches.}
+\item{synonym}{Gene aliases separated by commas, semicolons or vertical bars.}
+\item{references}{Uniquely named vector of stop-free reference coding bodies for one gene, in uppercase coding orientation.}
+\item{genome}{One target mitochondrial DNA string of 60 to 100000 bases.}
+\item{header}{Original annotated CDS FASTA header.}
 \item{all_pcgs}{NULL returns CDS by accession. TRUE keeps records with exactly 13 CDS and groups by gene. FALSE groups all records by gene. Missing genes yield NA.}
 \item{dna_sequence}{One forward DNA string. Only ATG starts are searched.}
 \item{benchmark}{Unique gene labels in circular order.}
@@ -223,7 +265,7 @@ validateCDS(x, code = 1L)
 \item{phylo_seqs}{Named DNA character vector with three or more samples.}
 \item{align_method}{ClustalW, ClustalOmega or Muscle (v5) on PATH, or none for an existing alignment.}
 \item{dist_model}{DNA distance model passed to ape.}
-\item{circular}{Draw a fan when TRUE or a rectangular tree otherwise.}
+\item{circular}{Allow origin-spanning gene hits in inferGene. In get_tree, draw a fan if TRUE.}
 \item{plot}{Whether to draw the tree.}
 \item{gg_plot}{A ggplot object.}
 \item{gplot}{A ggplot object.}
@@ -263,7 +305,7 @@ validateCDS(x, code = 1L)
 \item{annotation_compound}{Add compound annotations.}
 \item{annotation_legend}{Display the annotation legend.}
 \item{seqs}{Coding sequences or a named list for grouped helpers.}
-\item{x}{Sequences, a feature table, numeric matrix, or analysis result as described below.}
+\item{x}{Sequences, feature table, matrix or result. For selected genes, use a named list of samples containing named CDS vectors. Coverage functions accept the selection result or its gene mapping table.}
 \item{pseudocount}{Amount added to all counts before log ratios.}
 \item{val}{Value to match.}
 \item{arr}{Vector to search.}
@@ -307,6 +349,22 @@ validateCDS(x, code = 1L)
 \item{species_vector}{Vector of taxon names.}
 }
 \details{
+With genes supplied, cubit first runs extractGenes and analyzes the same complete
+sample panel in all requested modes. Ambiguous, absent and invalid annotations
+are recorded in the quality table. Samples failing any requested gene are
+excluded regardless of invalid. See the getting-started vignette for the input
+format and review procedure. Annotations retain source coordinates. Inferred
+coordinates represent the proposed sense-codon interval (before omit_first)
+on the forward reference, one-based inclusive, with start greater than end
+for a circular wrap. The strand field gives orientation.
+
+Recovery searches both strands with exact nine-base seeds and tests ungapped
+coding windows supported by the supplied reference lengths. It requires at least
+two seed votes and 80 percent translated identity after the first residue.
+Near ties at different locations, uncertain boundaries and discordant known
+neighbours cannot be approved. A candidate requires independent review even
+when identity is high. This heuristic can miss divergent or gapped genes.
+
 For get_seq, explicit logical all_pcgs requires unique gene tags in the FASTA headers. Accessions identify samples. Exactly 13 records is a count filter and does not establish gene identity or completeness.
 
 getResult compares both directed neighbours around a circular genome. Missing genes score two, repeated occurrences contribute separately. This is a descriptive mismatch score. It is not an estimate of the number of rearrangements. In alternating header inputs, an initial integer outside the benchmark is treated as a count.
@@ -325,8 +383,22 @@ plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *)
 
 plotRSCU expects an RSCU matrix. plotENC, plotNeutrality, plotPR2 and plotComposition use the summary table. plotStability uses the bootstrap table. plotNetwork and plotConcordance take numeric index columns. Grouped helpers apply corresponding analyses separately to each list element. See MIGRATION.txt for the upstream inventory.
 }
-\value{extract_codon_region returns a DNA string including its stop or NULL. Simulators return character strings. getResult returns result (per-gene scores), count, rs (totals by sample) and cnt. Landmark and codon table helpers return data frames. get_tree invisibly returns an ape phylo object. Publication helpers return theme, scale, legend (or NULL), ggplot, patchwork or pheatmap objects. cubit returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
+\value{geneDictionary and matchGene return tables. normalizeGene returns symbols.
+selectReference returns eligible donor bodies. inferGene returns a candidate
+table or NULL. validateGene returns status and a cleaned sequence. extractGenes
+returns genes, retained sample names, quality, coverage, mapping, coordinates
+and inferred candidates. With genes specified, cubit adds separate and/or
+concatenated results when samples qualify. concatenateGenes returns named
+strings. geneCoverage and plotGeneCoverage return a status matrix, invisibly
+for the plot. extract_codon_region returns a DNA string including its stop or NULL. Simulators return character strings. getResult returns result (per-gene scores), count, rs (totals by sample) and cnt. Landmark and codon table helpers return data frames. get_tree invisibly returns an ape phylo object. Publication helpers return theme, scale, legend (or NULL), ggplot, patchwork or pheatmap objects. Without gene selection, cubit returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
 \examples{
+normalizeGene(c("COI","MT-CYB","nad1"))
+samples <- list(A=c(COI="ATGGCTTAA",cytb="ATGCCCTAG"),
+                B=c(COX1="ATGGCCTAA",COB="ATGCCTTAG"))
+panel <- cubit(samples, genes=c("COX1","CYTB"), code=2)
+panel$gene_coverage
+panel$concatenated$summary
+
 extract_codon_region("CATGCTAACCTAA")
 getResult(c("A","B","C"), list(x=c("B","C","A")))
 compute_geom_features(data.frame(X1=0,Y1=0,Z1=0,X2=3,Y2=0,Z2=0,X3=0,Y3=4,Z3=0))

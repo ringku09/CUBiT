@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.2.1</span>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.3.0</span>
 <nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
-<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="current">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#choose-the-right-input">Choose the right input</a><a class="h3" href="#keep-an-audit-trail">Keep an audit trail</a><a class="h2" href="#read-a-codon-table">Read a codon table</a><a class="h3" href="#compare-observed-counts-with-equal-usage">Compare observed counts with equal usage</a><a class="h3" href="#read-the-other-outputs">Read the other outputs</a><a class="h3" href="#guard-plots-against-missing-data">Guard plots against missing data</a><a class="h2" href="#read-files-and-preserve-provenance">Read files and preserve provenance</a><a class="h3" href="#repeat-the-analysis-from-fasta">Repeat the analysis from FASTA</a><a class="h3" href="#optional-ncbi-example">Optional NCBI example</a><a class="h3" href="#save-results-for-review">Save results for review</a><a class="h2" href="#additional-tools-from-mtdnaagamid">Additional tools from mtDNAagamid</a></aside>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="current">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#choose-the-right-input">Choose the right input</a><a class="h3" href="#keep-an-audit-trail">Keep an audit trail</a><a class="h2" href="#read-a-codon-table">Read a codon table</a><a class="h3" href="#compare-observed-counts-with-equal-usage">Compare observed counts with equal usage</a><a class="h3" href="#read-the-other-outputs">Read the other outputs</a><a class="h3" href="#guard-plots-against-missing-data">Guard plots against missing data</a><a class="h2" href="#read-files-and-preserve-provenance">Read files and preserve provenance</a><a class="h3" href="#repeat-the-analysis-from-fasta">Repeat the analysis from FASTA</a><a class="h3" href="#optional-ncbi-example">Optional NCBI example</a><a class="h3" href="#save-results-for-review">Save results for review</a><a class="h2" href="#additional-tools-from-mtdnaagamid">Additional tools from mtDNAagamid</a><a class="h2" href="#select-genes-by-name">Select genes by name</a><a class="h2" href="#recover-a-missing-mitochondrial-gene">Recover a missing mitochondrial gene</a></aside>
     <article><div class="eyebrow">Guide 01 &nbsp;/&nbsp; 03</div><h1>Getting started</h1><a href="https://github.com/ringku09/cubit/blob/main/vignettes/getting-started.Rmd">View R Markdown ↗</a>
     <div class="col-md-9 contents">
     
@@ -208,6 +208,105 @@ optional.</p>
 <span>             c <span class="op">=</span> <span class="st">"ACGTACGCACGA"</span>, d <span class="op">=</span> <span class="st">"ACGTACGCACGT"</span><span class="op">)</span></span>
 <span><span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#get_tree">get_tree</a></span><span class="op">(</span><span class="va">aligned</span>, align_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference.html#rscu_plot2">rscu_plot2</a></span><span class="op">(</span><span class="fu"><a href="reference.html#rusc_seq">rusc_seq</a></span><span class="op">(</span><span class="st">"GCTGCCGCA"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="select-genes-by-name">Select genes by name
+</h2>
+<p>For vertebrate mitochondrial records, specify code 2. The dictionary
+recognizes 13 protein-coding genes. It resolves spelling variants such
+as COI, MT-CO1 and COX1. Gene names in other genomes use case
+normalization only by default. Use <code>gene_matching = "exact"</code>
+for literal symbols. Each input sample below contains a named vector of
+coding sequences in coding orientation.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference.html#normalizeGene">normalizeGene</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"COI"</span>, <span class="st">"mt-co1"</span>, <span class="st">"cytb"</span>, <span class="st">"NAD1"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "COX1" "COX1" "CYTB" "ND1"</span></span>
+<span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ND1 <span class="op">=</span> <span class="st">"ATGGCTTAA"</span>, COI <span class="op">=</span> <span class="st">"ATGGCCTAA"</span>, cytb <span class="op">=</span> <span class="st">"ATGCCCTAG"</span><span class="op">)</span>,</span>
+<span>  B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>COX1 <span class="op">=</span> <span class="st">"ATGACCTAA"</span>, nad1 <span class="op">=</span> <span class="st">"ATGGCGTAA"</span>, COB <span class="op">=</span> <span class="st">"ATGCCTTAG"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#cubit">cubit</a></span><span class="op">(</span><span class="va">samples</span>, genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ND1"</span>, <span class="st">"COI"</span>, <span class="st">"cytb"</span><span class="op">)</span>,</span>
+<span>               analysis <span class="op">=</span> <span class="st">"both"</span>, code <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">gene_coverage</span></span>
+<span><span class="co">#&gt;   ND1       COX1      CYTB        </span></span>
+<span><span class="co">#&gt; A "exact"   "synonym" "normalized"</span></span>
+<span><span class="co">#&gt; B "synonym" "exact"   "synonym"</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">separate</span><span class="op">$</span><span class="va">COX1</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"bp"</span>, <span class="st">"GC3"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   id bp GC3</span></span>
+<span><span class="co">#&gt; 1  A  6   1</span></span>
+<span><span class="co">#&gt; 2  B  6   1</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">combined_sequence</span></span>
+<span><span class="co">#&gt;                    A                    B </span></span>
+<span><span class="co">#&gt; "ATGGCTATGGCCATGCCC" "ATGGCGATGACCATGCCT"</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">concatenated</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"bp"</span>, <span class="st">"GC3"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   id bp    GC3</span></span>
+<span><span class="co">#&gt; 1  A 18 0.8333</span></span>
+<span><span class="co">#&gt; 2  B 18 0.8333</span></span></code></pre></div>
+<p>Use <code>analysis = "separate"</code> or <code>"concatenated"</code>
+for a single output. All analyses use the same retained samples. Codon
+counts sum across genes. Dinucleotide summaries of concatenated
+sequences include artificial junctions. Terminal stops are removed per
+gene. Code 2 also accepts a terminal T or TA when the CDS FASTA header
+marks those exact bases as a termination exception. Partial features are
+excluded by default. Use <code>omit_first = TRUE</code> to remove the
+first codon of each selected sequence.</p>
+<p>For a CDS FASTA file, include unique headers with tags such as
+<code>&gt;seq1 [accession=A] [gene=COI]</code>. Without accession tags
+the file represents one sample. Product matching recognizes the protein
+or product tag. The gene_synonym tag accepts a comma- or
+semicolon-separated list. Unrecognized names are not resolved by
+approximate spelling. Duplicate and conflicting hits require
+inspection.</p>
+</div>
+<div class="section level2">
+<h2 id="recover-a-missing-mitochondrial-gene">Recover a missing mitochondrial gene
+</h2>
+<p>The following optional network example uses five primates. Use
+<code>code = 2</code> and supply closely related samples. The initial
+request fetches annotated CDS. A full nucleotide reference is retrieved
+only for a target with a missing gene and an eligible donor, unless
+provided through <code>genomes</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NC_012920.1"</span>,<span class="st">"NC_001643.1"</span>,<span class="st">"NC_001645.1"</span>,</span>
+<span>         <span class="st">"NC_001646.1"</span>,<span class="st">"NC_002082.1"</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#cubit">cubit</a></span><span class="op">(</span>accession <span class="op">=</span> <span class="va">ids</span>, code <span class="op">=</span> <span class="fl">2</span>, genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ND1"</span>,<span class="st">"COI"</span>,<span class="st">"cytb"</span><span class="op">)</span>,</span>
+<span>                analysis <span class="op">=</span> <span class="st">"both"</span>, infer_missing <span class="op">=</span> <span class="cn">TRUE</span>, reference <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference.html#plotGeneCoverage">plotGeneCoverage</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">gene_mapping</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">inferred_genes</span></span></code></pre></div>
+<p>Auto mode evaluates valid, nonpartial coding bodies from other
+samples. It ranks matches by nucleotide identity, then translated
+identity. To constrain the donors, pass accession IDs from the panel.
+For external references, use a named list of donor CDS vectors, for
+example <code>reference = list(donor = c(COX1 = donor_cds))</code>, with
+<code>genomes = c(target = target_dna)</code>. Alternatively supply a
+whole-genome FASTA with untagged headers and a separate donor list.
+Review the returned sequence, strand, coordinates, reference coverage
+and neighbouring genes.</p>
+<p>The search projects ungapped reference coding bodies of at least 60
+bases onto both strands of a circular target up to 100 kb. It uses two
+matching 9-base seeds, at least 75% nucleotide identity by default and
+at least 80% protein identity excluding the first residue. It checks
+nearby stop positions at donor lengths within 5% of the tested length.
+Coverage describes the fraction of the donor body compared. For inferred
+intervals the stop is excluded, whereas annotated coordinates preserve
+the original feature bounds.</p>
+<p>A candidate with status <code>review</code> is excluded until
+independently verified. Only after verification, rerun with an explicit
+key such as <code>approved = "target:COX1"</code> for that target and
+canonical gene. Missing boundaries, conflicting neighbours and
+alternative loci within two percentage points of the best hit cannot be
+approved this way. Review again if inputs change. The approach is
+experimental and can miss insertions, deletions, rearrangements, distant
+homologues and partial genes. It does not infer ancestry or establish
+orthology.</p>
+<p>In a five-primate check, each of COX1, CYTB, ND1 and ND6 was masked
+in one sample at a time. Twenty candidate coding bodies matched the
+original stop-stripped sequences. Fourteen were marked for review and
+six had uncertain boundaries. These related records do not measure
+specificity or performance on unrelated genomes. Run the optional test
+in <code>examples/masked-genes.R</code> from the installed package to
+repeat the comparison.</p>
 </div>
   </div>
 

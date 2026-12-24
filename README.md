@@ -17,6 +17,29 @@ packageVersion("cubit")
 
 To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
+## Select genes across accessions
+
+```r
+ids <- c("NC_012920.1", "NC_001643.1", "NC_001645.1",
+         "NC_001646.1", "NC_002082.1")
+panel <- cubit(accession = ids, genes = c("ND1", "COI", "cytb"),
+               code = 2, analysis = "both")
+plotGeneCoverage(panel)
+panel$quality
+panel$separate$COX1$summary
+panel$concatenated$summary
+```
+
+With code 2, mitochondrial aliases resolve to canonical symbols. The gene order
+above is ND1, COX1, CYTB. A partial chimpanzee ND1 excludes that sample from
+this matched comparison. Inspect the quality table before interpreting the
+results. Omit `genes` to keep the existing whole-input workflow.
+
+Optional `infer_missing = TRUE` searches both strands of the target mitochondrial
+genome using validated donor sequences. Inspect `panel$inferred_genes` before
+approving any inferred interval. See the [guide](vignettes/getting-started.Rmd)
+and [masked annotation test](inst/examples/masked-genes.R) for scope and limitations.
+
 ## Migrating from the former package name
 
 Restart R before installing. On Windows or other case-insensitive file systems,
@@ -99,14 +122,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.2.1.tar.gz
+    R CMD check --no-manual cubit_0.3.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.2.1 exports 99 names (98 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.3.0 exports 109 names (108 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

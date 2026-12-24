@@ -165,3 +165,89 @@ aligned <- c(a = "ACGTACGTACGT", b = "ACGTACGTACGA",
 tree <- get_tree(aligned, align_method = "none")
 rscu_plot2(rusc_seq("GCTGCCGCA"))
 ```
+
+## Select genes by name
+
+For vertebrate mitochondrial records, specify code 2. The dictionary recognizes
+13 protein-coding genes. It resolves spelling variants such as COI, MT-CO1 and
+COX1. Gene names in other genomes use case normalization only by default.
+Use `gene_matching = "exact"` for literal symbols. Each input sample below
+contains a named vector of coding sequences in coding orientation.
+
+```{r select-panel}
+normalizeGene(c("COI", "mt-co1", "cytb", "NAD1"))
+samples <- list(
+  A = c(ND1 = "ATGGCTTAA", COI = "ATGGCCTAA", cytb = "ATGCCCTAG"),
+  B = c(COX1 = "ATGACCTAA", nad1 = "ATGGCGTAA", COB = "ATGCCTTAG")
+)
+panel <- cubit(samples, genes = c("ND1", "COI", "cytb"),
+               analysis = "both", code = 2)
+panel$gene_coverage
+panel$separate$COX1$summary[, c("id", "bp", "GC3")]
+panel$combined_sequence
+panel$concatenated$summary[, c("id", "bp", "GC3")]
+```
+
+Use `analysis = "separate"` or `"concatenated"` for a single output. All
+analyses use the same retained samples. Codon counts sum across genes.
+Dinucleotide summaries of concatenated sequences include artificial junctions.
+Terminal stops are removed per gene. Code 2 also accepts a terminal T or TA
+when the CDS FASTA header marks those exact bases as a termination exception.
+Partial features are excluded by default. Use `omit_first = TRUE` to remove
+the first codon of each selected sequence.
+
+For a CDS FASTA file, include unique headers with tags such as
+`>seq1 [accession=A] [gene=COI]`. Without accession tags the file represents
+one sample. Product matching recognizes the protein or product tag. The
+gene_synonym tag accepts a comma- or semicolon-separated list. Unrecognized
+names are not resolved by approximate spelling. Duplicate and conflicting
+hits require inspection.
+
+## Recover a missing mitochondrial gene
+
+The following optional network example uses five primates. Use `code = 2`
+and supply closely related samples. The initial request fetches annotated CDS.
+A full nucleotide reference is retrieved only for a target with a missing gene
+and an eligible donor, unless provided through `genomes`.
+
+```{r live-panel, eval=FALSE}
+ids <- c("NC_012920.1","NC_001643.1","NC_001645.1",
+         "NC_001646.1","NC_002082.1")
+result <- cubit(accession = ids, code = 2, genes = c("ND1","COI","cytb"),
+                analysis = "both", infer_missing = TRUE, reference = "auto")
+plotGeneCoverage(result)
+result$gene_mapping
+result$inferred_genes
+```
+
+Auto mode evaluates valid, nonpartial coding bodies from other samples.
+It ranks matches by nucleotide identity, then translated identity. To constrain
+the donors, pass accession IDs from the panel. For external references, use
+a named list of donor CDS vectors, for example `reference = list(donor = c(COX1 = donor_cds))`,
+with `genomes = c(target = target_dna)`. Alternatively supply a whole-genome
+FASTA with untagged headers and a separate donor list. Review the returned
+sequence, strand, coordinates, reference coverage and neighbouring genes.
+
+The search projects ungapped reference coding bodies of at least 60 bases
+onto both strands of a circular target up to 100 kb. It uses two matching
+9-base seeds, at least 75% nucleotide identity by default and at least 80%
+protein identity excluding the first residue. It checks nearby stop positions
+at donor lengths within 5% of the tested length. Coverage describes the
+fraction of the donor body compared. For inferred intervals the stop is
+excluded, whereas annotated coordinates preserve the original feature bounds.
+
+A candidate with status `review` is excluded until independently verified.
+Only after verification, rerun with an explicit key such as
+`approved = "target:COX1"` for that target and canonical gene. Missing
+boundaries, conflicting neighbours and alternative loci within two percentage
+points of the best hit cannot be approved this way. Review again if inputs
+change. The approach is experimental and can miss insertions, deletions,
+rearrangements, distant homologues and partial genes. It does not infer
+ancestry or establish orthology.
+
+In a five-primate check, each of COX1, CYTB, ND1 and ND6 was masked in one
+sample at a time. Twenty candidate coding bodies matched the original
+stop-stripped sequences. Fourteen were marked for review and six had uncertain
+boundaries. These related records do not measure specificity or performance
+on unrelated genomes. Run the optional test in `examples/masked-genes.R`
+from the installed package to repeat the comparison.

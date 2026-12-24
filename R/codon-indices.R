@@ -66,7 +66,29 @@ codonEntropy <- function(x,code=1L) {
     }))
 }
 
-cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error","exclude")) {
+cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error","exclude"),
+                  genes=NULL, analysis="both", genome_type=if(code==2) "mitochondrial" else "other",
+                  gene_matching="auto", allow_partial=FALSE, omit_first=FALSE,
+                  infer_missing=FALSE, reference="auto", genomes=NULL,
+                  min_identity=0.75, approved=NULL) {
+    if(!is.null(genes)) {
+        mode <- match.arg(analysis,c("both","separate","concatenated"))
+        res <- extractGenes(genes,accession,x,file,code,genome_type,gene_matching,
+                            allow_partial,omit_first,infer_missing,reference,genomes,min_identity,approved)
+        res$code <- code
+        res$analysis <- mode
+        if(any(!res$quality$included))
+            warning("Incomplete panel. See $gene_coverage and $quality for exclusions.",call.=FALSE)
+        if(!length(res$retained)) return(res)
+        if(mode!="concatenated") res$separate <- lapply(res$genes,cubit,code=code)
+        if(mode!="separate") {
+            res$combined_sequence <- concatenateGenes(res$genes,code)
+            res$concatenated <- cubit(res$combined_sequence,code=code)
+        }
+        return(res)
+    }
+    if(infer_missing || !is.null(approved) || !is.null(genomes))
+        stop("Specify genes for the gene selection workflow.")
     invalid <- match.arg(invalid)
     if(sum(!vapply(list(x,file,accession),is.null,logical(1)))!=1) stop("Supply x, file or accession.")
     if(!is.null(file)) x <- readFASTA(file)

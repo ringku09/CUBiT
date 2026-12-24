@@ -97,3 +97,13 @@ rscu_plot3 Draw a stacked RSCU bar chart.
 gene_heatmap Compare mean expression by dose, time and compound.
 tgx_heatmap Plot probe means by treatment with sample group annotations.
 CUBiT Compatibility wrapper forwarding all arguments to cubit().
+geneDictionary Inspect curated mitochondrial gene symbols, aliases and products.
+normalizeGene Resolve mitochondrial aliases or normalize letter case.
+matchGene Check gene names against synonyms and product text.
+selectReference Filter donor coding bodies by identity of the donor and sequence quality.
+inferGene Find a candidate coding body in vertebrate mitochondrial DNA.
+validateGene Check coding frame, partial annotations and terminal stops.
+extractGenes Select a matched panel of annotated coding sequences.
+concatenateGenes Join checked coding bodies in requested order using sample IDs.
+geneCoverage Tabulate the matching method or exclusion status for each gene.
+plotGeneCoverage Plot gene identification and quality status by sample.
