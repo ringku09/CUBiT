@@ -1,8 +1,8 @@
-library(CUBiT)
+library(cubit)
 options(warn=2)
 d <- tempfile()
 writeLines(c(">one","GCC","GCTTAA",">two","GCTGCT",">bad","ACTN"),d)
-x <- CUBiT(file=d,invalid="exclude")
+x <- cubit(file=d,invalid="exclude")
 stopifnot(nrow(x$quality)==3,nrow(x$summary)==2,all(rowSums(x$counts)==2),
           x$rscu[1,"GCT"]==2,x$rscu[2,"GCT"]==4,x$summary$SCUO[1]==.5)
 stopifnot(validateCDS("ATGTGAGCC",1)$status=="internal stop",
@@ -34,3 +34,7 @@ dev.off()
 stopifnot(rscu2p2(rusc_seq("AACTTT"))$P2==.5)
 stopifnot(ncol(codonCounts("GCC",code=2))==60)
 stopifnot(is.na(get_ENC("GCC")))
+
+stopifnot(identical(cubit(x=c(a="GCCGCT")), CUBiT(x=c(a="GCCGCT"))),
+          identical(cubit(file=d,invalid="exclude"),x),
+          "cubit" %in% getNamespaceExports("cubit"))

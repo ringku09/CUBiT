@@ -1,6 +1,6 @@
-library(CUBiT)
-m <- read.delim(system.file("MIGRATION.txt",package="CUBiT"),skip=6,sep="|",header=FALSE,strip.white=TRUE)
-stopifnot(length(unique(m$V2))==67L, all(m$V2 %in% getNamespaceExports("CUBiT")))
+library(cubit)
+m <- read.delim(system.file("MIGRATION.txt",package="cubit"),skip=6,sep="|",header=FALSE,strip.white=TRUE)
+stopifnot(length(unique(m$V2))==67L, all(m$V2 %in% getNamespaceExports("cubit")))
 stopifnot(extract_codon_region("CATGCTAACCTAA")=="ATGCTAACCTAA",
           extract_codon_region("ATGTGATAA",2)=="ATGTGATAA",
           extract_codon_region("ATGTGATAA",1)=="ATGTGA",
@@ -15,7 +15,7 @@ stopifnot(getResult(b,list(x=c("C","D","A","B")))$rs$x==0,
           getResult(b,list(x=rev(b)))$rs$x==8,
           getResult(b,list(">x",c("2",b)))$cnt==2)
 records <- list(a=c("[gene=A]"="AAA","[gene=B]"="CCC"),b=c("[gene=B]"="GGG"))
-bygene <- getFromNamespace(".by_gene","CUBiT")(records,FALSE)
+bygene <- getFromNamespace(".by_gene","cubit")(records,FALSE)
 stopifnot(is.na(bygene$A["b"]),bygene$B["b"]=="GGG")
 pts <- data.frame(X1=0,Y1=0,Z1=0,X2=3,Y2=0,Z2=0,X3=0,Y3=4,Z3=0)
 v <- compute_geom_features(pts)

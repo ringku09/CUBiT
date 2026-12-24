@@ -1,4 +1,4 @@
-# Build the CUBiT website
+# Build the cubit website
 
 Use R with knitr, rmarkdown and pkgdown (tested with 2.1.1), Pandoc, and Python 3 with lxml. Run from a clean package checkout with UTF-8 enabled.
 

@@ -28,7 +28,7 @@ fetchNCBI <- function(accession, format=c("fasta_cds_na","gb","fasta")) {
     out <- lapply(accession,function(id) {
         Sys.sleep(0.4)
         url <- paste0("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?",
-                      "db=nuccore&id=",id,"&rettype=",format,"&retmode=text&tool=CUBiT")
+                      "db=nuccore&id=",id,"&rettype=",format,"&retmode=text&tool=cubit")
         z <- readLines(url, warn=FALSE)
         if (!length(z) || !startsWith(z[1],if(format=="gb") "LOCUS" else ">"))
             stop("No matching ",format," record for ",id)

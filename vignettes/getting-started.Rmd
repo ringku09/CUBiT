@@ -1,11 +1,11 @@
 ---
-title: "Getting started with CUBiT"
+title: "Getting started with cubit"
 output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
 vignette: >
-  %\VignetteIndexEntry{Getting started with CUBiT}
+  %\VignetteIndexEntry{Getting started with cubit}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -22,10 +22,10 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup}
-library(CUBiT)
+library(cubit)
 ```
 
-Use this guide to check coding sequences, interpret the output of `CUBiT()` and save a record of exclusions. All examples use short synthetic sequences, so you can follow the calculations by hand.
+Use this guide to check coding sequences, interpret the output of `cubit()` and save a record of exclusions. All examples use short synthetic sequences, so you can follow the calculations by hand.
 
 ## Choose the right input
 
@@ -44,13 +44,13 @@ The first record ends in a complete stop. The third has a trailing base and the 
 The default call stops if any record fails. After reviewing the flags, use explicit exclusion to analyze the valid subset. Keep the quality table even when you only need the summary.
 
 ```{r quality}
-fit <- CUBiT(cds, code = 1, invalid = "exclude")
+fit <- cubit(cds, code = 1, invalid = "exclude")
 names(fit)
 fit$summary[, c("id", "bp", "GC", "GC3", "ENC", "SCUO")]
 stopifnot(nrow(fit$quality) == 4, nrow(fit$summary) == 2)
 ```
 
-The quality table records the input length of 12 bases for alpha. Its summary reports 9 bases because CUBiT removes the complete terminal stop before calculating the indices. A missing ENC is expected when the sequence lacks enough observations in required synonymous family classes.
+The quality table records the input length of 12 bases for alpha. Its summary reports 9 bases because cubit removes the complete terminal stop before calculating the indices. A missing ENC is expected when the sequence lacks enough observations in required synonymous family classes.
 
 ## Read a codon table
 
@@ -98,7 +98,7 @@ This example writes the same four records to a temporary file. A successful chec
 ```{r fasta}
 path <- tempfile(fileext = ".fa")
 writeLines(paste0(">", names(cds), "\n", cds), path)
-from_file <- CUBiT(file = path, code = 1, invalid = "exclude")
+from_file <- cubit(file = path, code = 1, invalid = "exclude")
 stopifnot(identical(fit$counts, from_file$counts))
 unlink(path)
 ```

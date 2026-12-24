@@ -66,7 +66,7 @@ codonEntropy <- function(x,code=1L) {
     }))
 }
 
-CUBiT <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error","exclude")) {
+cubit <- function(x=NULL, file=NULL, accession=NULL, code=1L, invalid=c("error","exclude")) {
     invalid <- match.arg(invalid)
     if(sum(!vapply(list(x,file,accession),is.null,logical(1)))!=1) stop("Supply x, file or accession.")
     if(!is.null(file)) x <- readFASTA(file)
@@ -129,3 +129,6 @@ rscu2p2 <- function(df) {
     den <- sum(n[grepl("[AT][AT][CT]|[GC][GC][CT]",s)])
     data.frame(as.list(v),P2=.ratio(num,den))
 }
+
+# Retain the old entry point for scripts that attach the renamed package.
+CUBiT <- function(...) cubit(...)

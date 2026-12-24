@@ -18,7 +18,7 @@ composition Calculate base fractions, GC by position and compositional skew.
 compute_MAF Estimate minor allele frequency from diploid dosages.
 ComputeNEC Calculate effective number of codons using get_ENC.
 concordance Compare numeric columns using pairwise correlations.
-CUBiT Validate coding sequences and return counts, indices and QC results.
+cubit Validate coding sequences and return counts, indices and QC results.
 demoGenome Draw a simulated example of a genome layout.
 df2matrix Convert a table to a matrix using its first column as row names.
 dinucl_oddratio Compare adjacent pair frequencies with marginal expectations.
@@ -96,3 +96,4 @@ rscu_plot2 Combine stacked RSCU bars and a codon key.
 rscu_plot3 Draw a stacked RSCU bar chart.
 gene_heatmap Compare mean expression by dose, time and compound.
 tgx_heatmap Plot probe means by treatment with sample group annotations.
+CUBiT Compatibility wrapper forwarding all arguments to cubit().

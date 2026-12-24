@@ -1,5 +1,5 @@
-# CUBiT | standalone base R genome graphics
-# Quick start: source("CUBiT_plotGenome.R"); demoGenome("linear")
+# cubit | standalone base R genome graphics
+# Quick start: library(cubit); demoGenome("linear")
 # See demoGenome below for five reproducible examples.
 #
 #' Draw a genome map using base graphics

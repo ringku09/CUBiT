@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Getting started · CUBiT</title>
+<html lang="en"><head><meta charset="utf-8"><title>Getting started · cubit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v0.2.0</span>
-<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/CUBiT">GitHub ↗</a></div></header>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.2.1</span>
+<nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
 <main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="current">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><b>On this page</b><a class="h2" href="#choose-the-right-input">Choose the right input</a><a class="h3" href="#keep-an-audit-trail">Keep an audit trail</a><a class="h2" href="#read-a-codon-table">Read a codon table</a><a class="h3" href="#compare-observed-counts-with-equal-usage">Compare observed counts with equal usage</a><a class="h3" href="#read-the-other-outputs">Read the other outputs</a><a class="h3" href="#guard-plots-against-missing-data">Guard plots against missing data</a><a class="h2" href="#read-files-and-preserve-provenance">Read files and preserve provenance</a><a class="h3" href="#repeat-the-analysis-from-fasta">Repeat the analysis from FASTA</a><a class="h3" href="#optional-ncbi-example">Optional NCBI example</a><a class="h3" href="#save-results-for-review">Save results for review</a><a class="h2" href="#additional-tools-from-mtdnaagamid">Additional tools from mtDNAagamid</a></aside>
-    <article><div class="eyebrow">Guide 01 &nbsp;/&nbsp; 03</div><h1>Getting started</h1><a href="https://github.com/ringku09/CUBiT/blob/main/vignettes/getting-started.Rmd">View R Markdown ↗</a>
+    <article><div class="eyebrow">Guide 01 &nbsp;/&nbsp; 03</div><h1>Getting started</h1><a href="https://github.com/ringku09/cubit/blob/main/vignettes/getting-started.Rmd">View R Markdown ↗</a>
     <div class="col-md-9 contents">
     
 
     
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="reference.html#CUBiT" class="external-link">CUBiT</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="reference.html#cubit" class="external-link">cubit</a></span><span class="op">)</span></span></code></pre></div>
 <p>Use this guide to check coding sequences, interpret the output of
-<code><a href="reference.html#CUBiT">CUBiT()</a></code> and save a record of exclusions. All examples use
+<code><a href="reference.html#cubit">cubit()</a></code> and save a record of exclusions. All examples use
 short synthetic sequences, so you can follow the calculations by
 hand.</p>
 <div class="section level2">
@@ -45,7 +45,7 @@ frame is biologically correct.</p>
 flags, use explicit exclusion to analyze the valid subset. Keep the
 quality table even when you only need the summary.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#CUBiT">CUBiT</a></span><span class="op">(</span><span class="va">cds</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#cubit">cubit</a></span><span class="op">(</span><span class="va">cds</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "summary"      "quality"      "counts"       "rscu"        </span></span>
 <span><span class="co">#&gt; [5] "dinucleotide" "code"</span></span>
@@ -55,7 +55,7 @@ quality table even when you only need the summary.</p>
 <span><span class="co">#&gt; 2  beta  9 0.8889 0.6667  NA 0.5409</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">quality</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p>The quality table records the input length of 12 bases for alpha. Its
-summary reports 9 bases because CUBiT removes the complete terminal stop
+summary reports 9 bases because cubit removes the complete terminal stop
 before calculating the indices. A missing ENC is expected when the
 sequence lacks enough observations in required synonymous family
 classes.</p>
@@ -130,7 +130,7 @@ matrices.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".fa"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"&gt;"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cds</span><span class="op">)</span>, <span class="st">"\n"</span>, <span class="va">cds</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
-<span><span class="va">from_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#CUBiT">CUBiT</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">path</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
+<span><span class="va">from_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference.html#cubit">cubit</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">path</span>, code <span class="op">=</span> <span class="fl">1</span>, invalid <span class="op">=</span> <span class="st">"exclude"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">counts</span>, <span class="va">from_file</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
 <p>Use unique FASTA headers. To check an existing file before analysis,
@@ -211,7 +211,7 @@ optional.</p>
 </div>
   </div>
 
-  <a class="primary" href="comparative-analysis.html">Next · Comparative analysis →</a></article></div></main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/CUBiT">Private repository ↗</a></div></footer>
+  <a class="primary" href="comparative-analysis.html">Next · Comparative analysis →</a></article></div></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">Private repository ↗</a></div></footer>
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>

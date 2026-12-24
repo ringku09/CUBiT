@@ -1,4 +1,4 @@
-"""Run from the package root after installing CUBiT. Requires R/pkgdown, Pandoc, Python/lxml."""
+"""Run from the package root after installing cubit. Requires R/pkgdown, Pandoc, Python/lxml."""
 from pathlib import Path
 from lxml import html as H
 from html import escape
@@ -8,7 +8,7 @@ D=Path('docs')
 D.mkdir(exist_ok=True)
 if '--reuse' not in sys.argv:
     subprocess.run(['Rscript','-e','pkgdown::build_site(new_process=FALSE,install=FALSE,preview=FALSE)'],check=True)
-repo='https://github.com/ringku09/CUBiT'
+repo='https://github.com/ringku09/cubit'
 version=re.search('Version: (.*)',Path('DESCRIPTION').read_text())[1]
 for asset in ['styles.css','app.js','mark.svg']:
     shutil.copy(P/asset,D/asset)
@@ -22,17 +22,17 @@ def page(key,title,body):
     active=keys[0] if key in keys else key
     links=''.join('<a '+('aria-current="page" ' if k==active else '')+f'href="{k}.html">{v}</a>' for k,v in nav)
     (D/(key+'.html')).write_text(f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>{title} · CUBiT</title>
+<html lang="en"><head><meta charset="utf-8"><title>{title} · cubit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">CUBiT</a><span class="version">v{version}</span>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v{version}</span>
 <nav>{links}</nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="{repo}">GitHub ↗</a></div></header>
-<main id="main">{body}</main><footer><div class="wrap"><b>CUBiT</b> &nbsp; · &nbsp; Md. Masud Rana <a href="{repo}">Private repository ↗</a></div></footer>
+<main id="main">{body}</main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="{repo}">Private repository ↗</a></div></footer>
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>""")
-rd=Path('man/CUBiT.Rd').read_text()
+rd=Path('man/cubit.Rd').read_text()
 usage=re.split(r'\n(?=\w)',rd.split('\\usage{')[1].split('\n}')[0].strip())
 signatures={u.split('(')[0]:re.sub(' +',' ',u.replace('\n',' ').strip()) for u in usage}
 assert set(signatures)==set(re.findall(r'export\((.+)\)',Path('NAMESPACE').read_text()))
@@ -70,7 +70,7 @@ for idx,key in enumerate(keys):
     {render(art)}<a class="primary" href="{nxt}.html">Next · {name} →</a></article></div>""")
 groups={'sequence-input':'Input and quality control','composition':'Nucleotide composition','codon-indices':'Codon usage indices','comparative-statistics':'Comparative statistics','analysis-plots':'Statistical plots','genome-display':'Genome visualization'}
 groups.update({'study-sequences':'Sequence and gene order tools','landmarks':'Landmark geometry','phylogeny':'Phylogenetic analysis','publication':'Publication graphics','expression-heatmaps':'Expression heatmaps'})
-r=extract('reference/CUBiT')
+r=extract('reference/cubit')
 args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
 brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)
 assert set(brief)==set(signatures),set(brief)^set(signatures)
@@ -107,22 +107,22 @@ cards=''.join(f'<a class="card" href="{key}.html"><span class="num">GUIDE &nbsp;
 page('index','Codon usage bias analysis in R',f"""<div class="wrap hero"><div class="lead">
 <div class="eyebrow"><i></i> Integrative analysis and visualization</div>
 <h1>Codon usage bias<br>analysis <em>in R</em></h1>
-<p>Check coding sequences, compare codon usage across samples and visualize genomic patterns with CUBiT.</p>
+<p>Check coding sequences, compare codon usage across samples and visualize genomic patterns with cubit.</p>
 <div class="actions"><a class="primary" href="getting-started.html">Get started &nbsp; →</a><a class="outline" href="#install">Install package</a></div></div>
 <figure class="herofig"><img src="circle-1.png" alt="Circular genome map of simulated mitochondrial DNA with GC3 scores"><figcaption><a href="gallery.html#circle">Explore genome maps &nbsp; ↗</a></figcaption></figure></div>
 <div class="band"><div class="wrap"><h2>Package guides</h2><div class="cards">{cards}</div></div></div>
-<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run CUBiT locally</h2><p>Use R 4.1 or newer with access to the <a href="{repo}">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
+<section class="wrap install" id="install"><div><div class="eyebrow">Installation</div><h2>Run cubit locally</h2><p>Use R 4.1 or newer with access to the <a href="{repo}">private repository</a>. For local HTML guides, install Pandoc and use the command shown here.</p></div>
 <div><pre><code>install.packages(c("remotes", "knitr", "rmarkdown"))
 remotes::install_github(
-  "ringku09/CUBiT", build_vignettes = TRUE,
+  "ringku09/cubit", build_vignettes = TRUE,
   upgrade = "never"
 )
-library(CUBiT)
-browseVignettes("CUBiT")</code></pre></div></section>
-<section class="wrap install example"><div><div class="eyebrow">First analysis</div><h2>Read a codon table</h2><p>Use two short synthetic coding sequences to inspect alanine counts. See the <a href="reference.html#CUBiT">function reference</a> for input options.</p></div><div><pre><code>cds &lt;- c(first = "GCTGCCGCA", second = "GCGGCTGCC")
-fit &lt;- CUBiT(cds)
+library(cubit)
+browseVignettes("cubit")</code></pre></div></section>
+<section class="wrap install example"><div><div class="eyebrow">First analysis</div><h2>Read a codon table</h2><p>Use two short synthetic coding sequences to inspect alanine counts. See the <a href="reference.html#cubit">function reference</a> for input options.</p></div><div><pre><code>cds &lt;- c(first = "GCTGCCGCA", second = "GCGGCTGCC")
+fit &lt;- cubit(cds)
 fit$counts[, c("GCT", "GCC", "GCA", "GCG")]</code></pre></div></section>""")
-add('Installation','Install CUBiT and open the guides','index.html#install')
+add('Installation','Install cubit and open the guides','index.html#install')
 (D/'app.js').write_text('const catalog = '+json.dumps(search)+';\n'+(P/'app.js').read_text())
 
 # Validate site navigation, including links generated by the search dialog.

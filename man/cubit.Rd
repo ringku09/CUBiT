@@ -1,4 +1,4 @@
-\name{CUBiT}
+\name{cubit}
 \alias{add_seqs}
 \alias{aitchison}
 \alias{arr_count}
@@ -19,6 +19,7 @@
 \alias{compute_MAF}
 \alias{ComputeNEC}
 \alias{concordance}
+\alias{cubit}
 \alias{CUBiT}
 \alias{demoGenome}
 \alias{df2matrix}
@@ -147,7 +148,8 @@ composition(x)
 compute_MAF(genodata) 
 ComputeNEC(cds, code = 1L) 
 concordance(x, method = c("spearman", "kendall", "pearson")) 
-CUBiT(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", 
+CUBiT(...)
+cubit(x = NULL, file = NULL, accession = NULL, code = 1L, invalid = c("error", 
     "exclude")) 
 demoGenome(layout = "circular", file = NULL) 
 df2matrix(x) 
@@ -237,7 +239,7 @@ validateCDS(x, code = 1L)
 \item{tag_size}{Relative plot tag size.}
 \item{top_mar}{Top margin in millimetres.}
 \item{bot_mar}{Bottom margin in millimetres.}
-\item{...}{Extra theme, scale or pheatmap options. For gene_heatmap pass a named list of compound groups.}
+\item{...}{For CUBiT, arguments forwarded to cubit. Extra theme, scale or pheatmap options. For gene_heatmap pass a named list of compound groups.}
 \item{rscu_pdata}{Long table with codon, rscu and AA or amino_acid. Optional species, species_aa and anno_col. Matrix input uses the standard code.}
 \item{expr_data}{Numeric probe-by-sample matrix with row identifiers.}
 \item{attr_data}{Data frame with compound (or compound_name), dose, time and optional group. Use sample_id or row names to match sample columns, otherwise supply rows in sample order.}
@@ -313,7 +315,7 @@ Landmark angles use degrees at the middle index. Coincident arms give NA. Distan
 
 Expression heatmaps use supplied values without computing fold changes or inferring gene symbols. gene_heatmap averages selected probes and replicate samples. tgx_heatmap averages replicates by condition and defaults to row scaling only when all rows vary. Pass scale = "none" to preserve the original units.
 
-Use CUBiT with a named character vector, a CDS FASTA file, or nucleotide accessions. Use one code per call. Terminal stops are excluded from summary measurements. Internal stops, ambiguity and incomplete triplets fail validation. Basic checks do not establish reading frame or completeness.
+Use cubit with a named character vector, a CDS FASTA file, or nucleotide accessions. Use one code per call. Terminal stops are excluded from summary measurements. Internal stops, ambiguity and incomplete triplets fail validation. Basic checks do not establish reading frame or completeness.
 
 Counts and RSCU are sample-by-codon matrices. Unobserved families have undefined RSCU. ENC uses average unbiased homozygosity by degeneracy class with a lower bound of one over class size. Missing classes yield NA. The expected ENC curve and enc_ratio assume the standard genetic code. CAI uses unsmoothed within-family relative weights and omits singletons. Missing reference families yield NA, while an unobserved codon in a represented family gives zero. SCUO is one minus count-weighted normalized family entropy. PR2 here covers all third positions.
 
@@ -323,14 +325,14 @@ plotGenome accepts start and end (one-based inclusive), type, strand (+, - or *)
 
 plotRSCU expects an RSCU matrix. plotENC, plotNeutrality, plotPR2 and plotComposition use the summary table. plotStability uses the bootstrap table. plotNetwork and plotConcordance take numeric index columns. Grouped helpers apply corresponding analyses separately to each list element. See MIGRATION.txt for the upstream inventory.
 }
-\value{extract_codon_region returns a DNA string including its stop or NULL. Simulators return character strings. getResult returns result (per-gene scores), count, rs (totals by sample) and cnt. Landmark and codon table helpers return data frames. get_tree invisibly returns an ape phylo object. Publication helpers return theme, scale, legend (or NULL), ggplot, patchwork or pheatmap objects. CUBiT returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
+\value{extract_codon_region returns a DNA string including its stop or NULL. Simulators return character strings. getResult returns result (per-gene scores), count, rs (totals by sample) and cnt. Landmark and codon table helpers return data frames. get_tree invisibly returns an ape phylo object. Publication helpers return theme, scale, legend (or NULL), ggplot, patchwork or pheatmap objects. cubit returns summary, quality, counts, rscu, dinucleotide and code. Import helpers return named sequences, lists or metadata. Index and composition functions return numeric vectors, matrices or tables. Ordinations return fit objects or scores. Graphics draw to the active device or a file. plotGenome invisibly returns layout, lengths, tracks and bins.}
 \examples{
 extract_codon_region("CATGCTAACCTAA")
 getResult(c("A","B","C"), list(x=c("B","C","A")))
 compute_geom_features(data.frame(X1=0,Y1=0,Z1=0,X2=3,Y2=0,Z2=0,X3=0,Y3=4,Z3=0))
 
 x <- c(first='GCTGCCGCA', second='GCGGCTGCC')
-a <- CUBiT(x)
+a <- cubit(x)
 a$summary
 validateCDS(x)
 demoGenome('linear')

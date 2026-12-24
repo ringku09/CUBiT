@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup}
-library(CUBiT)
+library(cubit)
 ```
 
 A codon count depends on how many times its amino acid occurs. This guide compares four synonymous codons within one family, then examines agreement between gene-level summaries. The data are illustrative. Each row represents a separate simulated sample.
@@ -43,11 +43,11 @@ group <- factor(rep(c("A", "B"), each = 4),
 rowSums(counts)
 ```
 
-For real data, select these columns from the counts matrix returned by `CUBiT()`. Check for rows with no observations in the family. Those rows cannot support a comparison of relative preferences.
+For real data, select these columns from the counts matrix returned by `cubit()`. Check for rows with no observations in the family. Those rows cannot support a comparison of relative preferences.
 
 ### Handle zeros explicitly
 
-The centered log ratio (CLR) expresses each part relative to the geometric mean of its row. CUBiT adds the pseudocount to every cell before taking logarithms. The default of 0.5 is consequential for sparse data.
+The centered log ratio (CLR) expresses each part relative to the geometric mean of its row. cubit adds the pseudocount to every cell before taking logarithms. The default of 0.5 is consequential for sparse data.
 
 ```{r clr}
 z <- clrTransform(counts, pseudocount = 0.5)
@@ -97,7 +97,7 @@ tests <- compareGroups(z, group)
 tests[, c("feature", "medianDifference", "p", "adjusted")]
 ```
 
-The reported difference is the median in B minus the median in A. A negative GCT contrast indicates a lower relative GCT value in B. CUBiT uses a two-sample Wilcoxon test for each column and Benjamini–Hochberg adjustment across the columns in this call. Treat this small example as a demonstration of the output.
+The reported difference is the median in B minus the median in A. A negative GCT contrast indicates a lower relative GCT value in B. cubit uses a two-sample Wilcoxon test for each column and Benjamini–Hochberg adjustment across the columns in this call. Treat this small example as a demonstration of the output.
 
 ### Do two indices rank samples similarly?
 

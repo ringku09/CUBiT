@@ -1,36 +1,44 @@
-# CUBiT
+# cubit
 
 An R toolkit for descriptive codon usage analysis, comparisons and genome plots.
-Development release 0.2.0. R 4.1 or newer. Core functions use only packages distributed with R.
+Development release 0.2.1. R 4.1 or newer. Core functions use only packages distributed with R.
 
-[Open the private CUBiT website](https://cubit-r.dr-md-masud-8590.chatgpt.site) · [Website files](docs/) · [R Markdown guides](vignettes/)
+[Open the private cubit website](https://cubit-r.dr-md-masud-8590.chatgpt.site) · [Website files](docs/) · [R Markdown guides](vignettes/)
 
 The hosted website requires the owner’s sign-in. Repository collaborators can download the repository ZIP, extract it and open `docs/index.html` in a browser.
+
+## Migrating from the former package name
+
+Restart R before installing. On Windows or other case-insensitive file systems,
+remove the previous installation of `CUBiT` from the target library first if present.
+Use `library(cubit)` and `cubit::cubit()` in scripts. The former function name
+`CUBiT()` remains available after loading `cubit`. Change old namespace qualifiers
+and package arguments to lowercase.
 
 ## Installation
 
 With repository access and an authenticated GitHub client in R:
 
-    remotes::install_github("ringku09/CUBiT", upgrade = "never")
+    remotes::install_github("ringku09/cubit", upgrade = "never")
 
 From a local R source archive, with no GitHub credentials:
 
-    install.packages("CUBiT_0.2.0.tar.gz", repos = NULL, type = "source")
+    install.packages("cubit_0.2.1.tar.gz", repos = NULL, type = "source")
 
 ## Package vignettes
 
 The R source archive built with vignettes includes three HTML guides and their R scripts.
 From GitHub, enable vignette building with knitr, rmarkdown and Pandoc installed:
 
-    remotes::install_github("ringku09/CUBiT", build_vignettes = TRUE,
+    remotes::install_github("ringku09/cubit", build_vignettes = TRUE,
                             upgrade = "never")
 
 After installation:
 
-    browseVignettes("CUBiT")
-    vignette("getting-started", package = "CUBiT")
-    vignette("comparative-analysis", package = "CUBiT")
-    vignette("genome-maps", package = "CUBiT")
+    browseVignettes("cubit")
+    vignette("getting-started", package = "cubit")
+    vignette("comparative-analysis", package = "cubit")
+    vignette("genome-maps", package = "cubit")
 
 1. [Getting started](vignettes/getting-started.Rmd) covers quality checks, FASTA, optional NCBI retrieval, codon tables and export.
 2. [Comparative analysis](vignettes/comparative-analysis.Rmd) covers log ratios, ordination, group contrasts and bootstrap uncertainty.
@@ -41,9 +49,9 @@ network example is excluded from package builds and tests.
 
 ## Quick start
 
-    library(CUBiT)
+    library(cubit)
     x <- c(first="GCTGCCGCA", second="GCGGCTGCC")
-    result <- CUBiT(x)
+    result <- cubit(x)
     result$quality
     result$summary
     plotRSCU(result$rscu)
@@ -52,18 +60,18 @@ network example is excluded from package builds and tests.
     demoGenome("genomewide")
     demoGenome("ideogram")
     demoGenome("comparative")
-    help("CUBiT")
+    help("cubit")
 
 ## Inputs and interpretation
 
-Use CUBiT(file = "genes.fa", code = 1) for already oriented, in-frame coding sequences.
+Use cubit(file = "genes.fa", code = 1) for already oriented, in-frame coding sequences.
 Use validateCDS(readFASTA("genes.fa")) before analysis. Full genomic FASTA is suitable
 for plotGenome(sequence = "reference.fa") and does not imply gene annotation.
 Supply a separate feature table with 1-based start/end, strand, type, label and any
 precomputed quantitative tracks. For a circular record specify topology = "circular".
 The five demonstrations are synthetic.
 
-CUBiT(accession = id, code = 2) requests existing annotated coding sequences
+cubit(accession = id, code = 2) requests existing annotated coding sequences
 from NCBI for a nucleotide record with vertebrate mitochondrial coding.
 The optional online path depends on NCBI availability. Confirm genetic codes and
 annotation completeness independently. No gene prediction or assembly download.
@@ -88,21 +96,21 @@ No data, external packages or scripts are downloaded at package startup.
 
 ## Development
 
-    R CMD build CUBiT
-    R CMD check --no-manual CUBiT_0.2.0.tar.gz
+    R CMD build .
+    R CMD check --no-manual cubit_0.2.1.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 Private working copy. Confirm authorship, terms and maintainer details before release.
 
 ## Original study functions
 
-CUBiT 0.2.0 exports 98 functions including 67 distinct names from the in-scope
+cubit 0.2.1 exports 99 names (98 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.
 
     install.packages(c("ape", "ggplot2", "patchwork", "pheatmap"))
-    library(CUBiT)
+    library(cubit)
     extract_codon_region("CATGCTAACCTAA")
     getResult(c("A","B","C"), list(sample1=c("B","C","A")))
     rscu_plot2(rusc_seq("GCTGCCGCA"))

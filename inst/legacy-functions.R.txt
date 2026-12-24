@@ -1,5 +1,5 @@
 # mtDNAagamid / 3929957b90dcbd158ceb69b6c7be312e3e52747d
-# Historical function definitions for migration, NOT part of the exported CUBiT API.
+# Historical function definitions for migration, NOT part of the exported cubit API.
 # Original dependency assumptions and study-specific methods are unvalidated.
 # Do not use for inference without reviewing the original analysis and dependencies.
 # Definitions only. No package installations, automatic downloads or demo calls at top level.
