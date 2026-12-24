@@ -1,5 +1,20 @@
 # Conservative ungapped projection of an annotated vertebrate mtDNA coding
 # body onto a target. Never copy coordinates or missing bases from a donor.
+#' Filter donor coding bodies by identity of the donor and sequence quality
+#'
+#' @details Requires at least 60 unambiguous bases, complete triplets and no table 2
+#'   stops.
+#' @param references Uniquely named vector of stop-free reference coding bodies for
+#'   one gene, in uppercase coding orientation.
+#' @param reference Use "auto" or a vector of donor identifiers.
+#' @return Named donor sequences that pass the filters.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene recovery tools
+#' @export
+#' @examples
+#' donor <- c(ref = paste0("ATG", strrep("GCTGCC", 12)))
+#' selectReference(donor)
 selectReference <- function(references, reference="auto") {
     if(!is.character(references) || is.null(names(references)) || anyDuplicated(names(references)))
         stop("Supply a uniquely named character vector of reference coding bodies.")
@@ -11,6 +26,8 @@ selectReference <- function(references, reference="auto") {
     references[ok]
 }
 
+#' Locate exact donor seeds in target DNA
+#' @noRd
 .seed_hits <- function(text,ref,n) {
     pos <- unique(round(seq(1L,nchar(ref)-8L,length.out=min(60L,floor(nchar(ref)/6)))))
     starts <- unlist(lapply(pos,function(j) {
@@ -23,6 +40,27 @@ selectReference <- function(references, reference="auto") {
     as.integer(names(votes)[votes>=2])
 }
 
+#' Find a candidate coding body in vertebrate mitochondrial DNA
+#'
+#' @details Searches both strands with exact nine-base seeds and ungapped
+#'   comparisons. Review strand, competing hits and boundaries before accepting a
+#'   candidate.
+#' @param genome One target mitochondrial DNA string of 60 to 100000 bases.
+#' @param references Uniquely named vector of stop-free reference coding bodies for
+#'   one gene, in uppercase coding orientation.
+#' @param reference Use "auto" or a vector of donor identifiers.
+#' @param min_identity Minimum nucleotide identity fraction over the ungapped
+#'   comparison.
+#' @param circular Allow hits that cross the genome origin.
+#' @return A candidate with coordinates, orientation, supporting evidence and
+#'   status, or NULL if no hit qualifies.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene recovery tools
+#' @export
+#' @examples
+#' donor <- c(ref = paste0("ATG", strrep("GCTGCC", 12)))
+#' inferGene(paste0("CCC", donor, "TAA"), donor)
 inferGene <- function(genome, references, reference="auto", min_identity=0.75,
                       circular=TRUE) {
     if(length(genome)!=1 || !is.numeric(min_identity) || length(min_identity)!=1 ||
@@ -84,6 +122,8 @@ inferGene <- function(genome, references, reference="auto", min_identity=0.75,
 }
 
 # Compare immediate annotated CDS neighbours in genomic order on the circle.
+#' Identify the neighbouring annotated genes
+#' @noRd
 .flanks <- function(d,gene,pos) {
     if(is.null(d) || is.na(pos)) return(NULL)
     a <- d[!is.na(d$start) & nzchar(d$gene) & d$gene!=gene,,drop=FALSE]

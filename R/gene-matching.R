@@ -1,4 +1,15 @@
 # Mitochondrial aliases are applied only in the mitochondrial namespace.
+#' Inspect curated mitochondrial gene symbols, aliases and products
+#'
+#' @param genome_type Use "mitochondrial" for vertebrate aliases or "other" for
+#'   general case normalization.
+#' @return A table of canonical symbols, aliases and product names.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene matching tools
+#' @export
+#' @examples
+#' head(geneDictionary())
 geneDictionary <- function(genome_type="mitochondrial") {
     type <- match.arg(genome_type,c("mitochondrial","other"))
     if(type=="other") return(data.frame(gene=character(),alias=character(),product=character()))
@@ -16,7 +27,21 @@ geneDictionary <- function(genome_type="mitochondrial") {
     }))
 }
 
+#' Normalize punctuation and case in gene labels
+#' @noRd
 .symbol_key <- function(s) gsub("[-_.[:space:]]","",toupper(trimws(s)))
+#' Resolve mitochondrial aliases or normalize letter case
+#'
+#' @param genes Gene symbols or aliases.
+#' @param genome_type Use "mitochondrial" for vertebrate aliases or "other" for
+#'   general case normalization.
+#' @return A character vector of normalized symbols in input order.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene matching tools
+#' @export
+#' @examples
+#' normalizeGene(c("COI", "mt-co1", "cytb", "nad4l"))
 normalizeGene <- function(genes, genome_type="mitochondrial") {
     d <- geneDictionary(genome_type)
     k <- .symbol_key(genes)
@@ -24,6 +49,25 @@ normalizeGene <- function(genes, genome_type="mitochondrial") {
     ifelse(is.na(hit),toupper(trimws(genes)),d$gene[hit])
 }
 
+#' Check gene names against synonyms and product text
+#'
+#' @param symbol Gene symbols as supplied in annotations.
+#' @param product Full product descriptions. Recognized mitochondrial descriptions
+#'   provide supporting matches.
+#' @param synonym Gene aliases separated by commas, semicolons or vertical bars.
+#' @param genome_type Use "mitochondrial" for vertebrate aliases or "other" for
+#'   general case normalization.
+#' @param gene_matching Use auto for aliases and product names or exact for
+#'   case-sensitive symbols.
+#' @return A data frame with the assigned gene and matching method, including
+#'   conflicting evidence.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene matching tools
+#' @export
+#' @examples
+#' matchGene("COI", product = "cytochrome b")
+#' matchGene("cytb")
 matchGene <- function(symbol, product=NA_character_, synonym=NA_character_,
                       genome_type="mitochondrial", gene_matching="auto") {
     mode <- match.arg(gene_matching,c("auto","exact"))
@@ -64,11 +108,15 @@ matchGene <- function(symbol, product=NA_character_, synonym=NA_character_,
     data.frame(raw,gene=vapply(out,"[","",1),method=vapply(out,"[","",2))
 }
 
+#' Extract a named qualifier from bracketed CDS headers
+#' @noRd
 .tag <- function(h,key) {
     pattern <- paste0(".*[[]",key,"=([^]]+)[]].*")
     ifelse(grepl(pattern,h),sub(pattern,"\\1",h),NA_character_)
 }
 
+#' Resolve gene labels and coordinates in a sample
+#' @noRd
 .features <- function(r,type,mode) {
     h <- names(r)
     if(!length(r)) return(NULL)
@@ -91,6 +139,26 @@ matchGene <- function(symbol, product=NA_character_, synonym=NA_character_,
     d
 }
 
+#' Check coding frame, partial annotations and terminal stops
+#'
+#' @details Table 2 permits terminal T, TA or AG fragments only with a matching TERM
+#'   annotation. Partial annotations, frame offsets and internal stops require
+#'   review.
+#' @param sequence One DNA sequence in coding orientation.
+#' @param header Original annotated CDS FASTA header.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid).
+#' @param allow_partial Allow records explicitly marked partial if they pass frame
+#'   and sequence checks.
+#' @param omit_first Drop the initial triplet of each selected coding sequence.
+#' @return A list with status, partial flag, raw length, removed stop and retained
+#'   sequence.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{plotGeneCoverage}}
+#' @family gene matching tools
+#' @export
+#' @examples
+#' validateGene("ATGGCTTA", "[transl_except=(pos:7..8,aa:TERM)]")
 validateGene <- function(sequence, header="", code=2L, allow_partial=FALSE, omit_first=FALSE) {
     if(length(sequence)!=1L || length(header)!=1L || is.na(header)) stop("Expected one CDS and header.")
     aa <- geneticCode(code)
@@ -121,6 +189,8 @@ validateGene <- function(sequence, header="", code=2L, allow_partial=FALSE, omit
 }
 
 
+#' Verify terminal exception coordinates in either orientation
+#' @noRd
 .terminal_exception <- function(header,bp,rem) {
     loc <- .tag(header,"location")
     span <- function(a,b) c(paste0(a,"..",b),if(a==b) as.character(a))

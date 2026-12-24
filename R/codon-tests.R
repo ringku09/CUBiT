@@ -1,4 +1,6 @@
 # All tests condition on the selected translation table. Raw counts, never RSCU.
+#' Validate complete sense-codon count matrices against a translation table
+#' @noRd
 .test_counts <- function(x,code) {
     if(is.list(x) && !is.null(x$concatenated)) x <- x$concatenated
     if(is.list(x) && !is.data.frame(x) && !is.null(x$counts)) {
@@ -18,17 +20,23 @@
     m <- m[,names(aa)[aa!="*"],drop=FALSE]
     list(m=m,code=code,fam=Filter(function(j) length(j)>1,.families(m,code)))
 }
+#' Validate the Monte Carlo sample size
+#' @noRd
 .test_B <- function(B) {
     if(length(B)!=1L || !is.numeric(B) || !is.finite(B) || B<1 || B!=floor(B))
         stop("B must be a positive integer.")
     B
 }
+#' Combine test rows and adjust their p-values
+#' @noRd
 .adjust_tests <- function(rows,adjust) {
     d <- do.call(rbind,rows)
     rownames(d) <- NULL
     d$adjusted <- stats::p.adjust(d$p,method=match.arg(adjust,stats::p.adjust.methods))
     d
 }
+#' Align background weights to the sense codon columns
+#' @noRd
 .null_weights <- function(m,background) {
     if(is.null(background)) return(rep(1,ncol(m)))
     if(!is.numeric(background) || any(!is.finite(background)) || any(background<=0) ||
@@ -36,13 +44,48 @@
         stop("Supply fixed positive weights named for all sense codons.")
     unname(background[colnames(m)])
 }
+#' Compute the Pearson or likelihood-ratio discrepancy
+#' @noRd
 .discrepancy <- function(o,e,g) {
     if(!g) return(sum((o-e)^2/e))
     k <- o>0
     2*sum(o[k]*log(o[k]/e[k]))
 }
+#' Calculate a Monte Carlo tail probability including the observed statistic
+#' @noRd
 .mc_tail <- function(sim,obs) (1+sum(sim>=obs-1e-10*abs(obs)))/(length(sim)+1)
 
+#' Test synonymous usage in each represented amino acid family
+#'
+#' @details codonBiasTest tests within-family preferences. The auto method uses
+#'   exact two-sided binomial tests for two codons, multinomial simulation if any
+#'   expected count is below five for larger families, and Pearson chi-square
+#'   otherwise. Explicit methods are chisq, G (asymptotic likelihood ratio) and
+#'   simulate. Tests assume independent codon choices under the specified model.
+#'   Significance alone does not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param method Use "auto", "chisq", "G", "simulate".
+#' @param background Fixed positive weights named for every sense codon, normalized
+#'   within each family. Default is uniform.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{globalBiasTest}}, \code{\link{codonEnrichmentTest}},
+#'   \code{\link{codonHomogeneityTest}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' codonBiasTest(dna, B = 99)
 codonBiasTest <- function(x,code=NULL,method="auto",background=NULL,B=1999L,adjust="BH") {
     method <- match.arg(method,c("auto","chisq","G","simulate"))
     B <- .test_B(B)
@@ -76,6 +119,31 @@ codonBiasTest <- function(x,code=NULL,method="auto",background=NULL,B=1999L,adju
     .adjust_tests(rows,adjust)
 }
 
+#' Estimate and test individual synonymous codon proportions
+#'
+#' @details codonEnrichmentTest uses marginal exact two-sided binomial tests. Tests
+#'   assume independent codon choices under the specified model. Significance alone
+#'   does not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param background Fixed positive weights named for every sense codon, normalized
+#'   within each family. Default is uniform.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{codonBiasTest}}, \code{\link{globalBiasTest}},
+#'   \code{\link{codonHomogeneityTest}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' codonEnrichmentTest(dna)
 codonEnrichmentTest <- function(x,code=NULL,background=NULL,adjust="BH") {
     a <- .test_counts(x,code)
     m <- a$m
@@ -98,6 +166,37 @@ codonEnrichmentTest <- function(x,code=NULL,background=NULL,adjust="BH") {
     .adjust_tests(rows,adjust)
 }
 
+#' Compare synonymous count tables across samples within each family
+#'
+#' @details codonHomogeneityTest compares samples within families, removing empty
+#'   margins. Auto selects Pearson for adequate expected counts, Fisher for sparse
+#'   two-by-two tables and fixed-margin Pearson simulation otherwise. Explicit
+#'   methods are chisq, G, fisher and simulate. Exact large tables may be expensive.
+#'   The displayed statistic is Pearson except for G, including when the p-value
+#'   comes from an exact test. Effects are Cohen's w or Cramer's V. Tests assume
+#'   independent codon choices under the specified model. Significance alone does
+#'   not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param method Use "auto", "chisq", "G", "simulate" or "fisher".
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{codonBiasTest}}, \code{\link{globalBiasTest}},
+#'   \code{\link{codonEnrichmentTest}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' codonHomogeneityTest(dna, B = 99)
 codonHomogeneityTest <- function(x,code=NULL,method="auto",B=1999L,adjust="BH") {
     method <- match.arg(method,c("auto","chisq","G","fisher","simulate"))
     B <- .test_B(B)
@@ -127,6 +226,30 @@ codonHomogeneityTest <- function(x,code=NULL,method="auto",B=1999L,adjust="BH") 
     .adjust_tests(rows,adjust)
 }
 
+#' Test A versus T and G versus C parity at third positions
+#'
+#' @details pr2Test tests A/(A+T) and G/(G+C) against one half at third positions.
+#'   Tests assume independent codon choices under the specified model. Significance
+#'   alone does not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param fourfold Use only synonymous fourfold blocks sharing the first two bases.
+#'   FALSE includes all sense codons.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{plotPR2}}, \code{\link{get_pr2}}, \code{\link{pr2_seqs}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' pr2Test(dna)
 pr2Test <- function(x,code=NULL,fourfold=TRUE,adjust="BH") {
     a <- .test_counts(x,code)
     m <- a$m
@@ -155,6 +278,33 @@ pr2Test <- function(x,code=NULL,fourfold=TRUE,adjust="BH") {
     .adjust_tests(rows,adjust)
 }
 
+#' Compare observed ENC with simulated synonymous assignments
+#'
+#' @details encTest uses the lower tail of simulated effective numbers of codons
+#'   with amino acid totals fixed. Its limits are central 95 percent null quantiles.
+#'   Tests assume independent codon choices under the specified model. Significance
+#'   alone does not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param background Fixed positive weights named for every sense codon, normalized
+#'   within each family. Default is uniform.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return Observed ENC, simulated mean, null limits and raw and adjusted p-values by sample.
+#' @seealso \code{\link{get_ENC}}, \code{\link{ComputeNEC}},
+#'   \code{\link{expectedENC}}, \code{\link{enc_ratio}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' encTest(dna, B = 99)
 encTest <- function(x,code=NULL,background=NULL,B=1999L,adjust="BH") {
     B <- .test_B(B)
     a <- .test_counts(x,code)
@@ -177,6 +327,33 @@ encTest <- function(x,code=NULL,background=NULL,B=1999L,adjust="BH") {
     .adjust_tests(rows,adjust)
 }
 
+#' Test the sum of family Pearson statistics under conditional multinomial sampling
+#'
+#' @details globalBiasTest sums family Pearson statistics per sample and simulates
+#'   independent multinomials conditional on each amino acid total. Tests assume
+#'   independent codon choices under the specified model. Significance alone does
+#'   not identify an evolutionary cause.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param background Fixed positive weights named for every sense codon, normalized
+#'   within each family. Default is uniform.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A table with sample, codon total, discrepancy, simulation count and raw and adjusted p-values.
+#' @seealso \code{\link{codonBiasTest}}, \code{\link{codonEnrichmentTest}},
+#'   \code{\link{codonHomogeneityTest}}
+#' @family codon count tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' globalBiasTest(dna, B = 99)
 globalBiasTest <- function(x,code=NULL,background=NULL,B=1999L,adjust="BH") {
     a <- .test_counts(x,code)
     w <- .null_weights(a$m,background)

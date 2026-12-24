@@ -1,15 +1,36 @@
+#' Display mean RSCU by codon
+#'
+#' @param x A cubit result or sample-by-codon RSCU matrix.
+#' @return Draws on the current graphics device for visual inspection.
+#' @seealso \code{\link{rscu_plot}}, \code{\link{rscu_plot2}},
+#'   \code{\link{rscu_plot3}}, \code{\link{plotRSCUHeatmap}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotRSCU(cubit(dna))
 plotRSCU <- function(x) {
     if(is.list(x) && is.matrix(x$rscu)) x <- x$rscu
     m <- .num(x)
     graphics::barplot(colMeans(m,na.rm=TRUE),las=2,cex.names=.6,col="#166E87",ylab="Mean RSCU")
     graphics::abline(h=1,lty=2)
 }
+#' Extract a summary table from a result or pass through its input
+#' @noRd
 .plot_data <- function(x) if(is.list(x) && !is.null(x$summary)) x$summary else x
+#' Validate group labels and drop empty levels
+#' @noRd
 .plot_group <- function(group,n) {
     if(is.null(group)) return(factor(rep("All",n)))
     if(length(group)!=n || anyNA(group)) stop("Supply one group per observation.")
     droplevels(as.factor(group))
 }
+#' Draw grouped scatter plots with optional regressions and reference lines
+#' @noRd
 .scatter_cub <- function(x,y,group,xlab,ylab,xlim=NULL,ylim=NULL,fit=FALSE,centroid=FALSE,curve=FALSE,parity=FALSE) {
     if(!is.numeric(x) || !is.numeric(y) || length(x)!=length(y)) stop("Missing numeric plot columns.")
     g <- .plot_group(group,length(x))
@@ -45,6 +66,27 @@ plotRSCU <- function(x) {
     if(fit && !length(models)) stop("Need variable GC3 within a group.")
     invisible(if(fit) {if(is.null(group)) models[[1]] else models} else centers)
 }
+#' Compare finite ENC and GC3s values with a reference curve for tables 1 and 11
+#'
+#' @details The standard curve is suppressed for table 2. For a mitochondrial
+#'   summary table supply code = 2 explicitly.
+#' @param x A cubit result or table with GC3s and ENC.
+#' @param group Optional group labels in sample order.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#'   available, otherwise 1.
+#' @return Group centers invisibly after drawing.
+#' @seealso \code{\link{get_ENC}}, \code{\link{ComputeNEC}},
+#'   \code{\link{expectedENC}}, \code{\link{enc_ratio}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotENC(cubit(dna))
 plotENC <- function(x,group=NULL,code=NULL) {
     if(is.null(code)) code <- if(is.null(x$code)) 1L else x$code
     geneticCode(code)
@@ -52,37 +94,160 @@ plotENC <- function(x,group=NULL,code=NULL) {
     .scatter_cub(d$GC3s,d$ENC,group,"GC3s","ENC",c(0,1),
                  range(c(20,61,d$ENC),finite=TRUE),curve=code!=2)
 }
+#' Plot GC12 against GC3 with a fitted regression line
+#'
+#' @details Regression describes association and cannot establish selection.
+#' @param x A cubit result or table with GC3 and GC12.
+#' @param group Optional group labels in sample order.
+#' @return An lm fit or a list of fits by group, invisibly.
+#' @seealso \code{\link{get_neutral}}, \code{\link{neutralityTest}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotNeutrality(cubit(dna))
 plotNeutrality <- function(x,group=NULL) {
     d <- .plot_data(x)
     .scatter_cub(d$GC3,d$GC12,group,"GC3","GC12",fit=TRUE)
 }
+#' Plot third-position ratios against parity lines
+#'
+#' @param x A cubit result or table with A3_AT3 and G3_GC3.
+#' @param group Optional group labels in sample order.
+#' @param centroid Mark the mean of complete PR2 coordinates per group.
+#' @return Group centers invisibly after drawing.
+#' @seealso \code{\link{get_pr2}}, \code{\link{pr2_seqs}}, \code{\link{pr2Test}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotPR2(cubit(dna))
 plotPR2 <- function(x,group=NULL,centroid=!is.null(group)) {
     d <- .plot_data(x)
     .scatter_cub(d$G3_GC3,d$A3_AT3,group,"G3 / (G3 + C3)","A3 / (A3 + T3)",
                  c(0,1),c(0,1),centroid=centroid,parity=TRUE)
 }
+#' Plot an unscaled numeric matrix
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @return The invisible heatmap result from stats::heatmap.
+#' @seealso \code{\link{plot_heatmap}}, \code{\link{plotConcordance}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotHeatmap(m)
 plotHeatmap <- function(x) {
     stats::heatmap(.num(x),scale="none",Rowv=NA,Colv=NA,
                    col=grDevices::hcl.colors(60,"BluYl"))
 }
+#' Display a heatmap of index correlations
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @return The invisible heatmap result from stats::heatmap.
+#' @seealso \code{\link{plot_heatmap}}, \code{\link{plotHeatmap}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotConcordance(m)
 plotConcordance <- function(x) plotHeatmap(concordance(x))
+#' Display the first two principal component scores
+#'
+#' @param x Nonnegative numeric matrix with samples in rows and codons or features
+#'   in columns.
+#' @return Draws on the current graphics device for visual inspection.
+#' @seealso \code{\link{codonPCA}}, \code{\link{clrTransform}},
+#'   \code{\link{ilrTransform}}, \code{\link{aitchison}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotPCA(m)
 plotPCA <- function(x) graphics::plot(codonPCA(x)$x[,1:2,drop=FALSE],pch=19,col="#156487")
+#' Plot sample coordinates on the first two correspondence axes
+#'
+#' @param x Nonnegative numeric matrix with samples in rows and codons or features
+#'   in columns.
+#' @return Draws on the current graphics device for visual inspection.
+#' @seealso \code{\link{codonCOA}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotCOA(m)
 plotCOA <- function(x) {
     a <- codonCOA(x)$rows
     if(ncol(a)<2) stop("Need two correspondence axes.")
     graphics::plot(a[,1],a[,2],pch=19,xlab="CA1",ylab="CA2",col="#16796E")
 }
+#' Display stacked base fractions by sequence
+#'
+#' @param x A composition table with id, A, C, G and T.
+#' @return Bar midpoint positions invisibly.
+#' @seealso \code{\link{strandAnalysis}}, \code{\link{composition}},
+#'   \code{\link{get_component}}, \code{\link{nucl_freq}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotComposition(composition(dna))
 plotComposition <- function(x) {
     a <- t(as.matrix(x[,c("A","C","G","T")]))
     graphics::barplot(a,names.arg=x$id,col=c("#166E87","#E3A038","#15766F","#8B618B"),
                       legend.text=rownames(a),ylab="Base fraction",las=2)
 }
+#' Plot bootstrap intervals for pairwise rank correlations
+#'
+#' @param x A table from indexStability().
+#' @return Draws on the current graphics device for visual inspection.
+#' @seealso \code{\link{plotRSCU}}, \code{\link{plotENC}},
+#'   \code{\link{plotNeutrality}}, \code{\link{plotPR2}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' set.seed(1)
+#' plotStability(indexStability(m, B = 99))
 plotStability <- function(x) {
     i <- seq_len(nrow(x))
     graphics::plot(x$rho,i,xlim=c(-1,1),xlab="Spearman rho",ylab="",yaxt="n",pch=19)
     graphics::segments(x$lower,i,x$upper,i)
     graphics::axis(2,at=i,labels=paste(x$first,x$second,sep="/"),las=1,cex.axis=.65)
 }
+#' Display thresholded correlations in a circular network
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param threshold Minimum absolute Spearman correlation for an edge.
+#' @return The edge table from codonNetwork(), invisibly.
+#' @seealso \code{\link{plotRSCU}}, \code{\link{plotENC}},
+#'   \code{\link{plotNeutrality}}, \code{\link{plotPR2}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotNetwork(m)
 plotNetwork <- function(x,threshold=0.7) {
     a <- .num(x)
     e <- codonNetwork(a,threshold)
@@ -97,6 +262,27 @@ plotNetwork <- function(x,threshold=0.7) {
     graphics::text(u*1.16,v*1.16,colnames(a),cex=.75)
     invisible(e)
 }
+#' Draw a bar plot of mean synonymous usage
+#'
+#' @param x A cubit result, a sample-by-codon RSCU matrix or a long table with
+#'   codon, rscu and AA or amino_acid.
+#' @param average Average finite RSCU values per codon, weighting each sample
+#'   equally. NULL preserves legacy matrix bar plots.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#'   available, otherwise 1.
+#' @param rscu_pdata A cubit result, a sample-by-codon RSCU matrix or a long table
+#'   with codon, rscu and AA or amino_acid.
+#' @return A ggplot or a patchwork composition when a key is included.
+#' @seealso \code{\link{plotRSCU}}, \code{\link{rscu_plot2}},
+#'   \code{\link{rscu_plot3}}, \code{\link{plotRSCUHeatmap}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   d <- rusc_seq("GCTGCCGCAGCG")
+#'   print(rscu_plot(d))
+#' }
 rscu_plot <- function(x=NULL,average=NULL,code=NULL,rscu_pdata=NULL) {
     if(!is.null(rscu_pdata)) {
         if(!is.null(x)) stop("Supply x or rscu_pdata, not both.")
@@ -106,6 +292,20 @@ rscu_plot <- function(x=NULL,average=NULL,code=NULL,rscu_pdata=NULL) {
         return(plotRSCU(x))
     rscu_plot3(x,if(is.null(average)) FALSE else average,code)
 }
+#' Display a numeric matrix with optional row groups and clustering
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param group Optional group labels in sample order.
+#' @param cluster Cluster both dimensions of a complete matrix.
+#' @return An invisible heatmap result or pheatmap object, depending on annotations and clustering.
+#' @seealso \code{\link{plotHeatmap}}, \code{\link{plotConcordance}}
+#' @family analysis plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plot_heatmap(m)
 plot_heatmap <- function(x,group=NULL,cluster=FALSE) {
     m <- .num(x)
     if(is.null(group) && !cluster && min(dim(m))>1 && all(is.finite(m)) &&

@@ -1,3 +1,23 @@
+#' Test a GC12 versus GC3 slope with optional phylogenetic covariance
+#'
+#' @details neutralityTest uses a two-sided slope t-test with ordinary least squares
+#'   or Brownian phylogenetic generalized least squares with fixed covariance.
+#'   Slopes are associations.
+#' @param x Coding sequences, a cubit analysis or a table with GC3 and GC12.
+#' @param slope Null slope of GC12 on GC3.
+#' @param tree Optional rooted ape phylo with branch lengths, positive definite
+#'   Brownian covariance and tips matching the id column exactly.
+#' @return A row with regression method, slope estimate, uncertainty and p-value.
+#' @seealso \code{\link{plotNeutrality}}, \code{\link{get_neutral}}
+#' @family profile tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' neutralityTest(dna)
 neutralityTest <- function(x,slope=0,tree=NULL) {
     if(is.character(x)) x <- composition(x)
     if(is.list(x) && !is.null(x$summary)) x <- x$summary
@@ -36,6 +56,8 @@ neutralityTest <- function(x,slope=0,tree=NULL) {
 
 # In Euclidean CLR space the multivariate linear model and distance-based
 # sums of squares are identical. Use explained SS for stable permutation ranks.
+#' Fit a constrained profile model and permute sample labels
+#' @noRd
 .profile_fit <- function(y,X,block,B) {
     n <- nrow(y)
     q <- qr(X)
@@ -57,6 +79,38 @@ neutralityTest <- function(x,slope=0,tree=NULL) {
                B=B,p=.mc_tail(perm,r))
 }
 
+#' Test global redundancy analysis of CLR profiles against predictors
+#'
+#' @details cubProfileTest uses one-way permanova in Euclidean CLR space, or
+#'   dispersion (at least three replicates per group), a label permutation screen
+#'   using between-group sums of squares of mean distances to refitted centroids
+#'   with square root of n/(n-1) correction. This screen assumes exchangeable
+#'   profiles under the null. \code{cubRdaTest} tests all predictors jointly using
+#'   CLR redundancy analysis. Both pseudo-F tests rank permutations by equivalent
+#'   explained variance. Blocks restrict permutations only. \code{cubMantelTest}
+#'   uses absolute pearson, spearman or kendall correlation of lower triangles,
+#'   permuting sample labels jointly on rows and columns. Randomization p-values
+#'   include the observed statistic. Assess exchangeability before inference.
+#' @param x Nonnegative numeric matrix with samples in rows and codons or features
+#'   in columns.
+#' @param predictors Numeric vector or data frame of complete explanatory variables
+#'   in sample order.
+#' @param block Optional matched set identifier per row. Each set contains each
+#'   group once. For RDA only, arbitrary exchangeability strata are permitted.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param pseudocount Value added before the centered log ratio (CLR)
+#'   transformation.
+#' @return A table of degrees of freedom, explained variance, pseudo-F statistic and permutation p-value.
+#' @seealso \code{\link{plotRDA}}, \code{\link{plotRDAHeatmap}},
+#'   \code{\link{get_rda}}
+#' @family profile tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' cubRdaTest(m, data.frame(site = rep(1:2, 4)), B = 99)
 cubRdaTest <- function(x,predictors,block=NULL,B=1999L,pseudocount=0.5) {
     y <- clrTransform(x,pseudocount)
     if(is.null(dim(predictors))) predictors <- data.frame(value=predictors)
@@ -66,6 +120,40 @@ cubRdaTest <- function(x,predictors,block=NULL,B=1999L,pseudocount=0.5) {
     .profile_fit(y,X,block,B)
 }
 
+#' Compare whole CLR profiles or screen for differences in dispersion
+#'
+#' @details cubProfileTest uses one-way permanova in Euclidean CLR space, or
+#'   dispersion (at least three replicates per group), a label permutation screen
+#'   using between-group sums of squares of mean distances to refitted centroids
+#'   with square root of n/(n-1) correction. This screen assumes exchangeable
+#'   profiles under the null. \code{cubRdaTest} tests all predictors jointly using
+#'   CLR redundancy analysis. Both pseudo-F tests rank permutations by equivalent
+#'   explained variance. Blocks restrict permutations only. \code{cubMantelTest}
+#'   uses absolute pearson, spearman or kendall correlation of lower triangles,
+#'   permuting sample labels jointly on rows and columns. Randomization p-values
+#'   include the observed statistic. Assess exchangeability before inference.
+#' @param x Nonnegative numeric matrix with samples in rows and codons or features
+#'   in columns.
+#' @param group Group labels in sample order. Factor levels determine contrast
+#'   order. At least two replicates per group.
+#' @param method Use "permanova" or "dispersion".
+#' @param block Optional matched set identifier per row. Each set contains each
+#'   group once. For RDA only, arbitrary exchangeability strata are permitted.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param pseudocount Value added before the centered log ratio (CLR)
+#'   transformation.
+#' @return A table with the test method, sample count, statistic and permutation p-value.
+#' @seealso \code{\link{neutralityTest}}, \code{\link{cubRdaTest}},
+#'   \code{\link{cubMantelTest}}
+#' @family profile tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' g <- rep(c("low", "high"), each = 4)
+#' cubProfileTest(m, g, B = 99)
 cubProfileTest <- function(x,group,method="permanova",block=NULL,B=1999L,pseudocount=0.5) {
     method <- match.arg(method,c("permanova","dispersion"))
     y <- clrTransform(x,pseudocount)
@@ -86,6 +174,33 @@ cubProfileTest <- function(x,group,method="permanova",block=NULL,B=1999L,pseudoc
     data.frame(method=method,n=n,statistic=obs,B=B,p=.mc_tail(sim,obs))
 }
 
+#' Test association of two labelled distance matrices by permutations
+#'
+#' @details cubProfileTest uses one-way permanova in Euclidean CLR space, or
+#'   dispersion (at least three replicates per group), a label permutation screen
+#'   using between-group sums of squares of mean distances to refitted centroids
+#'   with square root of n/(n-1) correction. This screen assumes exchangeable
+#'   profiles under the null. \code{cubRdaTest} tests all predictors jointly using
+#'   CLR redundancy analysis. Both pseudo-F tests rank permutations by equivalent
+#'   explained variance. Blocks restrict permutations only. \code{cubMantelTest}
+#'   uses absolute pearson, spearman or kendall correlation of lower triangles,
+#'   permuting sample labels jointly on rows and columns. Randomization p-values
+#'   include the observed statistic. Assess exchangeability before inference.
+#' @param x A labelled distance matrix or dist object.
+#' @param y Second distance matrix with the same sample labels.
+#' @param method One of "spearman", "pearson" or "kendall".
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @return One row with method, sample count, correlation, permutations and p-value.
+#' @seealso \code{\link{neutralityTest}}, \code{\link{cubRdaTest}},
+#'   \code{\link{cubProfileTest}}
+#' @family profile tests
+#' @export
+#' @examples
+#' set.seed(12)
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' cubMantelTest(dist(m), aitchison(m), B = 99)
 cubMantelTest <- function(x,y,method="pearson",B=1999L) {
     method <- match.arg(method,c("pearson","spearman","kendall"))
     distance <- function(z) {

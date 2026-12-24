@@ -1,4 +1,6 @@
 # Rows are probe IDs. Columns are samples. Do not guess probe-to-gene mappings.
+#' Align expression columns to treatment metadata
+#' @noRd
 .expression_input <- function(x,meta,ids,groups=NULL) {
     x <- as.matrix(x)
     meta <- as.data.frame(meta)
@@ -25,6 +27,37 @@
     list(x=x[unique(as.character(ids)),k,drop=FALSE],meta=meta[k,,drop=FALSE])
 }
 
+#' Compare mean expression by dose, time and compound
+#'
+#' @param ... Named list of compound groups.
+#' @param expr_data Numeric probe-by-sample matrix with row identifiers.
+#' @param attr_data Data frame with compound (or compound_name), dose, time and
+#'   optional group. Use sample_id or row names to match sample columns, otherwise
+#'   supply rows in sample order.
+#' @param probe_id Probe identifiers to average across rows.
+#' @param organism Optional title label. No external probe mapping is applied.
+#' @param com_annotate Display compound labels.
+#' @param multicore Compatibility argument. Only FALSE is supported.
+#' @param store Save gene_heatmap.pdf in the output directory.
+#' @param x_angle Tick label angle in degrees.
+#' @param legend_pos Right or bottom, in lowercase.
+#' @param tag Optional plot tag.
+#' @param tag_size Relative plot tag size.
+#' @param output_dir Existing destination directory for a saved PDF.
+#' @param error_call Reserved for compatibility.
+#' @return A patchwork graphic.
+#' @seealso \code{\link{tgx_heatmap}}
+#' @family expression heatmaps
+#' @export
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE) &&
+#'     requireNamespace("patchwork", quietly = TRUE)) {
+#'   x <- matrix(1:8, 2, dimnames = list(c("g1", "g2"), paste0("s", 1:4)))
+#'   a <- data.frame(compound = rep(c("a", "b"), each = 2), dose = "High",
+#'                   time = "24 hr", sample_id = colnames(x))
+#'   groups <- list(A = "a", B = "b")
+#'   gene_heatmap(groups, expr_data = x, attr_data = a, probe_id = "g1")
+#' }
 gene_heatmap <- function(..., expr_data, attr_data, probe_id, organism=NULL, com_annotate=TRUE,
                          multicore=FALSE, store=FALSE, x_angle=45, legend_pos="right",
                          tag=NULL, tag_size=1, output_dir=NULL, error_call=NULL) {
@@ -58,6 +91,32 @@ gene_heatmap <- function(..., expr_data, attr_data, probe_id, organism=NULL, com
     p
 }
 
+#' Plot probe means by treatment with sample group annotations
+#'
+#' @param group_list Named list of nonoverlapping compound vectors.
+#' @param ge_matrix Probe-by-sample expression matrix.
+#' @param metadata Data frame with compound (or compound_name), dose, time and
+#'   optional group. Use sample_id or row names to match sample columns, otherwise
+#'   supply rows in sample order.
+#' @param probes Probe row identifiers.
+#' @param dose Selected dose labels.
+#' @param time Selected time labels.
+#' @param names_format Hyphen-separated selection of compound, dose and time fields.
+#' @param annotation_compound Add compound annotations.
+#' @param annotation_legend Display the annotation legend.
+#' @param ... Additional arguments forwarded to the underlying plotting function.
+#' @return A pheatmap object.
+#' @seealso \code{\link{gene_heatmap}}
+#' @family expression heatmaps
+#' @export
+#' @examples
+#' if (requireNamespace("pheatmap", quietly = TRUE)) {
+#'   x <- matrix(1:8, 2, dimnames = list(c("g1", "g2"), paste0("s", 1:4)))
+#'   a <- data.frame(compound = rep(c("a", "b"), each = 2), dose = "High",
+#'                   time = "24 hr", sample_id = colnames(x))
+#'   groups <- list(A = "a", B = "b")
+#'   tgx_heatmap(groups, x, a, c("g1", "g2"))
+#' }
 tgx_heatmap <- function(group_list, ge_matrix, metadata, probes, dose="High", time="24 hr",
                         names_format="compound-dose-time", annotation_compound=FALSE,
                         annotation_legend=TRUE, ...) {

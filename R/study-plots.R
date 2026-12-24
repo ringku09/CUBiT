@@ -1,7 +1,40 @@
+#' Compare ENC and codon adaptation across groups
+#'
+#' @param x A table containing ENC and CAI.
+#' @param group Optional group labels in sample order.
+#' @return Group centers invisibly after drawing.
+#' @seealso \code{\link{calculateCAI}}, \code{\link{get_cai.enc}},
+#'   \code{\link{cai_seqs}}
+#' @family study plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotCAI(get_cai.enc(dna, 1:3))
 plotCAI <- function(x,group=NULL) {
     .scatter_cub(x$ENC,x$CAI,group,"ENC","CAI",ylim=c(0,1))
 }
 
+#' Compare P2 distributions by gene or group
+#'
+#' @details P2 = (WWC + SST) / (WWY + SSY), where W means A or T, S means G or C and
+#'   Y means C or T. A zero denominator gives NA.
+#' @param x A vector of P2 fractions, a cubit result or a table with P2 or p2.
+#' @param group Optional group labels in sample order.
+#' @return Draws on the current graphics device for visual inspection.
+#' @seealso \code{\link{p2Components}}, \code{\link{get_p2}}, \code{\link{rscu2p2}}
+#' @family study plots
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' plotP2(cubit(dna))
 plotP2 <- function(x,group=NULL) {
     d <- .plot_data(x)
     if(is.data.frame(d)) {
@@ -16,6 +49,8 @@ plotP2 <- function(x,group=NULL) {
     graphics::abline(h=.5,lty=2,col="grey40")
 }
 
+#' Extract and group finite ENC ratios
+#' @noRd
 .ratios <- function(x,group) {
     if(is.data.frame(x)) {
         if(all(c("ENC","expected") %in% names(x))) x <- .ratio(x$expected-x$ENC,x$expected)
@@ -25,6 +60,17 @@ plotP2 <- function(x,group=NULL) {
     g <- .plot_group(group,length(x))
     split(x[is.finite(x)],g[is.finite(x)],drop=TRUE)
 }
+#' Show ENC ratio densities with shaded interquartile ranges
+#'
+#' @param x A numeric vector of ENC ratios, a ratio table or encTest output.
+#' @param group Optional group labels in sample order.
+#' @return A list of density estimates, invisibly.
+#' @seealso \code{\link{get_ENC}}, \code{\link{ComputeNEC}},
+#'   \code{\link{expectedENC}}, \code{\link{enc_ratio}}
+#' @family study plots
+#' @export
+#' @examples
+#' plotENCDensity(c(-0.8, -0.1, 0.1, 0.3, 0.4, -0.1, 0.01, 0.6))
 plotENCDensity <- function(x,group=NULL) {
     v <- .ratios(x,group)
     if(any(vapply(v,function(z) length(unique(z))<2,TRUE))) stop("Need variation in each group.")
@@ -43,6 +89,18 @@ plotENCDensity <- function(x,group=NULL) {
     if(length(v)>1) graphics::legend("topright",names(ds),col=pal,lty=1,bty="n")
     invisible(ds)
 }
+#' Show percentages of sequences per ENC ratio bin
+#'
+#' @param x A numeric vector of ENC ratios, a ratio table or encTest output.
+#' @param group Optional group labels in sample order.
+#' @param breaks Increasing ratio bin boundaries covering every finite value.
+#' @return A matrix of percentages by bin and group, invisibly.
+#' @seealso \code{\link{get_ENC}}, \code{\link{ComputeNEC}},
+#'   \code{\link{expectedENC}}, \code{\link{enc_ratio}}
+#' @family study plots
+#' @export
+#' @examples
+#' plotENCRatio(c(-0.8, -0.1, 0.1, 0.3, 0.4, -0.1, 0.01, 0.6))
 plotENCRatio <- function(x,group=NULL,breaks=c(-Inf,-.1,.1,.3,Inf)) {
     v <- .ratios(x,group)
     if(!is.numeric(breaks) || length(breaks)<2 || anyNA(breaks) ||
@@ -58,6 +116,8 @@ plotENCRatio <- function(x,group=NULL,breaks=c(-Inf,-.1,.1,.3,Inf)) {
     invisible(m)
 }
 
+#' Draw a matrix with optional group annotations
+#' @noRd
 .annotated_map <- function(x,group,cluster,columns=NULL,...) {
     if(!requireNamespace("pheatmap",quietly=TRUE)) stop("Install pheatmap to draw annotated maps.")
     m <- .num(x)
@@ -78,6 +138,29 @@ plotENCRatio <- function(x,group=NULL,breaks=c(-Inf,-.1,.1,.3,Inf)) {
     opts$cluster_cols <- cluster && ncol(m)>1
     invisible(do.call(pheatmap::pheatmap,opts))
 }
+#' Annotate an RSCU matrix by amino acid and sample group
+#'
+#' @param x A cubit result or sample-by-codon RSCU matrix.
+#' @param group Optional group labels in sample order.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid). NULL uses the analysis code when
+#'   available, otherwise 1.
+#' @param cluster Cluster both dimensions of a complete matrix.
+#' @param ... Additional arguments forwarded to the underlying plotting function.
+#' @return An invisible pheatmap object.
+#' @seealso \code{\link{plotRSCU}}, \code{\link{rscu_plot}},
+#'   \code{\link{rscu_plot2}}, \code{\link{rscu_plot3}}
+#' @family study plots
+#' @export
+#' @examples
+#' if (requireNamespace("pheatmap", quietly = TRUE)) {
+#'   set.seed(12)
+#'   aa <- geneticCode()
+#'   sense <- names(aa)[aa != "*"]
+#'   dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                   letters[1:8])
+#'   plotRSCUHeatmap(cubit(dna))
+#' }
 plotRSCUHeatmap <- function(x,group=NULL,code=NULL,cluster=FALSE,...) {
     if(is.list(x) && is.matrix(x$rscu)) {
         if(is.null(code)) code <- x$code
@@ -90,9 +173,42 @@ plotRSCUHeatmap <- function(x,group=NULL,code=NULL,cluster=FALSE,...) {
     ann <- data.frame(AA=unname(aa),row.names=colnames(m))
     .annotated_map(m,group,cluster,ann,...)
 }
+#' Display a numeric matrix of RDA scores or loadings
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param group Optional group labels in sample order.
+#' @param cluster Cluster both dimensions of a complete matrix.
+#' @param ... Additional arguments forwarded to the underlying plotting function.
+#' @return An invisible pheatmap object.
+#' @seealso \code{\link{plotRDA}}, \code{\link{get_rda}}, \code{\link{cubRdaTest}}
+#' @family study plots
+#' @export
+#' @examples
+#' if (requireNamespace("pheatmap", quietly = TRUE)) {
+#'   m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#'   rownames(m) <- letters[1:8]
+#'   plotRDAHeatmap(m)
+#' }
 plotRDAHeatmap <- function(x,group=NULL,cluster=FALSE,...) {
     .annotated_map(x,group,cluster,...)
 }
+#' Plot constrained ordination scores and predictor correlations
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param predictors Numeric predictor matrix in matching row order.
+#' @param group Optional group labels in sample order.
+#' @return A list containing scores, correlations and R2, invisibly.
+#' @seealso \code{\link{plotRDAHeatmap}}, \code{\link{get_rda}},
+#'   \code{\link{cubRdaTest}}
+#' @family study plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' env <- cbind(temp = 1:8, site = c(1:4, 4:1))
+#' plotRDA(m, env)
 plotRDA <- function(x,predictors,group=NULL) {
     a <- .num(x)
     b <- .num(predictors)
@@ -117,6 +233,19 @@ plotRDA <- function(x,predictors,group=NULL) {
     }
     invisible(list(scores=z,correlations=arrows,R2=fit$R2))
 }
+#' Show the percentage of variance explained by each principal component
+#'
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @return Percentage of variance by component, invisibly.
+#' @seealso \code{\link{codonPCA}}, \code{\link{clrTransform}},
+#'   \code{\link{ilrTransform}}, \code{\link{aitchison}}
+#' @family study plots
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' plotScree(m)
 plotScree <- function(x) {
     if(!inherits(x,"prcomp")) x <- codonPCA(x)
     v <- x$sdev^2
@@ -126,6 +255,21 @@ plotScree <- function(x) {
                       ylab="Variance explained (%)",col="#166E87")
     invisible(pct)
 }
+#' Draw a labelled tree with optional tip groups in five layouts
+#'
+#' @param tree An ape phylo object with unique tip labels.
+#' @param group Labels in tip order or named by tip.
+#' @param layout Choose fan, phylogram, cladogram, unrooted or radial.
+#' @param ... Additional arguments to ape::plot.phylo.
+#' @return The input tree invisibly after drawing.
+#' @seealso \code{\link{get_tree}}, \code{\link{plotTreeAlignment}}
+#' @family study plots
+#' @export
+#' @examples
+#' if (requireNamespace("ape", quietly = TRUE)) {
+#'   tree <- ape::read.tree(text = "((a:1,b:2):2,(c:2,d:1):2);")
+#'   plotPhylogeny(tree)
+#' }
 plotPhylogeny <- function(tree,group=NULL,layout="fan",...) {
     if(!requireNamespace("ape",quietly=TRUE)) stop("Install ape for phylogenetic plots.")
     layout <- match.arg(layout,c("fan","phylogram","cladogram","unrooted","radial"))
@@ -140,6 +284,21 @@ plotPhylogeny <- function(tree,group=NULL,layout="fan",...) {
     if(!is.null(group)) graphics::legend("topleft",levels(g),col=pal,pch=16,bty="n",cex=.75)
     invisible(tree)
 }
+#' Align nucleotide tiles with the corresponding phylogeny tips
+#'
+#' @param tree An ape phylo object with unique tip labels.
+#' @param alignment Named aligned DNA strings, one per tip.
+#' @param sites Optional one-based alignment column indices.
+#' @return The site matrix in display order, invisibly.
+#' @seealso \code{\link{get_tree}}, \code{\link{plotPhylogeny}}
+#' @family study plots
+#' @export
+#' @examples
+#' if (requireNamespace("ape", quietly = TRUE)) {
+#'   tree <- ape::read.tree(text = "((a:1,b:2):2,(c:2,d:1):2);")
+#'   aln <- c(d = "TC-T", b = "AGGT", c = "TTTT", a = "TGCA")
+#'   plotTreeAlignment(tree, aln, 2:4)
+#' }
 plotTreeAlignment <- function(tree,alignment,sites=NULL) {
     if(!requireNamespace("ape",quietly=TRUE)) stop("Install ape for phylogenetic plots.")
     if(!inherits(tree,"phylo") || anyDuplicated(tree$tip.label) || !is.character(alignment) ||

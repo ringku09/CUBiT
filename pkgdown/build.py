@@ -7,7 +7,7 @@ P=Path('pkgdown')
 D=Path('docs')
 D.mkdir(exist_ok=True)
 if '--reuse' not in sys.argv:
-    subprocess.run(['Rscript','-e','pkgdown::build_site(new_process=FALSE,install=FALSE,preview=FALSE)'],check=True)
+    subprocess.run(['Rscript','-e','pkgdown::build_articles(lazy=FALSE)'],check=True)
 repo='https://github.com/ringku09/cubit'
 version=re.search('Version: (.*)',Path('DESCRIPTION').read_text())[1]
 for asset in ['styles.css','app.js','mark.svg']:
@@ -35,11 +35,19 @@ def page(key,title,body):
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>""")
-usage=[]
-for topic in ['cubit','cubTests']:
-    rd=Path('man/'+topic+'.Rd').read_text()
-    usage+=re.split(r'\n(?=\w)',rd.split('\\usage{')[1].split('\n}')[0].strip())
-signatures={u.split('(')[0]:re.sub(' +',' ',u.replace('\n',' ').strip()) for u in usage}
+# Use R's help renderer for all function text, links and examples.
+subprocess.run(['Rscript','pkgdown/reference.R'],check=True)
+signatures={}
+brief={}
+topics={}
+for rd in Path('man').glob('*.Rd'):
+    source=rd.read_text()
+    n=re.search(r'\\name\{([^}]+)\}',source)[1]
+    doc=H.parse(str(Path('.pkgdown-output/help',rd.stem+'.html')),parser=H.HTMLParser(encoding='utf-8'))
+    topics[n]={h.text_content():h.getnext() for h in doc.xpath('//h3')}
+    assert {'Usage','Value','Examples','See Also'} <= topics[n].keys(),n
+    brief[n]=' '.join(doc.xpath('//h2')[0].text_content().split())
+    signatures[n]=topics[n]['Usage'].text_content().strip()
 assert set(signatures)==set(re.findall(r'export\((.+)\)',Path('NAMESPACE').read_text()))
 search=[]
 def add(t,detail,url):search.append([t,detail,url])
@@ -80,12 +88,6 @@ tests={'codon-tests':'Synonymous codon tests','group-tests':'Group comparisons a
 groups['study-plots']='Comparative graphics and phylogeny'
 groups.update({'record-audit':'GenBank and quality control','comparisons':'Codon comparisons','workflow':'Reports and export'})
 groups.update(tests)
-r=extract('reference/cubit')
-extra=extract('reference/cubTests')
-test_args={norm(n.text_content()):norm(n.getnext().text_content()) for n in extra.xpath('.//dt')}
-args={norm(n.text_content()):norm(n.getnext().text_content()) for n in r.xpath('.//dt')}
-brief=dict(row.split(' ',1) for row in (P/'functions.txt').read_text().splitlines() if row)
-assert set(brief)==set(signatures),set(brief)^set(signatures)
 ref=side=''
 for stem,g in groups.items():
     src=Path('R',stem+'.R').read_text()
@@ -94,17 +96,27 @@ for stem,g in groups.items():
     ref+=f'<section class="group" id="topic-{stem}"><h2>{g}</h2>'
     for n in names:
         add(n+'()',brief[n],'reference.html#'+n)
-        params=''.join(f'<dt>{k}</dt><dd>{escape(v)}</dd>' for k,v in (test_args if stem in tests else args).items() if re.search(r'[(,] *'+re.escape(k)+r' *(?:=|,|\))',signatures[n]))
+        topic=topics[n]
+        params=''
+        if 'Arguments' in topic:
+            for key,desc_node in (row.xpath('./td') for row in topic['Arguments'].xpath('.//tr')):
+                params+=f'<dt>{escape(norm(key.text_content()))}</dt><dd>{escape(norm(desc_node.text_content()))}</dd>'
         notes=''
+        for heading in ['Details','Value','Examples','References','See Also']:
+            if heading in topic:
+                content=topic[heading]
+                notes+=f'<h3>{heading}</h3>'
+                while content is not None and content.tag!='h3':
+                    notes+=render(content)
+                    content=content.getnext()
         if stem in tests:
-            notes=''.join('<p>'+escape(norm(para.text_content()))+'</p>' for para in extra.xpath('.//*[@id="details"]/p') if n in para.text_content().split())
             notes+='<p><a href="statistical-tests.html">See worked examples →</a></p>'
-        ref+=f'<details id="{n}"><summary><code>{n}()</code> {brief[n]}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl>{notes}<a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
+        ref+=f'<details id="{n}"><summary><code>{n}()</code> {escape(brief[n])}</summary><pre><code>{escape(signatures[n])}</code></pre><dl>{params}</dl>{notes}<a href="{repo}/blob/main/R/{stem}.R">View source ↗</a></details>'
     ref+='</section>'
 assert ref.count('<details')==len(signatures)
 page('reference','Function reference',f"""<div class="wrap reading"><aside><b>By topic</b>{side}</aside><article>
 <div class="eyebrow">R package · {len(signatures)} functions</div><h1>Function reference</h1>
-<p>Choose a function to see its call, arguments and source.</p>
+<p>Choose a function to see arguments, return values, examples and related functions.</p>
 <input type="search" id="filter" aria-label="Filter functions" placeholder="Filter by function or keyword"><p id="count" role="status"></p>{ref}</article></div>""")
 maps=[('circle','Circular','circular-reference','Inspect the two strands and gene-level GC3 values on a simulated mitochondrial genome.'),
 ('linear','Linear','linear-reference-and-sequence-tracks','Compare sequence windows with values matched to gene identifiers.'),

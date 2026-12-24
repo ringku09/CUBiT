@@ -1,4 +1,6 @@
 # Use synthetic FASTA labels to avoid aligner truncation of sample names.
+#' Align study sequences for distance estimation
+#' @noRd
 .align_study <- function(x, method) {
     d <- tempfile()
     dir.create(d)
@@ -26,6 +28,26 @@
     stats::setNames(y[ids],names(x))
 }
 
+#' Align or use aligned sequences and infer a neighbour-joining tree
+#'
+#' @details Use none only for prealigned sequences. The default alignment requires
+#'   an external executable.
+#' @param phylo_seqs Named DNA character vector with three or more samples.
+#' @param align_method ClustalW, ClustalOmega or Muscle (v5) on PATH, or none for an
+#'   existing alignment.
+#' @param dist_model DNA distance model passed to ape.
+#' @param circular Draw a fan tree if TRUE.
+#' @param plot Whether to draw the tree.
+#' @return An ape phylo tree, invisibly.
+#' @seealso \code{\link{plotPhylogeny}}, \code{\link{plotTreeAlignment}}
+#' @family tree inference
+#' @export
+#' @examples
+#' if (requireNamespace("ape", quietly = TRUE)) {
+#'   s <- c(a = "ACGTACGTACGT", b = "ACGTACGTACGA",
+#'          c = "ACGTACGCACGA", d = "ACGTACGCACGT")
+#'   get_tree(s, "none", plot = FALSE)
+#' }
 get_tree <- function(phylo_seqs, align_method="ClustalW", dist_model="K80",
                      circular=TRUE, plot=TRUE) {
     if(!requireNamespace("ape",quietly=TRUE)) stop("Install the ape package for phylogeny.")

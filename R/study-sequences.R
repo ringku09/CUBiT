@@ -1,4 +1,17 @@
 # First complete ATG-initiated region on the supplied strand.
+#' Find the first complete ATG-to-stop region on the given strand
+#'
+#' @param dna_sequence One forward DNA string. Only ATG starts are searched.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid).
+#' @return A coding string including its stop, or NULL if no complete region is
+#'   found.
+#' @seealso \code{\link{sim_dna}}, \code{\link{generate_random_dna}},
+#'   \code{\link{fill_emtdf}}, \code{\link{reshape_codon}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' extract_codon_region("CATGCTAACCTAA")
 extract_codon_region <- function(dna_sequence, code=1L) {
     s <- .dna(as.character(dna_sequence))
     if(length(s)!=1L || grepl("[^ACGT]",s)) stop("Supply one unambiguous DNA string.")
@@ -15,14 +28,39 @@ extract_codon_region <- function(dna_sequence, code=1L) {
     NULL
 }
 
+#' Check synthetic sequence lengths
+#' @noRd
 .valid_length <- function(n) {
     if(!is.numeric(n) || length(n)!=1L || !is.finite(n) || n<0 ||
        n!=floor(n) || n>.Machine$integer.max) stop("Expected a nonnegative integer length.")
     as.integer(n)
 }
+#' Sample an exact number of equally probable DNA bases
+#'
+#' @param length Number of independent uniform DNA bases to sample.
+#' @return One synthetic DNA string.
+#' @seealso \code{\link{extract_codon_region}}, \code{\link{generate_random_dna}},
+#'   \code{\link{fill_emtdf}}, \code{\link{reshape_codon}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' set.seed(42)
+#' sim_dna(12)
 sim_dna <- function(length) {
     paste0(sample(c("A","T","G","C"),.valid_length(length),replace=TRUE),collapse="")
 }
+#' Draw a random DNA string in an inclusive length range
+#'
+#' @param min_len Minimum length inclusive.
+#' @param max_len Maximum length inclusive.
+#' @return One synthetic DNA string.
+#' @seealso \code{\link{extract_codon_region}}, \code{\link{sim_dna}},
+#'   \code{\link{fill_emtdf}}, \code{\link{reshape_codon}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' set.seed(42)
+#' generate_random_dna(10, 15)
 generate_random_dna <- function(min_len=40, max_len=50) {
     a <- .valid_length(min_len)
     b <- .valid_length(max_len)
@@ -30,6 +68,8 @@ generate_random_dna <- function(min_len=40, max_len=50) {
     sim_dna(a + (sample.int(as.double(b)-a+1,1)-1))
 }
 
+#' Normalize gene order tables
+#' @noRd
 .gene_table <- function(df) {
     if(!is.data.frame(df)) stop("Expected a data frame.")
     if(!"Gene" %in% names(df) && "id" %in% names(df)) df$Gene <- df$id
@@ -37,6 +77,19 @@ generate_random_dna <- function(min_len=40, max_len=50) {
     df$Gene <- as.character(df$Gene)
     df
 }
+#' Fill missing gene labels using a matching reference table
+#'
+#' @param df Empty data frame or gene table with Gene, Start and End columns.
+#' @param reference_df Reference data frame with a Gene column in matching row
+#'   order.
+#' @return Data frame aligned to reference gene labels.
+#' @seealso \code{\link{extract_codon_region}}, \code{\link{sim_dna}},
+#'   \code{\link{generate_random_dna}}, \code{\link{reshape_codon}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' d <- data.frame(Gene = c("A", "B"), Start = c("ATG", "ATA"), End = c("TAG", "TAA"))
+#' fill_emtdf(data.frame(), d)
 fill_emtdf <- function(df, reference_df) {
     ref <- .gene_table(reference_df)
     if(!is.data.frame(df)) stop("Expected a data frame.")
@@ -53,6 +106,18 @@ fill_emtdf <- function(df, reference_df) {
     }
     df
 }
+#' Reshape start and end triplets to one row per species
+#'
+#' @param df Data frame with Gene, Start and End columns.
+#' @param name Species label for the output row.
+#' @return One row per species with start and end columns for each gene.
+#' @seealso \code{\link{extract_codon_region}}, \code{\link{sim_dna}},
+#'   \code{\link{generate_random_dna}}, \code{\link{fill_emtdf}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' d <- data.frame(Gene = c("A", "B"), Start = c("ATG", "ATA"), End = c("TAG", "TAA"))
+#' reshape_codon(d, "sample")
 reshape_codon <- function(df, name) {
     df <- .gene_table(df)
     if(length(name)!=1 || is.na(name) || !nrow(df) || !all(c("Start","End") %in% names(df)) ||
@@ -64,6 +129,22 @@ reshape_codon <- function(df, name) {
     out
 }
 
+#' Score changes to the two neighbours of each circular gene
+#'
+#' @details The first and last genes are neighbours on the circle. Direction
+#'   matters.
+#' @param benchmark Unique gene labels in circular order.
+#' @param species List of gene orders, optionally named. Alternating headers and
+#'   orders are also accepted.
+#' @return A list containing result (scores by gene), count, rs (sample totals) and
+#'   cnt.
+#' @seealso \code{\link{extract_codon_region}}, \code{\link{sim_dna}},
+#'   \code{\link{generate_random_dna}}, \code{\link{fill_emtdf}}
+#' @family sequence utilities
+#' @export
+#' @examples
+#' order1 <- c("A", "B", "C", "D")
+#' getResult(order1, list(x = rev(order1)))
 getResult <- function(benchmark, species) {
     b <- trimws(benchmark)
     if(length(b)<2 || anyNA(b) || any(!nzchar(b)) || anyDuplicated(b))

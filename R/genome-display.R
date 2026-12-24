@@ -2,26 +2,30 @@
 # Quick start: library(cubit); demoGenome("linear")
 # See demoGenome below for five reproducible examples.
 #
-#' Draw a genome map using base graphics
+#' Draw circular, linear, comparative, ideogram or genome-wide maps
 #'
-#' @param x Feature data frame. start and end are 1-based inclusive coordinates
-#'   on the reference. Optional columns: label, strand (+, -, *), type, seqid,
-#'   genome, numeric metrics. Circular start > end means an origin crossing.
-#'   Use one row per segment. Overlapping features can overplot. Annotations
-#'   must be supplied, and are never inferred from sequence alone.
-#' @param genome_length Positive length, or named lengths keyed by seqid
-#'   (ideogram, genomewide) or genome (comparative, one reference per genome).
-#'   For one FASTA or DNA string the length may be omitted.
+#' @details Supply one-based inclusive coordinates. With an explicit step, only
+#'   complete windows are used. Circular windows wrap across the origin. Skew is (G
+#'   - C) / (G + C) and is missing for windows without G and C.
+#' @param x Feature data frame. start and end are 1-based inclusive coordinates on
+#'   the reference. Optional columns: label, strand (+, -, *), type, seqid, genome,
+#'   numeric metrics. Circular start > end means an origin crossing. Use one row per
+#'   segment. Overlapping features can overplot. Annotations must be supplied, and
+#'   are never inferred from sequence alone.
+#' @param genome_length Positive length, or named lengths keyed by seqid (ideogram,
+#'   genomewide) or genome (comparative, one reference per genome). For one FASTA or
+#'   DNA string the length may be omitted.
 #' @param title Short title for the plot.
-#' @param sequence One DNA string or single-record reference FASTA path for
-#'   circular or linear plots. Bases other than ACGT are excluded from GC.
-#' @param window Nonoverlapping window width in bp. Last window may be shorter.
-#' @param metric Numeric feature column. Fraction columns use a 0 to 1 scale.
-#'   Other columns use a scale from zero to their observed maximum. Negative
-#'   values are unsupported. NA indicates unmeasured features.
+#' @param sequence One DNA string or single-record reference FASTA path for circular
+#'   or linear plots. Bases other than ACGT are excluded from GC.
+#' @param window Window width in bases. With no explicit step, the last bin can be
+#'   shorter.
+#' @param metric Numeric feature column. Fraction columns use a 0 to 1 scale. Other
+#'   columns use a scale from zero to their observed maximum. Negative values are
+#'   unsupported. NA indicates unmeasured features.
 #' @param colors Named feature colors. Extra types receive automatic colors.
-#' @param layout auto, circular, linear, comparative, ideogram or genomewide.
-#'   Auto uses genome groups, then seqid, then declared topology, otherwise linear.
+#' @param layout auto, circular, linear, comparative, ideogram or genomewide. Auto
+#'   uses genome groups, then seqid, then declared topology, otherwise linear.
 #' @param topology Explicit circular or linear topology for automatic selection.
 #' @param tracks Single-reference track names: genes, GC, GCskew and optional
 #'   numeric column names. Circular supports one feature metric. Linear supports
@@ -30,11 +34,17 @@
 #' @param legend Show the color key.
 #' @param features Alternative name for x, for earlier scripts.
 #' @param file Optional PDF, SVG or PNG path. Defaults to the active device.
-#' @return Invisible list with layout, lengths, tracks and window statistics.
-#' @examples
-#' plotGenome(exampleGenome(), 16000, layout="circular", metric="GC3")
-#' demoGenome("comparative")
+#' @param step Optional positive start increment up to window size for complete
+#'   sliding windows.
+#' @return An invisible list with layout, lengths, tracks and bins, including GC
+#'   fractions and GC skew when requested.
+#' @seealso \code{\link{demoGenome}}, \code{\link{exampleGenome}}
+#' @family genome maps
 #' @export
+#' @examples
+#' plotGenome(exampleGenome(), 16000, layout = "circular", metric = "GC3")
+#' m <- plotGenome(sequence = "ACGTACGT", layout = "circular", window = 4, step = 1)
+#' m$bins
 plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL,
   window=200, metric=NULL, colors=c(CDS="#11698A",tRNA="#DE9327",rRNA="#209A85",
   control="#9861AB",gene="#11698A"),layout="auto",topology=NULL,tracks=NULL,
@@ -241,6 +251,8 @@ plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL
   invisible(list(layout=layout,lengths=genome_length,tracks=tracks,bins=bins))
 }
 
+#' Render multi-reference feature panels
+#' @noRd
 .cubPanels <- function(f,lens,group,layout,title,genes,labels,showKey,key,colors,
                        metrics,scaleMax,bins,gc,skew){
   ink <- "#19334B"
@@ -371,9 +383,14 @@ plotGenome <- function(x=NULL, genome_length=NULL, title="Genome", sequence=NULL
   if(showKey && length(key)) graphics::legend(.48,-.36,xjust=.5,horiz=TRUE,legend=names(key),
     fill=key,bty="n",border=NA,text.col=ink,cex=min(.86,5.4/length(key)))
 }
-#' Synthetic data for demonstrating plotGenome. No measured genome or scores.
-#' @return An illustrative feature table for a 16,000 bp circle.
+#' Return annotations for the simulated 16,000 bp circle
+#'
+#' @return A data frame of synthetic features and illustrative scores.
+#' @seealso \code{\link{plotGenome}}, \code{\link{demoGenome}}
+#' @family genome maps
 #' @export
+#' @examples
+#' head(exampleGenome())
 exampleGenome <- function(){
   labs <- c("F","12S","V","16S","L1","ND1","I","Q","M","ND2","W","A","N",
             "C","Y","COX1","S1","D","COX2","K","ATP8","ATP6","COX3","G",
@@ -388,10 +405,17 @@ exampleGenome <- function(){
              type=type,label=labs,GC3=ifelse(type=="CDS",.48+.31*sin(seq_along(w)),NA))
 }
 
-#' Draw a reproducible, simulated example for any supported layout
-#' @param layout circular, linear, comparative, ideogram or genomewide.
-#' @param file Optional output file.
+#' Draw a simulated example of a genome layout
+#'
+#' @param layout One of "circular", "linear", "comparative", "ideogram" or
+#'   "genomewide".
+#' @param file Optional PDF, PNG or SVG output path.
+#' @return The plotGenome result invisibly.
+#' @seealso \code{\link{plotGenome}}, \code{\link{exampleGenome}}
+#' @family genome maps
 #' @export
+#' @examples
+#' demoGenome("linear")
 demoGenome <- function(layout="circular",file=NULL){
   layout <- match.arg(layout,c("circular","linear","comparative","ideogram","genomewide"))
   f <- exampleGenome()

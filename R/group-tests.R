@@ -1,9 +1,13 @@
+#' Prepare numeric features for univariate tests
+#' @noRd
 .features_test <- function(x) {
     if(is.numeric(x) && is.null(dim(x))) x <- matrix(x,ncol=1,dimnames=list(names(x),"value"))
     m <- .num(x)
     if(anyDuplicated(colnames(m))) stop("Use unique feature names.")
     m
 }
+#' Check group membership and matched blocks
+#' @noRd
 .design <- function(group,n,block=NULL) {
     if(length(group)!=n || anyNA(group)) stop("One group per sample is required.")
     g <- droplevels(as.factor(group))
@@ -14,6 +18,8 @@
     }
     g
 }
+#' Generate permutations within exchangeable sets
+#' @noRd
 .shuffle <- function(n,block) {
     if(is.null(block)) return(sample.int(n))
     ix <- seq_len(n)
@@ -21,6 +27,8 @@
     ix
 }
 
+#' Test one feature across groups
+#' @noRd
 .group_one <- function(y,g,block,method,B) {
     k <- nlevels(g)
     paired <- !is.null(block)
@@ -99,6 +107,43 @@
     ans
 }
 
+#' Compare numeric indices between independent or matched groups
+#'
+#' @aliases cubTests
+#' @details cubGroupTest supports wilcoxon, welch and student for two independent
+#'   groups, kruskal, anova and welch_anova for two or more. With complete matched
+#'   blocks use paired_t or signed_rank for two groups or friedman for two or more.
+#'   Auto selects rank tests. Permutation uses absolute mean difference or
+#'   between-group sum of squares, shuffling within blocks if supplied. Nonfinite
+#'   entries remove individual samples or entire matched sets per feature. Two-group
+#'   estimates are second minus first in factor order, using means, medians for rank
+#'   tests, or median paired differences for signed ranks. Rank tests concern
+#'   distributions or symmetric differences. \code{cubPostHoc} repeats two-group
+#'   tests with joint adjustment across all contrasts and features.
+#'   \code{differentialCodonTest} uses synonymous proportions per sample, treating
+#'   absent families as missing.
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param group Group labels in sample order. Factor levels determine contrast
+#'   order. At least two replicates per group.
+#' @param method Choose "auto" for rank tests or specify a test from the details.
+#' @param block Optional matched set identifier per row. Each set contains each
+#'   group once. For RDA only, arbitrary exchangeability strata are permitted.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{compareCUB}}, \code{\link{cubPostHoc}},
+#'   \code{\link{differentialCodonTest}}, \code{\link{cubDiagnostics}}
+#' @family group comparisons
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' g <- rep(c("low", "high"), each = 4)
+#' cubGroupTest(m, g)
 cubGroupTest <- function(x,group,method="auto",block=NULL,B=1999L,adjust="BH") {
     m <- .features_test(x)
     g <- .design(group,nrow(m),block)
@@ -116,6 +161,42 @@ cubGroupTest <- function(x,group,method="auto",block=NULL,B=1999L,adjust="BH") {
                    .group_one(m[,j],g,block,method,B))),adjust)
 }
 
+#' Test all pairwise contrasts with joint multiplicity correction
+#'
+#' @details cubGroupTest supports wilcoxon, welch and student for two independent
+#'   groups, kruskal, anova and welch_anova for two or more. With complete matched
+#'   blocks use paired_t or signed_rank for two groups or friedman for two or more.
+#'   Auto selects rank tests. Permutation uses absolute mean difference or
+#'   between-group sum of squares, shuffling within blocks if supplied. Nonfinite
+#'   entries remove individual samples or entire matched sets per feature. Two-group
+#'   estimates are second minus first in factor order, using means, medians for rank
+#'   tests, or median paired differences for signed ranks. Rank tests concern
+#'   distributions or symmetric differences. \code{cubPostHoc} repeats two-group
+#'   tests with joint adjustment across all contrasts and features.
+#'   \code{differentialCodonTest} uses synonymous proportions per sample, treating
+#'   absent families as missing.
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param group Group labels in sample order. Factor levels determine contrast
+#'   order. At least two replicates per group.
+#' @param method Choose "auto" for rank tests or specify a test from the details.
+#' @param block Optional matched set identifier per row. Each set contains each
+#'   group once. For RDA only, arbitrary exchangeability strata are permitted.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{compareCUB}}, \code{\link{cubGroupTest}},
+#'   \code{\link{differentialCodonTest}}, \code{\link{cubDiagnostics}}
+#' @family group comparisons
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' g <- rep(c("low", "high"), each = 4)
+#' cubPostHoc(m, g)
 cubPostHoc <- function(x,group,method="auto",block=NULL,B=1999L,adjust="holm") {
     m <- .features_test(x)
     g <- .design(group,nrow(m),block)
@@ -126,6 +207,46 @@ cubPostHoc <- function(x,group,method="auto",block=NULL,B=1999L,adjust="holm") {
     }),adjust)
 }
 
+#' Compare sample-level synonymous proportions across groups
+#'
+#' @details cubGroupTest supports wilcoxon, welch and student for two independent
+#'   groups, kruskal, anova and welch_anova for two or more. With complete matched
+#'   blocks use paired_t or signed_rank for two groups or friedman for two or more.
+#'   Auto selects rank tests. Permutation uses absolute mean difference or
+#'   between-group sum of squares, shuffling within blocks if supplied. Nonfinite
+#'   entries remove individual samples or entire matched sets per feature. Two-group
+#'   estimates are second minus first in factor order, using means, medians for rank
+#'   tests, or median paired differences for signed ranks. Rank tests concern
+#'   distributions or symmetric differences. \code{cubPostHoc} repeats two-group
+#'   tests with joint adjustment across all contrasts and features.
+#'   \code{differentialCodonTest} uses synonymous proportions per sample, treating
+#'   absent families as missing.
+#' @param x Coding sequences, a cubit result with counts or a raw count matrix with
+#'   one column per sense codon.
+#' @param group Group labels in sample order. Factor levels determine contrast
+#'   order. At least two replicates per group.
+#' @param code Translation table 1, 2 or 11. Defaults to the analysis code or 1.
+#' @param method Choose "auto" for rank tests or specify a test from the details.
+#' @param block Optional matched set identifier per row. Each set contains each
+#'   group once. For RDA only, arbitrary exchangeability strata are permitted.
+#' @param B Positive integer number of simulations or permutations. Set the random
+#'   seed before calling for reproducibility.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{compareCUB}}, \code{\link{cubGroupTest}},
+#'   \code{\link{cubPostHoc}}, \code{\link{cubDiagnostics}}
+#' @family group comparisons
+#' @export
+#' @examples
+#' set.seed(12)
+#' aa <- geneticCode()
+#' sense <- names(aa)[aa != "*"]
+#' dna <- setNames(replicate(8, paste(sample(sense, 200, TRUE), collapse = "")),
+#'                 letters[1:8])
+#' g <- rep(c("low", "high"), each = 4)
+#' differentialCodonTest(dna, g, B = 99)
 differentialCodonTest <- function(x,group,code=NULL,method="permutation",
                                   block=NULL,B=1999L,adjust="BH") {
     a <- .test_counts(x,code)
@@ -139,6 +260,28 @@ differentialCodonTest <- function(x,group,code=NULL,method="permutation",
     data.frame(amino_acid=unname(geneticCode(a$code)[d$feature]),d)
 }
 
+#' Check normality and homogeneity of variances
+#'
+#' @details cubDiagnostics checks Shapiro-Wilk normality (3 to 5000 observations)
+#'   and, with independent groups, Brown-Forsythe, Fligner-Killeen and Bartlett
+#'   variance tests.
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param group Group labels in sample order. Factor levels determine contrast
+#'   order. At least two replicates per group.
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{compareCUB}}, \code{\link{cubGroupTest}},
+#'   \code{\link{cubPostHoc}}, \code{\link{differentialCodonTest}}
+#' @family group comparisons
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' g <- rep(c("low", "high"), each = 4)
+#' cubDiagnostics(m, g)
 cubDiagnostics <- function(x,group=NULL,adjust="BH") {
     m <- .features_test(x)
     if(!is.null(group)) g <- .design(group,nrow(m))
@@ -172,6 +315,25 @@ cubDiagnostics <- function(x,group=NULL,adjust="BH") {
     .adjust_tests(rows,adjust)
 }
 
+#' Test pairwise linear or rank correlations between indices
+#'
+#' @details cubCorrelationTest uses pairwise finite values for pearson, spearman or
+#'   kendall correlations.
+#' @param x Numeric matrix or data frame with samples in rows and indices in
+#'   columns.
+#' @param method One of "spearman", "pearson" or "kendall".
+#' @param adjust Method for stats::p.adjust across nonmissing tests within this
+#'   call, usually BH, Holm (holm) or none.
+#' @return A data frame with test statistics and raw p-values. Families of tests
+#'   also report adjusted p-values where applicable.
+#' @seealso \code{\link{cubGroupTest}}, \code{\link{cubPostHoc}},
+#'   \code{\link{differentialCodonTest}}, \code{\link{cubDiagnostics}}
+#' @family group comparisons
+#' @export
+#' @examples
+#' m <- cbind(A = 1:8, B = 8:1, C = c(1:4, 4:1))
+#' rownames(m) <- letters[1:8]
+#' cubCorrelationTest(m)
 cubCorrelationTest <- function(x,method="spearman",adjust="BH") {
     m <- .features_test(x)
     method <- match.arg(method,c("pearson","spearman","kendall"))

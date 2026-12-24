@@ -17,6 +17,23 @@ packageVersion("cubit")
 
 To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
+## Function help
+
+Each exported function has its own help page, including arguments, return values,
+examples and links to related functions. Try these commands after loading cubit.
+
+```r
+?cubit
+?extractGenes
+?calculateCAI
+example("plotGenome", package = "cubit")
+help(package = "cubit")
+```
+
+For contributors, edit the roxygen2 comments above the function definition.
+Regenerate the help pages and namespace before building the
+[website](pkgdown/README.md). Keep network calls inside `\dontrun{}` in examples.
+
 ## Audit and compare vertebrate mitogenomes
 
 ```r
@@ -219,14 +236,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.6.0.tar.gz
+    R CMD check --no-manual cubit_0.7.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.6.0 exports 148 names (147 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.7.0 exports 148 names (147 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

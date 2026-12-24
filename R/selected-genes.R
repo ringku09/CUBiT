@@ -1,3 +1,5 @@
+#' Resolve input sources into per-sample records
+#' @noRd
 .record_list <- function(x,file,accession,infer_missing) {
     if(sum(!vapply(list(x,file,accession),is.null,TRUE))!=1L)
         stop("Supply one of x, file or accession.")
@@ -22,6 +24,47 @@
     x
 }
 
+#' Select a matched panel of annotated coding sequences
+#'
+#' @details Check conflicts and missing genes before concatenation. Candidate
+#'   recovery is opt-in. Only explicitly approved review candidates can enter the
+#'   panel.
+#' @param genes Gene names in the desired order. Use "all" for the 13 vertebrate
+#'   mitochondrial protein-coding genes.
+#' @param accession One or more NCBI nucleotide accessions. Supply only one input
+#'   source.
+#' @param x A named list of annotated CDS vectors by sample, a single CDS vector or
+#'   a readGenBank result.
+#' @param file Path to a FASTA file.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid).
+#' @param genome_type Use "mitochondrial" for vertebrate aliases or "other" for
+#'   general case normalization.
+#' @param gene_matching Use auto for aliases and product names or exact for
+#'   case-sensitive symbols.
+#' @param allow_partial Allow records explicitly marked partial if they pass frame
+#'   and sequence checks.
+#' @param omit_first Drop the initial triplet of each selected coding sequence.
+#' @param infer_missing Search missing genes in the vertebrate mitochondrial target
+#'   genome. Off by default.
+#' @param reference Use "auto", donor IDs or a separate named list of reference CDS
+#'   records.
+#' @param genomes Named DNA character vector of complete vertebrate mitochondrial
+#'   genomes, indexed by target ID.
+#' @param min_identity Minimum nucleotide identity fraction over the ungapped
+#'   comparison.
+#' @param approved Explicitly reviewed candidates, identified as
+#'   accession:canonical_gene. Only review status is eligible.
+#' @return A list with matched genes, valid_genes, retained samples, quality,
+#'   coordinates, inferred candidates and coverage.
+#' @seealso \code{\link{concatenateGenes}}, \code{\link{geneCoverage}},
+#'   \code{\link{plotGeneCoverage}}, \code{\link{geneDictionary}}
+#' @family gene panel tools
+#' @export
+#' @examples
+#' samples <- list(a = c(COI = "ATGGCCTAA", cytb = "ATGAACTAA"),
+#'                 b = c(COX1 = "ATGGCTTAG", CYTB = "ATGTTTTAG"))
+#' extractGenes(c("COX1", "CYTB"), x = samples)$quality
 extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
                          genome_type=if(code==2) "mitochondrial" else "other",
                          gene_matching="auto", allow_partial=FALSE, omit_first=FALSE,
@@ -151,6 +194,21 @@ extractGenes <- function(genes, accession=NULL, x=NULL, file=NULL, code=2L,
          gene_coverage=geneCoverage(qc))
 }
 
+#' Join checked coding bodies in requested order using sample IDs
+#'
+#' @details The same unique sample identifiers must occur in every gene. List order
+#'   determines concatenation order.
+#' @param genes Named list of genes, each a sequence vector named by sample.
+#' @param code NCBI translation table 1 (standard), 2 (vertebrate mitochondrial) or
+#'   11 (bacterial, archaeal and plastid).
+#' @return Named character vector with one concatenation per sample.
+#' @seealso \code{\link{extractGenes}}, \code{\link{geneCoverage}},
+#'   \code{\link{plotGeneCoverage}}, \code{\link{geneDictionary}}
+#' @family gene panel tools
+#' @export
+#' @examples
+#' genes <- list(ND1 = c(a = "ATG", b = "GCC"), CYTB = c(b = "TTT", a = "GCT"))
+#' concatenateGenes(genes)
 concatenateGenes <- function(genes, code=2L) {
     if(!is.list(genes) || !length(genes) || is.null(names(genes)) ||
         anyNA(names(genes)) || any(!nzchar(names(genes))) || anyDuplicated(names(genes)))
@@ -166,6 +224,19 @@ concatenateGenes <- function(genes, code=2L) {
     add_seqs(clean)
 }
 
+#' Tabulate the matching method or exclusion status for each gene
+#'
+#' @param x A gene selection result or its gene mapping table.
+#' @return A sample-by-gene matrix of matching methods or exclusion statuses.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{plotGeneCoverage}}, \code{\link{geneDictionary}}
+#' @family gene panel tools
+#' @export
+#' @examples
+#' samples <- list(a = c(COI = "ATGGCCTAA", cytb = "ATGAACTAA"),
+#'                 b = c(COX1 = "ATGGCTTAG", CYTB = "ATGTTTTAG"))
+#' p <- extractGenes(c("COX1", "CYTB"), x = samples)
+#' geneCoverage(p)
 geneCoverage <- function(x) {
     d <- if(is.data.frame(x)) x else x$gene_mapping
     out <- matrix(NA_character_,length(unique(d$accession)),length(unique(d$gene)),
@@ -174,6 +245,21 @@ geneCoverage <- function(x) {
     out
 }
 
+#' Plot gene identification and quality status by sample
+#'
+#' @param x A gene selection result or its gene mapping table. A coverage matrix is
+#'   also accepted.
+#' @return A sample-by-gene matrix of matching methods or exclusion statuses.
+#'   Returned invisibly after plotting.
+#' @seealso \code{\link{extractGenes}}, \code{\link{concatenateGenes}},
+#'   \code{\link{geneCoverage}}, \code{\link{geneDictionary}}
+#' @family gene panel tools
+#' @export
+#' @examples
+#' samples <- list(a = c(COI = "ATGGCCTAA", cytb = "ATGAACTAA"),
+#'                 b = c(COX1 = "ATGGCTTAG", CYTB = "ATGTTTTAG"))
+#' p <- extractGenes(c("COX1", "CYTB"), x = samples)
+#' plotGeneCoverage(p)
 plotGeneCoverage <- function(x) {
     mat <- if(is.matrix(x)) x else geneCoverage(x)
     ok <- mat %in% c("exact","normalized","synonym","product","approved")

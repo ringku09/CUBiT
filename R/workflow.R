@@ -1,3 +1,5 @@
+#' Collect named tables for CSV and HTML output
+#' @noRd
 .result_tables <- function(x) {
     if(!is.list(x) || is.null(x$quality) || is.null(x$code)) stop("Expected a cubit result.")
     out <- list(settings=data.frame(code=x$code,version=as.character(utils::packageVersion("cubit"))),
@@ -21,6 +23,20 @@
     Filter(is.data.frame,out)
 }
 
+#' Write analysis and quality tables to CSV files
+#'
+#' @param x An analysis returned by cubit(), including its quality table.
+#' @param directory Destination directory for CSV tables.
+#' @param overwrite Permit replacement of existing output.
+#' @return The CSV paths, invisibly.
+#' @seealso \code{\link{cubit}}, \code{\link{CUBiT}}, \code{\link{cubitReport}}
+#' @family reporting tools
+#' @export
+#' @examples
+#' dna <- c(a = "ATGGCTAAC", b = "ATGGCCTTT", c = "ATGGCGTTC")
+#' folder <- tempfile()
+#' exportCUB(cubit(dna), folder)
+#' list.files(folder)
 exportCUB <- function(x,directory="cubit-results",overwrite=FALSE) {
     a <- .result_tables(x)
     paths <- file.path(directory,paste0(names(a),".csv"))
@@ -30,6 +46,20 @@ exportCUB <- function(x,directory="cubit-results",overwrite=FALSE) {
     invisible(paths)
 }
 
+#' Create a self-contained HTML analysis report
+#'
+#' @param x An analysis returned by cubit(), including its quality table.
+#' @param file Output path for the self-contained HTML report.
+#' @param overwrite Permit replacement of existing output.
+#' @return The HTML file path, invisibly.
+#' @seealso \code{\link{cubit}}, \code{\link{CUBiT}}, \code{\link{exportCUB}}
+#' @family reporting tools
+#' @export
+#' @examples
+#' dna <- c(a = "ATGGCTAAC", b = "ATGGCCTTT", c = "ATGGCGTTC")
+#' out <- tempfile(fileext = ".html")
+#' cubitReport(cubit(dna), out)
+#' file.exists(out)
 cubitReport <- function(x,file="cubit.html",overwrite=FALSE) {
     if(file.exists(file) && !overwrite) stop("Output exists.")
     a <- .result_tables(x)

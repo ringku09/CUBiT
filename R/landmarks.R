@@ -1,4 +1,6 @@
 # Coordinates use one row per specimen and X1, Y1, Z1, ... column names.
+#' Compute requested landmark measurements
+#' @noRd
 .landmarks <- function(df, what) {
     x <- as.matrix(df)
     n <- ncol(x)/3
@@ -38,7 +40,71 @@
     }
     as.data.frame(out,row.names=rownames(x))
 }
+#' Measure all Euclidean landmark distances
+#'
+#' @details Distances use coordinate units and areas use squared units. Angles use
+#'   degrees with the vertex at the middle index.
+#' @param df Data frame of 3D landmark coordinates in X1, Y1, Z1, X2, Y2, Z2 order
+#'   and so on.
+#' @return A data frame with one row per specimen and one column per computed
+#'   measurement.
+#' @seealso \code{\link{compute_angles_only}},
+#'   \code{\link{compute_triangle_areas_only}}, \code{\link{compute_geom_features}}
+#' @family landmark measurements
+#' @export
+#' @examples
+#' xyz <- data.frame(X1 = 0, Y1 = 0, Z1 = 0, X2 = 3, Y2 = 0, Z2 = 0,
+#'                   X3 = 0, Y3 = 4, Z3 = 0)
+#' compute_pairwise_distances(xyz)
 compute_pairwise_distances <- function(df) .landmarks(df,"distance")
+#' Calculate triangle angles in degrees at the middle index
+#'
+#' @details Distances use coordinate units and areas use squared units. Angles use
+#'   degrees with the vertex at the middle index.
+#' @param df Data frame of 3D landmark coordinates in X1, Y1, Z1, X2, Y2, Z2 order
+#'   and so on.
+#' @return A data frame with one row per specimen and one column per computed
+#'   measurement.
+#' @seealso \code{\link{compute_pairwise_distances}},
+#'   \code{\link{compute_triangle_areas_only}}, \code{\link{compute_geom_features}}
+#' @family landmark measurements
+#' @export
+#' @examples
+#' xyz <- data.frame(X1 = 0, Y1 = 0, Z1 = 0, X2 = 3, Y2 = 0, Z2 = 0,
+#'                   X3 = 0, Y3 = 4, Z3 = 0)
+#' compute_angles_only(xyz)
 compute_angles_only <- function(df) .landmarks(df,"angle")
+#' Calculate triangle areas from 3D landmark coordinates
+#'
+#' @details Distances use coordinate units and areas use squared units. Angles use
+#'   degrees with the vertex at the middle index.
+#' @param df Data frame of 3D landmark coordinates in X1, Y1, Z1, X2, Y2, Z2 order
+#'   and so on.
+#' @return A data frame with one row per specimen and one column per computed
+#'   measurement.
+#' @seealso \code{\link{compute_pairwise_distances}},
+#'   \code{\link{compute_angles_only}}, \code{\link{compute_geom_features}}
+#' @family landmark measurements
+#' @export
+#' @examples
+#' xyz <- data.frame(X1 = 0, Y1 = 0, Z1 = 0, X2 = 3, Y2 = 0, Z2 = 0,
+#'                   X3 = 0, Y3 = 4, Z3 = 0)
+#' compute_triangle_areas_only(xyz)
 compute_triangle_areas_only <- function(df) .landmarks(df,"area")
+#' Combine distances, angles and triangle areas
+#'
+#' @details Distances use coordinate units and areas use squared units. Angles use
+#'   degrees with the vertex at the middle index.
+#' @param df Data frame of 3D landmark coordinates in X1, Y1, Z1, X2, Y2, Z2 order
+#'   and so on.
+#' @return A data frame with one row per specimen and one column per computed
+#'   measurement.
+#' @seealso \code{\link{compute_pairwise_distances}},
+#'   \code{\link{compute_angles_only}}, \code{\link{compute_triangle_areas_only}}
+#' @family landmark measurements
+#' @export
+#' @examples
+#' xyz <- data.frame(X1 = 0, Y1 = 0, Z1 = 0, X2 = 3, Y2 = 0, Z2 = 0,
+#'                   X3 = 0, Y3 = 4, Z3 = 0)
+#' compute_geom_features(xyz)
 compute_geom_features <- function(df) .landmarks(df,c("distance","angle","area"))
