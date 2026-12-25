@@ -17,6 +17,40 @@ packageVersion("cubit")
 
 To install a locally built source archive, run `install.packages(file.choose(), repos = NULL, type = "source")` and select the `.tar.gz` file.
 
+## Cross-genome analysis and codon context in 0.9.0
+
+Use genomeCUB for all supplied coding sequences in each sample. Provide a
+named list, named coding FASTA paths via file, or nucleotide IDs via accession.
+Use one translation table per call. This workflow accepts coding sequences
+in reading order and does not predict genes from unannotated genomic DNA.
+The older genes = "all" setting in cubit retains its mitochondrial meaning.
+
+    samples <- list(A=c(x1="GCTGCC",y="TTTTAA"),B=c(X="GCT",Y="TTC"))
+    g <- genomeCUB(samples, code=11)
+    g$summary
+    g$quality
+    p <- sharedGenePanel(samples, code=11, aliases=c(x1="X"))
+    p$mapping
+    p$analysis$quality
+
+Shared names require independent orthology checks. Supply explicit genes to
+audit missing loci. Duplicate names remain visible. Review alternative
+transcripts and translation exceptions before pooling records.
+
+    x <- c(a="GCTGCTGCC",b="GCCGCT",c="GGTGGAGGG")
+    codonPairCounts(x)
+    subset(codonPairBias(x), observed > 0)
+    plotCodonPairs(x)
+    dinucleotideByFrame(x)
+    get_CBI(x, optimal="GCT")
+    clusterCodons(x)$group
+    set.seed(123)
+    bootstrapCUB(c(0.3,0.4,0.5,0.6), unit=c("A","A","B","C"))
+
+Pair counts never cross CDS boundaries. Enrichment uses independent endpoint
+frequencies and is descriptive. Specify preferred codons from an independent
+reference for CBI. Resample independent units when estimating uncertainty.
+
 ## Comparative analyses in 0.8.0
 
 [Feature comparison](pkgdown/COMPARISON.md) · [CSV table](pkgdown/comparison.csv) · [Validation scripts](tests)
@@ -275,14 +309,14 @@ No data, external packages or scripts are downloaded at package startup.
 ## Development
 
     R CMD build .
-    R CMD check --no-manual cubit_0.8.0.tar.gz
+    R CMD check --no-manual cubit_0.9.0.tar.gz
 
 The tests in tests/offline.R run without a network. See the help page for usage.
 See [LICENSE](LICENSE) for copyright and distribution terms.
 
 ## Original study functions
 
-cubit 0.8.0 exports 168 names (167 functions and one compatibility wrapper) including 67 distinct names from the in-scope
+cubit 0.9.0 exports 181 names (180 functions and one compatibility wrapper) including 67 distinct names from the in-scope
 mtDNAagamid scripts. See [the migration inventory](inst/MIGRATION.txt) for the
 source of each name. The historical text file is retained for comparison.
 The package uses revised implementations and return types.

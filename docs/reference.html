@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.8.0</span>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.9.0</span>
 <nav><a href="index.html">Overview</a><a href="getting-started.html">Guides</a><a aria-current="page" href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
-<main id="main"><div class="wrap reading"><aside><b>By topic</b><a href="#topic-sequence-input">Input and quality control</a><a href="#topic-composition">Nucleotide composition</a><a href="#topic-codon-indices">Codon usage indices</a><a href="#topic-comparative-statistics">Comparative statistics</a><a href="#topic-analysis-plots">Statistical plots</a><a href="#topic-genome-display">Genome visualization</a><a href="#topic-study-sequences">Sequence and gene order tools</a><a href="#topic-landmarks">Landmark geometry</a><a href="#topic-phylogeny">Phylogenetic analysis</a><a href="#topic-publication">Publication graphics</a><a href="#topic-expression-heatmaps">Expression heatmaps</a><a href="#topic-gene-matching">Gene names and validation</a><a href="#topic-selected-genes">Selected gene panels</a><a href="#topic-gene-recovery">Reference-guided recovery</a><a href="#topic-study-plots">Comparative graphics and phylogeny</a><a href="#topic-record-audit">GenBank and quality control</a><a href="#topic-comparisons">Codon comparisons</a><a href="#topic-workflow">Reports and export</a><a href="#topic-comparative-extensions">Windows, RSCU and gene sets</a><a href="#topic-extended-indices">Additional codon indices</a><a href="#topic-package-bridges">Package integrations</a><a href="#topic-codon-tests">Synonymous codon tests</a><a href="#topic-group-tests">Group comparisons and correlations</a><a href="#topic-profile-tests">Regression and multivariate tests</a></aside><article>
-<div class="eyebrow">R package · 168 functions</div><h1>Function reference</h1>
+<main id="main"><div class="wrap reading"><aside><b>By topic</b><a href="#topic-sequence-input">Input and quality control</a><a href="#topic-composition">Nucleotide composition</a><a href="#topic-codon-indices">Codon usage indices</a><a href="#topic-comparative-statistics">Comparative statistics</a><a href="#topic-analysis-plots">Statistical plots</a><a href="#topic-genome-display">Genome visualization</a><a href="#topic-study-sequences">Sequence and gene order tools</a><a href="#topic-landmarks">Landmark geometry</a><a href="#topic-phylogeny">Phylogenetic analysis</a><a href="#topic-publication">Publication graphics</a><a href="#topic-expression-heatmaps">Expression heatmaps</a><a href="#topic-gene-matching">Gene names and validation</a><a href="#topic-selected-genes">Selected gene panels</a><a href="#topic-gene-recovery">Reference-guided recovery</a><a href="#topic-study-plots">Comparative graphics and phylogeny</a><a href="#topic-record-audit">GenBank and quality control</a><a href="#topic-comparisons">Codon comparisons</a><a href="#topic-workflow">Reports and export</a><a href="#topic-comparative-extensions">Windows, RSCU and gene sets</a><a href="#topic-extended-indices">Additional codon indices</a><a href="#topic-package-bridges">Package integrations</a><a href="#topic-codon-tests">Synonymous codon tests</a><a href="#topic-group-tests">Group comparisons and correlations</a><a href="#topic-profile-tests">Regression and multivariate tests</a><a href="#topic-genome-collections">CDS collections and shared genes</a><a href="#topic-codon-context">Codon pairs and reading frame</a><a href="#topic-profile-summary">Bias, clustering and uncertainty</a><a href="#topic-optimization-evaluation">Auditing supplied sequences</a></aside><article>
+<div class="eyebrow">R package · 181 functions</div><h1>Function reference</h1>
 <p>Choose a function to see arguments, return values, examples and related functions. <a href="comparison.html">Compare packages</a></p>
 <input type="search" id="filter" aria-label="Filter functions" placeholder="Filter by function or keyword"><p id="count" role="status"></p><section class="group" id="topic-sequence-input"><h2>Input and quality control</h2><details id="readFASTA"><summary><code>readFASTA()</code> Import FASTA records with unique headers</summary><pre><code>readFASTA(file)</code></pre><dl><dt>file</dt><dd>Path or readable connection containing FASTA records.</dd></dl><h3>Value</h3><p>A character vector named by the unique FASTA headers.
 </p>
@@ -5024,7 +5024,236 @@ cubMantelTest(dist(m), aitchison(m), B = 99)
 </p>
 
 
-<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/profile-tests.R">View source ↗</a></details></section></article></div></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">GitHub repository ↗</a></div></footer>
+<p><a href="statistical-tests.html">See worked examples →</a></p><a href="https://github.com/ringku09/cubit/blob/main/R/profile-tests.R">View source ↗</a></details></section><section class="group" id="topic-genome-collections"><h2>CDS collections and shared genes</h2><details id="genomeCUB"><summary><code>genomeCUB()</code> Analyze all annotated coding sequences in one or more samples</summary><pre><code>genomeCUB(x = NULL, file = NULL, accession = NULL, code)</code></pre><dl><dt>x</dt><dd>Named list of named CDS vectors, a named CDS vector or readGenBank output.</dd><dt>file</dt><dd>One coding FASTA path per sample, optionally named by sample.</dd><dt>accession</dt><dd>NCBI nucleotide accession IDs with annotated CDSs.</dd><dt>code</dt><dd>Required translation table ID or static genetic code shared by the set.</dd></dl><h3>Details</h3><p>Choose one input. Supply coding-oriented, spliced sequences. This
+function does not predict genes or select transcripts. Duplicate headers
+within vectors are indexed separately. Each record contributes separately.
+Partial features and frame offsets are excluded by validateGene. Only
+recognized terminal exceptions are handled. Inspect other annotations first.
+GC3 weights genes by their retained sense length. Invalid-only samples
+have missing pooled statistics and counts, with reasons in quality.
+</p>
+
+
+<h3>Value</h3><p>List with summary by sample, pooled counts, per-record quality,
+individual cubit analyses (NULL for no passing CDSs) and code.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">s &lt;- list(A=c(x="GCTGCC",y="TTTTAA"), B=c(x="GCT",y="NNN"))
+genomeCUB(s,code=11)$summary
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#sharedGenePanel">sharedGenePanel</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/genome-collections.R">View source ↗</a></details><details id="sharedGenePanel"><summary><code>sharedGenePanel()</code> Compare shared gene symbols across samples using a curated alias map</summary><pre><code>sharedGenePanel(
+  x = NULL,
+  file = NULL,
+  accession = NULL,
+  code,
+  aliases = NULL,
+  genes = NULL
+)</code></pre><dl><dt>x</dt><dd>Named list of named CDS vectors, a named CDS vector or readGenBank output.</dd><dt>file</dt><dd>One coding FASTA path per sample, optionally named by sample.</dd><dt>accession</dt><dd>NCBI nucleotide accession IDs with annotated CDSs.</dd><dt>code</dt><dd>Required translation table ID or static genetic code shared by the set.</dd><dt>aliases</dt><dd>Optional named character vector mapping alias names to canonical symbols in one step. Matching ignores case and preserves punctuation.</dd><dt>genes</dt><dd>Optional explicit panel, in order. Otherwise use the intersection of nonempty mapped gene symbols, ordered as in the first sample.</dd></dl><h3>Details</h3><p>Uses gene tags or bare names. It does not infer orthology, reconcile
+isoforms or search genomic DNA. Duplicate symbols remain ambiguous. Apply
+a common curated mapping only where biologically justified. For the
+specialized mitochondrial dictionary use cubit directly.
+</p>
+
+
+<h3>Value</h3><p>List with the requested panel, a complete mapping log and a cubit
+panel analysis. Inspect analysis$quality for failed and duplicate genes.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">s &lt;- list(A=c(x1="GCTGCC",y="TTT"),B=c(X="GCT",Y="TTC"))
+sharedGenePanel(s,code=1,aliases=c(x1="X"))$genes
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#genomeCUB">genomeCUB</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/genome-collections.R">View source ↗</a></details></section><section class="group" id="topic-codon-context"><h2>Codon pairs and reading frame</h2><details id="codonPairCounts"><summary><code>codonPairCounts()</code> Count ordered codon pairs within coding sequences</summary><pre><code>codonPairCounts(x, code = 1L, lag = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences, one per gene.</dd><dt>code</dt><dd>Translation table ID or named genetic code.</dd><dt>lag</dt><dd>Positive integer distance in codons. One gives adjacent pairs.</dd></dl><h3>Details</h3><p>Both codons must belong to the same CDS. A terminal stop never
+contributes. The matrix sums to the number of eligible within-CDS pairs.
+</p>
+
+
+<h3>Value</h3><p>Integer matrix, upstream codons in rows and downstream codons in columns.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">codonPairCounts(c("GCTGCCGCT","GCTTAA"))["GCT","GCC"]
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#codonPairBias">codonPairBias</a></code>, <code><a href="#dinucleotideByFrame">dinucleotideByFrame</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-context.R">View source ↗</a></details><details id="codonPairBias"><summary><code>codonPairBias()</code> Describe ordered pair enrichment against independent endpoint frequencies</summary><pre><code>codonPairBias(x, code = 1L, lag = 1L, pseudocount = 0.5)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences, one per gene.</dd><dt>code</dt><dd>Translation table ID or named genetic code.</dd><dt>lag</dt><dd>Positive integer distance in codons. One gives adjacent pairs.</dd><dt>pseudocount</dt><dd>Positive smoothing constant in the log ratio.</dd></dl><h3>Details</h3><p>Expected counts equal row total times column total divided by
+all pairs. Enrichment is log2((observed+pseudocount)/(expected+pseudocount)).
+Cells with zero exposure have NA enrichment. This marginal model does
+not control for amino acid pairs, overlapping observations or gene composition.
+</p>
+
+
+<h3>Value</h3><p>Long table with upstream, downstream, observed, expected and log2_ratio.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">head(codonPairBias("GCTGCCGCT"))
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#plotCodonPairs">plotCodonPairs</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-context.R">View source ↗</a></details><details id="plotCodonPairs"><summary><code>plotCodonPairs()</code> Plot a heatmap of ordered codon-pair enrichment</summary><pre><code>plotCodonPairs(x, code = 1L, lag = 1L, pseudocount = 0.5, codons = NULL)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences, one per gene.</dd><dt>code</dt><dd>Translation table ID or named genetic code.</dd><dt>lag</dt><dd>Positive integer distance in codons. One gives adjacent pairs.</dd><dt>pseudocount</dt><dd>Positive smoothing constant in the log ratio.</dd><dt>codons</dt><dd>Optional unique sense codons to show on both axes. By default use all codons involved in observed pairs.</dd></dl><h3>Details</h3><p>Positive ratios are red, negative ratios blue. The color scale
+is symmetric about zero. The full dataset determines expectations.
+</p>
+
+
+<h3>Value</h3><p>Invisibly the matrix of log2 ratios. Grey indicates zero exposure.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">plotCodonPairs(c("GCTGCCGCT","GCTGCTGCC"))
+</code></pre>
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-context.R">View source ↗</a></details><details id="dinucleotideByFrame"><summary><code>dinucleotideByFrame()</code> Count dinucleotides by position in the coding frame</summary><pre><code>dinucleotideByFrame(x, code = 1L)</code></pre><dl><dt>x</dt><dd>Character vector of in-frame coding sequences, one per gene.</dd><dt>code</dt><dd>Translation table ID or named genetic code.</dd></dl><h3>Value</h3><p>Data frame with 16 pairs per frame, counts and within-frame fractions.
+Frame 31 spans consecutive sense codons in the same gene. An empty
+frame has zero counts and undefined fractions.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">subset(dinucleotideByFrame("GCTGCC"), count &gt; 0)
+</code></pre>
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/codon-context.R">View source ↗</a></details></section><section class="group" id="topic-profile-summary"><h2>Bias, clustering and uncertainty</h2><details id="get_CBI"><summary><code>get_CBI()</code> Calculate the codon bias index for a supplied set of preferred codons</summary><pre><code>get_CBI(x, optimal, code = NULL)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>optimal</dt><dd>Unique preferred DNA triplets from an independent reference.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd></dl><h3>Details</h3><p>CBI = (O - E)/(N - E). For each family with k alternatives and
+0 &lt; m &lt; k preferred codons, include all n observations in N, add n*m/k
+to E and count the preferred observations in O. Unrepresented reference
+families and families without a choice between classes are excluded.
+This convention allows multiple preferred alternatives. Negative values
+indicate usage below the equal-synonym expectation.
+</p>
+
+
+<h3>Value</h3><p>Named numeric vector with NA for no informative observations.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">get_CBI(c(a="GCTGCTGCC",b="GCC"), "GCT")
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#get_Fop">get_Fop</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/profile-summary.R">View source ↗</a></details><details id="clusterCodons"><summary><code>clusterCodons()</code> Cluster complete codon count profiles using Aitchison distance</summary><pre><code>clusterCodons(
+  x,
+  k = 2L,
+  code = NULL,
+  pseudocount = 0.5,
+  method = c(&quot;average&quot;, &quot;complete&quot;, &quot;ward.D2&quot;, &quot;single&quot;)
+)</code></pre><dl><dt>x</dt><dd>Coding DNA, a cubit analysis or complete sense-codon counts by sample.</dd><dt>k</dt><dd>Integer number of groups between two and the sample count.</dd><dt>code</dt><dd>Translation table number or custom map. NULL inherits the analysis code or uses 1.</dd><dt>pseudocount</dt><dd>Amount added to counts before centered log ratios.</dd><dt>method</dt><dd>Linkage method for hierarchical clustering.</dd></dl><h3>Details</h3><p>Count profiles can reflect amino acid composition as well as
+synonymous preferences. Groups are exploratory.
+</p>
+
+
+<h3>Value</h3><p>List containing the distance, hclust tree and named group assignments.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">clusterCodons(c(a="GCTGCT",b="GCTGCC",c="TTTTTC"))$group
+</code></pre>
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/profile-summary.R">View source ↗</a></details><details id="bootstrapCUB"><summary><code>bootstrapCUB()</code> Bootstrap the mean of an index over independent sampling units</summary><pre><code>bootstrapCUB(x, unit = NULL, B = 1999L, conf = 0.95)</code></pre><dl><dt>x</dt><dd>Numeric index values, for example GC3 or ENC. Nonfinite values are omitted.</dd><dt>unit</dt><dd>Optional independent unit IDs aligned to x. Repeated measurements are averaged within each unit before resampling, with equal weight per unit.</dd><dt>B</dt><dd>Number of bootstrap replicates, at least 100.</dd><dt>conf</dt><dd>Confidence level between zero and one.</dd></dl><h3>Details</h3><p>Set the R random seed for reproducibility. This assumes independent
+exchangeable units. It does not adjust for phylogenetic covariance.
+</p>
+
+
+<h3>Value</h3><p>One-row data frame reporting observations used, exclusions, independent
+units, mean, bootstrap standard error and percentile interval.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">set.seed(12)
+bootstrapCUB(c(0.35,0.4,0.5,0.45),B=199)
+</code></pre>
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/profile-summary.R">View source ↗</a></details></section><section class="group" id="topic-optimization-evaluation"><h2>Auditing supplied sequences</h2><details id="validateTranslation"><summary><code>validateTranslation()</code> Check translation agreement in paired coding sequences</summary><pre><code>validateTranslation(original, alternative, code = 1L)</code></pre><dl><dt>original, alternative</dt><dd>Equal-length character vectors of coding DNA or RNA. Use the same unique identifiers on both vectors. A single pair can be unnamed.</dd><dt>code</dt><dd>One translation table ID or a named 64-codon map for both inputs.</dd></dl><h3>Details</h3><p>Uses static codon assignments throughout, including the first triplet.
+Initiation overrides, introns and exceptional recoding are not modeled.
+A pass requires identical peptides and matching presence of a terminal stop.
+Different stop identities are reported separately. Ambiguity, partial triplets
+and internal stops are errors even when present in both sequences.
+</p>
+
+
+<h3>Value</h3><p>A data frame in original order with ID, status, per-input errors,
+peptide agreement and terminal stop identity. Invalid comparisons return NA
+for the agreement indicators.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">validateTranslation("GCTTAA", "GCCTAG")
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#compareCodons">compareCodons</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/optimization-evaluation.R">View source ↗</a></details><details id="compareCodons"><summary><code>compareCodons()</code> Compare synonymous changes in supplied coding sequence pairs</summary><pre><code>compareCodons(original, alternative, code = 1L)</code></pre><dl><dt>original, alternative</dt><dd>Equal-length character vectors of coding DNA or RNA. Use the same unique identifiers on both vectors. A single pair can be unnamed.</dd><dt>code</dt><dd>One translation table ID or a named 64-codon map for both inputs.</dd></dl><h3>Details</h3><p>Input pairs are matched by name. The changed count excludes terminal
+stops. Composition is reported for identical peptides, including those
+with a terminal stop presence warning. Filter on status for strict comparisons.
+</p>
+
+
+<h3>Value</h3><p>The validation table plus sense length in codons, changed codons,
+both GC3 fractions and their difference (alternative minus original).
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">compareCodons("GCTAAA", "GCCAAA")
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#validateTranslation">validateTranslation</a></code>, <code><a href="#benchmarkOptimization">benchmarkOptimization</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/optimization-evaluation.R">View source ↗</a></details><details id="benchmarkOptimization"><summary><code>benchmarkOptimization()</code> Audit supplied outputs from multiple codon optimization methods</summary><pre><code>benchmarkOptimization(original, outputs, code = 1L)</code></pre><dl><dt>original</dt><dd>Named character vector of reference CDSs with unique IDs.</dd><dt>outputs</dt><dd>Named list of named character vectors, one per method, all covering the same IDs as original. Method labels identify data provenance.</dd><dt>code</dt><dd>One translation table ID or a named 64-codon map.</dd></dl><h3>Details</h3><p>Each supplied method is evaluated against the same originals.
+Summaries of synonymous changes use only IDs passing all methods.
+No designs are generated. Neither agreement nor composition predicts yield.
+</p>
+
+
+<h3>Value</h3><p>A list with per-method summary, per-pair details, common passing IDs
+and code. Mean changed fractions and GC3 changes give equal weight to IDs
+and are NA when no ID passes all methods.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">x &lt;- c(a="GCTAAA",b="GGT")
+d &lt;- benchmarkOptimization(x,list(A=x,B=c(b="GGA",a="GCCAAA")))
+d$summary
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#compareCodons">compareCodons</a></code>, <code><a href="#plotOptimization">plotOptimization</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/optimization-evaluation.R">View source ↗</a></details><details id="plotOptimization"><summary><code>plotOptimization()</code> Plot translation audit outcomes for supplied alternatives</summary><pre><code>plotOptimization(x)</code></pre><dl><dt>x</dt><dd>An object returned by benchmarkOptimization().</dd></dl><h3>Value</h3><p>Invisibly returns the status-by-method count matrix used for the plot.
+</p>
+
+
+<h3>Examples</h3><pre><code class="language-R">x &lt;- c(a="GCTAAA",b="GGT")
+plotOptimization(benchmarkOptimization(x,list(A=x,B=c(b="GGA",a="GCCAAA"))))
+</code></pre>
+
+<h3>See Also</h3><p><code><a href="#benchmarkOptimization">benchmarkOptimization</a></code>
+</p>
+
+
+<a href="https://github.com/ringku09/cubit/blob/main/R/optimization-evaluation.R">View source ↗</a></details></section></article></div></main><footer><div class="wrap"><b>cubit</b> &nbsp; · &nbsp; Md. Masud Rana <a href="https://github.com/ringku09/cubit">GitHub repository ↗</a></div></footer>
 <dialog id="finder" aria-label="Search documentation"><div class="findbar"><input id="query" type="search" aria-label="Search guides and functions" placeholder="Search guides and functions"><button id="close" aria-label="Close search">×</button></div><div id="matches"></div></dialog>
 <dialog id="viewer" aria-label="Enlarged figure"><button aria-label="Close figure">×</button><img alt="Enlarged figure"></dialog>
 </body></html>

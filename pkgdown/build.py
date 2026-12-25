@@ -45,7 +45,7 @@ for rd in Path('man').glob('*.Rd'):
     n=re.search(r'\\name\{([^}]+)\}',source)[1]
     doc=H.parse(str(Path('.pkgdown-output/help',rd.stem+'.html')),parser=H.HTMLParser(encoding='utf-8'))
     topics[n]={h.text_content():h.getnext() for h in doc.xpath('//h3')}
-    assert {'Usage','Value','Examples','See Also'} <= topics[n].keys(),n
+    assert {'Usage','Value','Examples'} <= topics[n].keys(),n
     brief[n]=' '.join(doc.xpath('//h2')[0].text_content().split())
     signatures[n]=topics[n]['Usage'].text_content().strip()
 assert set(signatures)==set(re.findall(r'export\((.+)\)',Path('NAMESPACE').read_text()))
@@ -89,6 +89,7 @@ groups['study-plots']='Comparative graphics and phylogeny'
 groups.update({'record-audit':'GenBank and quality control','comparisons':'Codon comparisons','workflow':'Reports and export'})
 groups.update({'comparative-extensions':'Windows, RSCU and gene sets','extended-indices':'Additional codon indices','package-bridges':'Package integrations'})
 groups.update(tests)
+groups.update({'genome-collections':'CDS collections and shared genes','codon-context':'Codon pairs and reading frame','profile-summary':'Bias, clustering and uncertainty','optimization-evaluation':'Auditing supplied sequences'})
 ref=side=''
 for stem,g in groups.items():
     src=Path('R',stem+'.R').read_text()

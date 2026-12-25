@@ -1,7 +1,7 @@
 Package: cubit
 Type: Package
 Title: Integrative Analysis and Visualization of Codon Usage Bias
-Version: 0.8.1
+Version: 0.9.0
 Authors@R: person("Md. Masud", "Rana", email = "ringku_740@yahoo.com",
     role = c("aut", "cre"))
 Description: Statistical analysis of annotated coding sequences, composition,

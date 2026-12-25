@@ -120,3 +120,34 @@ The intervals summarize uncertainty in pairwise Spearman correlations. The colum
 ### Before reporting a result
 
 Check that rows are independent. Several genes from the same genome may be correlated. Choose an appropriate biological replicate or use a model that accounts for clustering. Agreement between two indices does not establish accuracy. Record the sample definition, pseudocount, tested feature set, score directions and random seed.
+
+## Comparing CDS collections and their local context
+
+For complete coding collections, use one input per sample and one translation
+table per call. Partial annotations fail strict quality control. A failed CDS
+remains in the quality table. The sample GC3 fraction weights CDSs by codon count.
+
+```{r collections-context}
+samples <- list(A=c(x1="GCTGCCGCT", y="TTTTAA"),
+                B=c(X="GCTGCC", Y="TTC"))
+g <- cubit::genomeCUB(samples, code=11)
+g$summary
+panel <- cubit::sharedGenePanel(samples, code=11, aliases=c(x1="X"))
+panel$mapping
+panel$analysis$quality
+```
+
+A shared symbol is a candidate match. Resolve orthology and alternative
+transcript choices before interpreting cross-species comparisons. Inspect
+the actual panel membership and exclusions.
+
+```{r within-gene-pairs}
+pairs <- cubit::codonPairBias(samples$A, code=11)
+pairs[pairs$observed > 0, ]
+frames <- cubit::dinucleotideByFrame(samples$A, code=11)
+frames[frames$count > 0, ]
+```
+
+Two pairs arise from the three sense codons of x1. The stop and the boundary
+between genes contribute no pair. The expected counts use pooled upstream
+and downstream marginals. They do not adjust for amino acid pair composition.

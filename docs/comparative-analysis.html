@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.8.0</span>
+<header><div class="wrap bar"><a href="index.html" class="brand"><img src="mark.svg" width="38" height="38" alt="">cubit</a><span class="version">v0.9.0</span>
 <nav><a href="index.html">Overview</a><a aria-current="page" href="getting-started.html">Guides</a><a href="reference.html">Reference</a><a href="gallery.html">Gallery</a></nav><button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span><kbd>/</kbd></button><a class="git" href="https://github.com/ringku09/cubit">GitHub ↗</a></div></header>
-<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="current">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><a href="statistical-tests.html" class="">04 &nbsp; Statistical tests</a><b>On this page</b><a class="h2" href="#start-with-an-explicit-comparison">Start with an explicit comparison</a><a class="h3" href="#handle-zeros-explicitly">Handle zeros explicitly</a><a class="h2" href="#distances-and-ordination">Distances and ordination</a><a class="h3" href="#which-samples-have-similar-profiles">Which samples have similar profiles?</a><a class="h2" href="#group-differences-and-index-agreement">Group differences and index agreement</a><a class="h3" href="#read-the-contrast-in-the-right-direction">Read the contrast in the right direction</a><a class="h3" href="#do-two-indices-rank-samples-similarly">Do two indices rank samples similarly?</a><a class="h3" href="#before-reporting-a-result">Before reporting a result</a></aside>
+<main id="main"><div class="wrap reading"><aside><b>Guides</b><a href="getting-started.html" class="">01 &nbsp; Getting started</a><a href="comparative-analysis.html" class="current">02 &nbsp; Comparative analysis</a><a href="genome-maps.html" class="">03 &nbsp; Genome maps</a><a href="statistical-tests.html" class="">04 &nbsp; Statistical tests</a><b>On this page</b><a class="h2" href="#start-with-an-explicit-comparison">Start with an explicit comparison</a><a class="h3" href="#handle-zeros-explicitly">Handle zeros explicitly</a><a class="h2" href="#distances-and-ordination">Distances and ordination</a><a class="h3" href="#which-samples-have-similar-profiles">Which samples have similar profiles?</a><a class="h2" href="#group-differences-and-index-agreement">Group differences and index agreement</a><a class="h3" href="#read-the-contrast-in-the-right-direction">Read the contrast in the right direction</a><a class="h3" href="#do-two-indices-rank-samples-similarly">Do two indices rank samples similarly?</a><a class="h3" href="#before-reporting-a-result">Before reporting a result</a><a class="h2" href="#comparing-cds-collections-and-their-local-context">Comparing CDS collections and their local context</a></aside>
     <article><div class="eyebrow">Guide 02 &nbsp;/&nbsp; 04</div><h1>Comparative analysis</h1><a href="https://github.com/ringku09/cubit/blob/main/vignettes/comparative-analysis.Rmd">View R Markdown ↗</a>
     <div class="col-md-9 contents">
     
@@ -159,6 +159,68 @@ model that accounts for clustering. Agreement between two indices does
 not establish accuracy. Record the sample definition, pseudocount,
 tested feature set, score directions and random seed.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="comparing-cds-collections-and-their-local-context">Comparing CDS collections and their local context
+</h2>
+<p>For complete coding collections, use one input per sample and one
+translation table per call. Partial annotations fail strict quality
+control. A failed CDS remains in the quality table. The sample GC3
+fraction weights CDSs by codon count.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>x1<span class="op">=</span><span class="st">"GCTGCCGCT"</span>, y<span class="op">=</span><span class="st">"TTTTAA"</span><span class="op">)</span>,</span>
+<span>                B<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>X<span class="op">=</span><span class="st">"GCTGCC"</span>, Y<span class="op">=</span><span class="st">"TTC"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">cubit</span><span class="fu">::</span><span class="fu"><a href="reference.html#genomeCUB">genomeCUB</a></span><span class="op">(</span><span class="va">samples</span>, code<span class="op">=</span><span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">g</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt;   sample input passed excluded codons    GC3</span></span>
+<span><span class="co">#&gt; 1      A     2      2        0      4 0.2500</span></span>
+<span><span class="co">#&gt; 2      B     2      2        0      3 0.6667</span></span>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu">cubit</span><span class="fu">::</span><span class="fu"><a href="reference.html#sharedGenePanel">sharedGenePanel</a></span><span class="op">(</span><span class="va">samples</span>, code<span class="op">=</span><span class="fl">11</span>, aliases<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>x1<span class="op">=</span><span class="st">"X"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">mapping</span></span>
+<span><span class="co">#&gt;   sample header symbol gene duplicate</span></span>
+<span><span class="co">#&gt; 1      A     x1     x1    X     FALSE</span></span>
+<span><span class="co">#&gt; 2      A      y      y    Y     FALSE</span></span>
+<span><span class="co">#&gt; 3      B      X      X    X     FALSE</span></span>
+<span><span class="co">#&gt; 4      B      Y      Y    Y     FALSE</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">analysis</span><span class="op">$</span><span class="va">quality</span></span>
+<span><span class="co">#&gt;   accession requested gene original method status start end strand</span></span>
+<span><span class="co">#&gt; 1         A         X    X        X  exact     ok    NA  NA   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2         B         X    X        X  exact     ok    NA  NA   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3         A         Y    Y        Y  exact     ok    NA  NA   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4         B         Y    Y        Y  exact     ok    NA  NA   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;   location raw_bp partial removed_stop reference identity coverage</span></span>
+<span><span class="co">#&gt; 1     &lt;NA&gt;      9   FALSE         &lt;NA&gt;      &lt;NA&gt;       NA       NA</span></span>
+<span><span class="co">#&gt; 2     &lt;NA&gt;      6   FALSE         &lt;NA&gt;      &lt;NA&gt;       NA       NA</span></span>
+<span><span class="co">#&gt; 3     &lt;NA&gt;      6   FALSE          TAA      &lt;NA&gt;       NA       NA</span></span>
+<span><span class="co">#&gt; 4     &lt;NA&gt;      3   FALSE         &lt;NA&gt;      &lt;NA&gt;       NA       NA</span></span>
+<span><span class="co">#&gt;   protein_identity start_ok stop_confirmed synteny retained_bp included</span></span>
+<span><span class="co">#&gt; 1               NA       NA             NA    &lt;NA&gt;           9     TRUE</span></span>
+<span><span class="co">#&gt; 2               NA       NA             NA    &lt;NA&gt;           6     TRUE</span></span>
+<span><span class="co">#&gt; 3               NA       NA             NA    &lt;NA&gt;           3     TRUE</span></span>
+<span><span class="co">#&gt; 4               NA       NA             NA    &lt;NA&gt;           3     TRUE</span></span></code></pre></div>
+<p>A shared symbol is a candidate match. Resolve orthology and
+alternative transcript choices before interpreting cross-species
+comparisons. Inspect the actual panel membership and exclusions.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu">cubit</span><span class="fu">::</span><span class="fu"><a href="reference.html#codonPairBias">codonPairBias</a></span><span class="op">(</span><span class="va">samples</span><span class="op">$</span><span class="va">A</span>, code<span class="op">=</span><span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">pairs</span><span class="op">[</span><span class="va">pairs</span><span class="op">$</span><span class="va">observed</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;      upstream downstream observed expected log2_ratio</span></span>
+<span><span class="co">#&gt; 3040      GCC        GCT        1      0.5      0.585</span></span>
+<span><span class="co">#&gt; 3100      GCT        GCC        1      0.5      0.585</span></span>
+<span><span class="va">frames</span> <span class="op">&lt;-</span> <span class="fu">cubit</span><span class="fu">::</span><span class="fu"><a href="reference.html#dinucleotideByFrame">dinucleotideByFrame</a></span><span class="op">(</span><span class="va">samples</span><span class="op">$</span><span class="va">A</span>, code<span class="op">=</span><span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">frames</span><span class="op">[</span><span class="va">frames</span><span class="op">$</span><span class="va">count</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;    frame pair count fraction</span></span>
+<span><span class="co">#&gt; 7     12   GC     3     0.75</span></span>
+<span><span class="co">#&gt; 16    12   TT     1     0.25</span></span>
+<span><span class="co">#&gt; 22    23   CC     1     0.25</span></span>
+<span><span class="co">#&gt; 30    23   CT     2     0.50</span></span>
+<span><span class="co">#&gt; 32    23   TT     1     0.25</span></span>
+<span><span class="co">#&gt; 42    31   CG     1     0.50</span></span>
+<span><span class="co">#&gt; 44    31   TG     1     0.50</span></span></code></pre></div>
+<p>Two pairs arise from the three sense codons of x1. The stop and the
+boundary between genes contribute no pair. The expected counts use
+pooled upstream and downstream marginals. They do not adjust for amino
+acid pair composition.</p>
 </div>
   </div>
 
