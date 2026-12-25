@@ -315,3 +315,21 @@ executable on PATH. For existing alignments, use the following example.
   They do not simulate an evolutionary process.
 
 Run tests/offline.R and tests/migration.R after installation for offline checks.
+
+## Audit supplied codon optimization outputs
+
+Version 0.8.1 adds paired translation checks, synonymous change summaries
+and a graphical audit. Supply outputs from any methods under distinct names.
+The example uses short synthetic fixtures. Labels describe provenance only.
+The functions do not run external optimizers or predict expression.
+
+    original <- c(a="GCTAAA", b="GGT")
+    supplied <- list(A=original, B=c(b="GGA", a="GCCAAA"))
+    audit <- benchmarkOptimization(original, supplied, code=1)
+    audit$details
+    audit$summary
+    plotOptimization(audit)
+
+Use one static translation table per comparison. IDs must match across methods.
+The denominator for change summaries is the intersection of passing IDs.
+Check same_stop separately when the identity of the terminal codon matters.
